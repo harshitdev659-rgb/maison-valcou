@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './animations.css';
+
+@layer base {
+  html {
+    background-color: var(--color-oxblood);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-oxblood);
+    color: var(--color-bone);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-bone);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hairline-t {
+  border-top: 1px solid var(--color-hairline-light);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--color-hairline-light);
+}
+
+.hairline-t-dark {
+  border-top: 1px solid var(--color-hairline-dark);
+}
+
+.hairline-b-dark {
+  border-bottom: 1px solid var(--color-hairline-dark);
+}
+
+.text-outline-bone {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(237, 230, 218, 0.16);
+}
+
+/* Subtle warm-oxblood film grain */
+.film-grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cinematic mode hides cursor and scrollbars cleanly */
+html.cinematic-active,
+html.cinematic-active body {
+  cursor: none !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.cinematic-active * {
+  cursor: none !important;
+}
+
+html.cinematic-active::-webkit-scrollbar,
+html.cinematic-active body::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
