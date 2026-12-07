@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
@@ -8,6 +8,23 @@ interface WatchHandsProps {
   accentColor: string;
   explodeZ?: number;
   handSweepRef?: React.MutableRefObject<number>;
+}
+
+function createDauphineHandGeometry(length: number, width: number) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -length * 0.14);
+  shape.lineTo(width / 2, 0);
+  shape.lineTo(0, length);
+  shape.lineTo(-width / 2, 0);
+  shape.closePath();
+
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: 0.012,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.006,
+    bevelSegments: 2,
+  });
 }
 
 export function WatchHands({
@@ -20,6 +37,9 @@ export function WatchHands({
   const minuteRef = useRef<THREE.Group>(null);
   const secondRef = useRef<THREE.Group>(null);
   const gmtRef = useRef<THREE.Group>(null);
+
+  const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.075), []);
+  const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.056), []);
 
   useFrame(() => {
     const now = new Date();
@@ -46,27 +66,25 @@ export function WatchHands({
 
   return (
     <group position={[0, 0, 0.1 + explodeZ]}>
-      {/* Hour Hand */}
+      {/* Dauphine Hour Hand */}
       <group ref={hourRef}>
-        <mesh position={[0, 0.24, 0]} castShadow>
-          <boxGeometry args={[0.048, 0.52, 0.014]} />
-          <meshStandardMaterial color="#EDE6DA" metalness={0.9} roughness={0.16} />
+        <mesh geometry={hourGeo} castShadow>
+          <meshStandardMaterial color="#EDE6DA" metalness={0.95} roughness={0.14} />
         </mesh>
       </group>
 
-      {/* Minute Hand */}
-      <group ref={minuteRef} position={[0, 0, 0.015]}>
-        <mesh position={[0, 0.36, 0]} castShadow>
-          <boxGeometry args={[0.032, 0.76, 0.014]} />
-          <meshStandardMaterial color="#EDE6DA" metalness={0.9} roughness={0.16} />
+      {/* Dauphine Minute Hand */}
+      <group ref={minuteRef} position={[0, 0, 0.018]}>
+        <mesh geometry={minuteGeo} castShadow>
+          <meshStandardMaterial color="#EDE6DA" metalness={0.95} roughness={0.14} />
         </mesh>
       </group>
 
       {/* Optional 24h GMT Hand */}
       {archetype === 'gmt' && (
-        <group ref={gmtRef} position={[0, 0, 0.025]}>
+        <group ref={gmtRef} position={[0, 0, 0.028]}>
           <mesh position={[0, 0.34, 0]}>
-            <boxGeometry args={[0.018, 0.72, 0.01]} />
+            <boxGeometry args={[0.016, 0.7, 0.01]} />
             <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />
           </mesh>
           <mesh position={[0, 0.72, 0]} rotation={[0, 0, Math.PI / 4]}>
@@ -76,11 +94,11 @@ export function WatchHands({
         </group>
       )}
 
-      {/* Sweeping Second Hand with Ember Tip */}
-      <group ref={secondRef} position={[0, 0, 0.035]}>
+      {/* Needle Second Hand with Ember Tip */}
+      <group ref={secondRef} position={[0, 0, 0.038]}>
         <mesh position={[0, 0.24, 0]}>
-          <boxGeometry args={[0.012, 0.74, 0.008]} />
-          <meshStandardMaterial color="#C8BFA8" metalness={0.95} roughness={0.16} />
+          <boxGeometry args={[0.01, 0.74, 0.008]} />
+          <meshStandardMaterial color="#C8BFA8" metalness={0.96} roughness={0.14} />
         </mesh>
         <mesh position={[0, 0.68, 0]}>
           <boxGeometry args={[0.014, 0.16, 0.009]} />
@@ -89,9 +107,9 @@ export function WatchHands({
       </group>
 
       {/* Center Pinion Cap */}
-      <mesh position={[0, 0, 0.042]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.045, 0.03, 24]} />
-        <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
+      <mesh position={[0, 0, 0.046]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.042, 0.042, 0.03, 24]} />
+        <meshStandardMaterial color={accentColor} metalness={0.96} roughness={0.16} />
       </mesh>
     </group>
   );

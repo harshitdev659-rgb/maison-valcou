@@ -35,8 +35,7 @@ export function ExplodedView({ explodeRef, onStageChange, isCinematic }: Explode
       },
       onUpdate: (self) => {
         const p = self.progress;
-        const bell = Math.sin(p * Math.PI);
-        explodeRef.current = bell;
+        explodeRef.current = Math.sin(p * Math.PI);
         const idx = Math.min(
           siteConfig.exploded.callouts.length - 1,
           Math.floor(p * siteConfig.exploded.callouts.length)
@@ -56,30 +55,27 @@ export function ExplodedView({ explodeRef, onStageChange, isCinematic }: Explode
     <section
       id="exploded"
       ref={sectionRef}
-      className="relative z-20 min-h-[175vh] px-6 py-28 md:px-12"
+      className="relative z-20 min-h-[165vh] px-6 py-28 md:px-12"
     >
       <div className="sticky top-28 grid grid-cols-1 gap-8 md:grid-cols-12">
         <div className="bg-[#2A0D12]/80 p-5 backdrop-blur-xs md:col-span-4 md:bg-transparent md:p-0 md:backdrop-blur-none">
           <p className="font-mono-tech text-[10px] text-[#D9552B]">{siteConfig.exploded.eyebrow}</p>
-          <h2 className="mt-4 font-editorial text-[clamp(2.2rem,4vw,3.8rem)] leading-[0.98] text-[#EDE6DA]">
+          <h2 className="mt-3 font-editorial text-[clamp(2rem,3.8vw,3.4rem)] leading-[0.98] text-[#EDE6DA]">
             {siteConfig.exploded.title}
           </h2>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#9C8A82]">
-            {siteConfig.exploded.subtitle}
-          </p>
 
-          <div className="mt-8 space-y-2.5">
+          <div className="mt-8 space-y-3">
             {siteConfig.exploded.callouts.map((item, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <div
                   key={item.index}
-                  className={`hairline-b pb-2.5 transition-all duration-300 ${
+                  className={`hairline-b pb-3 transition-opacity duration-300 ${
                     isActive ? 'opacity-100' : 'opacity-45'
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono-tech text-[10px] text-[#C8BFA8]">
+                    <span className="font-mono-tech text-[10px] text-[#EDE6DA]">
                       <span className={isActive ? 'text-[#D9552B]' : 'text-[#9C8A82]'}>
                         {item.index}
                       </span>{' '}
@@ -87,9 +83,6 @@ export function ExplodedView({ explodeRef, onStageChange, isCinematic }: Explode
                     </span>
                     <span className="font-mono-tech text-[9px] text-[#9C8A82]">{item.spec}</span>
                   </div>
-                  {isActive && (
-                    <p className="mt-1 text-xs leading-relaxed text-[#EDE6DA]/90">{item.detail}</p>
-                  )}
                 </div>
               );
             })}

@@ -16,65 +16,59 @@ export function WatchCase({
   explodeZ = 0,
   backExplodeZ = 0,
 }: WatchCaseProps) {
+  // Smooth sculpted LatheGeometry profile for the mid-case
+  const caseGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(1.02, -0.17),
+      new THREE.Vector2(1.13, -0.15),
+      new THREE.Vector2(1.19, -0.05),
+      new THREE.Vector2(1.2, 0.05),
+      new THREE.Vector2(1.17, 0.14),
+      new THREE.Vector2(1.04, 0.17),
+    ];
+    const geo = new THREE.LatheGeometry(pts, 96);
+    geo.rotateX(Math.PI / 2);
+    return geo;
+  }, []);
+
   const lugPositions = useMemo(
     () => [
-      { x: -0.62, y: 1.16, rz: 0.1 },
-      { x: 0.62, y: 1.16, rz: -0.1 },
-      { x: -0.62, y: -1.16, rz: -0.1 },
-      { x: 0.62, y: -1.16, rz: 0.1 },
+      { x: -0.61, y: 1.15, rz: 0.11 },
+      { x: 0.61, y: 1.15, rz: -0.11 },
+      { x: -0.61, y: -1.15, rz: -0.11 },
+      { x: 0.61, y: -1.15, rz: 0.11 },
     ],
     []
   );
 
   return (
     <group>
-      {/* Mid-Case Band */}
+      {/* Sculpted Mid-Case */}
       <group position={[0, 0, explodeZ]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[1.18, 1.14, 0.34, 72, 1, true]} />
-          <meshStandardMaterial
-            color={caseColor}
-            metalness={metalness}
-            roughness={roughness}
-            side={THREE.DoubleSide}
-          />
+        <mesh geometry={caseGeo} castShadow receiveShadow>
+          <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} />
         </mesh>
 
         {/* Inner Case Wall */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[1.04, 1.04, 0.34, 64, 1, true]} />
-          <meshStandardMaterial
-            color="#2A0D12"
-            metalness={0.68}
-            roughness={0.35}
-            side={THREE.BackSide}
-          />
+          <cylinderGeometry args={[1.03, 1.03, 0.34, 64, 1, true]} />
+          <meshStandardMaterial color="#2A0D12" metalness={0.7} roughness={0.35} side={THREE.BackSide} />
         </mesh>
 
-        {/* Top Case Shoulder & Chamfered Rim */}
-        <mesh position={[0, 0, 0.16]} castShadow receiveShadow>
-          <ringGeometry args={[1.04, 1.18, 72]} />
-          <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness * 0.78} />
-        </mesh>
-
-        {/* Sculpted Tapered Lugs with Chamfered Facets */}
+        {/* Sculpted Tapered Lugs */}
         {lugPositions.map((lug, idx) => (
           <group
             key={idx}
             position={[lug.x, lug.y, -0.04]}
-            rotation={[lug.y > 0 ? -0.2 : 0.2, 0, lug.rz]}
+            rotation={[lug.y > 0 ? -0.22 : 0.22, 0, lug.rz]}
           >
             <mesh castShadow receiveShadow>
-              <cylinderGeometry args={[0.085, 0.125, 0.56, 6]} />
+              <cylinderGeometry args={[0.08, 0.13, 0.56, 8]} />
               <meshStandardMaterial
                 color={caseColor}
                 metalness={metalness}
-                roughness={roughness * 0.9}
+                roughness={roughness * 0.85}
               />
-            </mesh>
-            <mesh position={[0, lug.y > 0 ? 0.28 : -0.28, -0.02]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.045, 0.045, 0.14, 16]} />
-              <meshStandardMaterial color="#C8BFA8" metalness={0.95} roughness={0.18} />
             </mesh>
           </group>
         ))}
@@ -83,24 +77,23 @@ export function WatchCase({
       {/* Exhibition Case Back */}
       <group position={[0, 0, backExplodeZ]}>
         <mesh position={[0, 0, -0.19]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
-          <cylinderGeometry args={[1.12, 1.06, 0.08, 64]} />
+          <cylinderGeometry args={[1.1, 1.04, 0.08, 72]} />
           <meshStandardMaterial
             color={caseColor}
             metalness={metalness}
-            roughness={roughness + 0.05}
+            roughness={roughness + 0.04}
           />
         </mesh>
-        {/* Inner champagne steel exhibition ring */}
         <mesh position={[0, 0, -0.232]}>
           <ringGeometry args={[0.78, 0.96, 64]} />
-          <meshStandardMaterial color="#C8BFA8" metalness={0.92} roughness={0.22} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#C8BFA8" metalness={0.92} roughness={0.2} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, 0, -0.228]}>
           <circleGeometry args={[0.78, 48]} />
           <meshPhysicalMaterial
             color="#EDE6DA"
             transparent
-            opacity={0.26}
+            opacity={0.25}
             roughness={0.05}
             metalness={0.1}
             side={THREE.DoubleSide}

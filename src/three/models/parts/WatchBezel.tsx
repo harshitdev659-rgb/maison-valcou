@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
 
 interface WatchBezelProps {
@@ -20,21 +21,35 @@ export function WatchBezel({
 }: WatchBezelProps) {
   const gmtTicks = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
 
+  // Sloped stepped luxury bezel profile
+  const bezelGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(1.01, -0.02),
+      new THREE.Vector2(1.17, -0.02),
+      new THREE.Vector2(1.16, 0.05),
+      new THREE.Vector2(1.09, 0.095),
+      new THREE.Vector2(1.02, 0.095),
+      new THREE.Vector2(1.01, 0.02),
+    ];
+    const geo = new THREE.LatheGeometry(pts, 96);
+    geo.rotateX(Math.PI / 2);
+    return geo;
+  }, []);
+
   return (
-    <group position={[0, 0, 0.18 + explodeZ]}>
-      <mesh castShadow receiveShadow>
-        <torusGeometry args={[1.09, archetype === 'dress' ? 0.075 : 0.095, 24, 72]} />
+    <group position={[0, 0, 0.17 + explodeZ]}>
+      <mesh geometry={bezelGeo} castShadow receiveShadow>
         <meshStandardMaterial
           color={archetype === 'gmt' ? '#2A0D12' : caseColor}
-          metalness={archetype === 'gmt' ? 0.65 : metalness}
-          roughness={archetype === 'gmt' ? 0.28 : roughness * 0.75}
+          metalness={archetype === 'gmt' ? 0.72 : metalness}
+          roughness={archetype === 'gmt' ? 0.24 : roughness * 0.7}
         />
       </mesh>
 
       {archetype !== 'gmt' && (
-        <mesh position={[0, 0, -0.02]}>
-          <torusGeometry args={[1.01, 0.032, 16, 64]} />
-          <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
+        <mesh position={[0, 0, 0.02]}>
+          <torusGeometry args={[1.01, 0.022, 16, 72]} />
+          <meshStandardMaterial color={accentColor} metalness={0.96} roughness={0.14} />
         </mesh>
       )}
 
@@ -46,14 +61,14 @@ export function WatchBezel({
           return (
             <mesh
               key={tick}
-              position={[Math.sin(angle) * r, Math.cos(angle) * r, 0.092]}
+              position={[Math.sin(angle) * r, Math.cos(angle) * r, 0.098]}
               rotation={[0, 0, -angle]}
             >
               <boxGeometry args={[isMajor ? 0.026 : 0.012, isMajor ? 0.07 : 0.035, 0.01]} />
               <meshStandardMaterial
                 color={tick === 0 ? '#D9552B' : accentColor}
-                metalness={0.9}
-                roughness={0.22}
+                metalness={0.92}
+                roughness={0.2}
               />
             </mesh>
           );

@@ -44,7 +44,7 @@ export function Collection({
       onEnterBack: () => onStageChange(true),
       onLeaveBack: () => onStageChange(false),
       onUpdate: (self) => {
-        orbitAngleRef.current = (self.progress - 0.5) * 0.9;
+        orbitAngleRef.current = (self.progress - 0.5) * 0.85;
       },
     });
 
@@ -57,10 +57,6 @@ export function Collection({
     onSelectModel(idx);
     onSelectVariant(0);
     orbitAngleRef.current = idx % 2 === 0 ? -0.35 : 0.35;
-  };
-
-  const handleVariantSwitch = (idx: number) => {
-    onSelectVariant(idx);
   };
 
   const handleInquire = () => {
@@ -80,12 +76,11 @@ export function Collection({
             {siteConfig.collection.eyebrow}
           </p>
           <p className="font-mono-tech text-[10px] text-[#C8BFA8]">
-            {activeModel.reference} · {activeModel.edition}
+            {activeModel.reference} · {activeModel.caliber}
           </p>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Left Selector, Movement Details & Full Specs Table */}
           <div className="bg-[#2A0D12]/80 p-5 backdrop-blur-xs md:col-span-5 md:bg-transparent md:p-0 md:backdrop-blur-none">
             <div className="flex flex-col gap-2">
               {siteConfig.watches.map((watch, idx) => {
@@ -95,18 +90,11 @@ export function Collection({
                     key={watch.id}
                     type="button"
                     onClick={() => handleModelSwitch(idx)}
-                    className={`hairline-b flex cursor-pointer items-baseline justify-between py-3.5 text-left transition-all ${
+                    className={`hairline-b flex cursor-pointer items-baseline justify-between py-3.5 text-left transition-opacity ${
                       selected ? 'opacity-100' : 'opacity-45 hover:opacity-80'
                     }`}
                   >
-                    <div>
-                      <span className="block font-mono-tech text-[9px] text-[#D9552B]">
-                        {watch.collection}
-                      </span>
-                      <span className="mt-1 block font-editorial text-2xl text-[#EDE6DA]">
-                        {watch.name}
-                      </span>
-                    </div>
+                    <span className="font-editorial text-2xl text-[#EDE6DA]">{watch.name}</span>
                     <span className="font-mono-tech text-[10px] text-[#C8BFA8]">{watch.price}</span>
                   </button>
                 );
@@ -115,11 +103,11 @@ export function Collection({
 
             <div className="mt-7">
               <p className="text-sm leading-relaxed text-[#EDE6DA]/90">{activeModel.description}</p>
-              <p className="mt-3 text-xs leading-relaxed text-[#9C8A82]">
-                {activeModel.movementDetails}
+              <p className="mt-3 font-mono-tech text-[10px] text-[#9C8A82]">
+                {activeModel.diameter} · {activeModel.powerReserve}
               </p>
 
-              {/* Curated Material / Color Variants */}
+              {/* 3 Color / Strap Variants */}
               <div className="mt-6">
                 <p className="font-mono-tech text-[10px] text-[#9C8A82]">
                   {siteConfig.collection.variantLabel} —{' '}
@@ -132,7 +120,7 @@ export function Collection({
                       <button
                         key={variant.id}
                         type="button"
-                        onClick={() => handleVariantSwitch(vIdx)}
+                        onClick={() => onSelectVariant(vIdx)}
                         aria-label={`Select ${variant.name}`}
                         className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all ${
                           isCurrent
@@ -152,22 +140,7 @@ export function Collection({
                 </div>
               </div>
 
-              {/* Full Technical Specifications Table */}
-              <div className="hairline-t mt-7 pt-5">
-                <p className="mb-3 font-mono-tech text-[9px] text-[#C8BFA8]">
-                  {siteConfig.collection.specsTitle}
-                </p>
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-                  {activeModel.specsTable.map((row) => (
-                    <div key={row.label} className="hairline-b pb-2">
-                      <dt className="font-mono-tech text-[9px] text-[#9C8A82]">{row.label}</dt>
-                      <dd className="mt-0.5 text-xs text-[#EDE6DA]">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-
-              <div className="mt-7">
+              <div className="mt-8">
                 <Button variant="outline" onClick={handleInquire}>
                   <span>{siteConfig.collection.ctaLabel}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

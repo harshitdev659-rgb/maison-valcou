@@ -5,12 +5,10 @@ import { siteConfig } from '../data/siteConfig';
 export interface CinematicTimelineState {
   elapsed: number;
   explode: number;
-  cameraPreset: 'hero' | 'exploded' | 'macro' | 'collection';
-  macroIntensity: number;
+  cameraPreset: 'hero' | 'exploded' | 'collection';
   modelIndex: number;
   orbitAngle: number;
   handSweepOffset: number;
-  showEndCard: boolean;
 }
 
 export function useCinematicMode() {
@@ -20,17 +18,15 @@ export function useCinematicMode() {
   }, []);
 
   const [paused, setPaused] = useState(false);
-  const [caption, setCaption] = useState(siteConfig.cinematic.captions.finale);
+  const [caption, setCaption] = useState(siteConfig.cinematic.captions.hook);
 
   const stateRef = useRef<CinematicTimelineState>({
     elapsed: 0,
     explode: 1,
     cameraPreset: 'hero',
-    macroIntensity: 0,
     modelIndex: 0,
     orbitAngle: 0,
-    handSweepOffset: Math.PI * 1.4,
-    showEndCard: false,
+    handSweepOffset: Math.PI * 1.2,
   });
 
   useEffect(() => {
@@ -43,11 +39,11 @@ export function useCinematicMode() {
 
     const proxy = {
       explode: 1,
-      macroIntensity: 0,
       orbitAngle: -0.35,
-      handSweepOffset: Math.PI * 1.4,
+      handSweepOffset: Math.PI * 1.2,
     };
 
+    // Clean 15-second loop: Hero -> Exploded View -> Collection -> Hero
     const tl = gsap.timeline({
       repeat: -1,
       defaults: { ease: 'power2.inOut' },
@@ -55,48 +51,36 @@ export function useCinematicMode() {
         const t = tl.time();
         stateRef.current.elapsed = t;
         stateRef.current.explode = proxy.explode;
-        stateRef.current.macroIntensity = proxy.macroIntensity;
         stateRef.current.orbitAngle = proxy.orbitAngle;
         stateRef.current.handSweepOffset = proxy.handSweepOffset;
 
-        if (t < 7.5) {
+        if (t < 5.5) {
           stateRef.current.cameraPreset = 'hero';
           stateRef.current.modelIndex = 0;
-          stateRef.current.showEndCard = false;
-        } else if (t < 14.0) {
+        } else if (t < 10.5) {
           stateRef.current.cameraPreset = 'exploded';
           stateRef.current.modelIndex = 0;
-          stateRef.current.showEndCard = false;
-        } else if (t < 18.5) {
-          stateRef.current.cameraPreset = 'macro';
-          stateRef.current.modelIndex = 0;
-          stateRef.current.showEndCard = false;
-        } else if (t < 22.5) {
+        } else if (t < 13.5) {
           stateRef.current.cameraPreset = 'collection';
-          stateRef.current.modelIndex = t < 20.5 ? 1 : 2;
-          stateRef.current.showEndCard = false;
+          stateRef.current.modelIndex = t < 12.0 ? 1 : 2;
         } else {
           stateRef.current.cameraPreset = 'hero';
           stateRef.current.modelIndex = 0;
-          stateRef.current.showEndCard = t > 23.0;
         }
       },
     });
 
-    tl.to(proxy, { explode: 0, handSweepOffset: 0, duration: 2.1, ease: 'expo.out' }, 0)
-      .call(() => setCaption(siteConfig.cinematic.captions.hook), [], 0.2)
-      .to(proxy, { orbitAngle: 0.45, duration: 5.2, ease: 'sine.inOut' }, 2.3)
-      .call(() => setCaption(siteConfig.cinematic.captions.hero), [], 2.6)
-      .call(() => setCaption(siteConfig.cinematic.captions.exploded), [], 7.5)
-      .to(proxy, { explode: 1, orbitAngle: 0.9, duration: 2.6, ease: 'power3.out' }, 7.5)
-      .to(proxy, { explode: 0, orbitAngle: 0.25, duration: 2.4, ease: 'power3.inOut' }, 11.4)
-      .call(() => setCaption(siteConfig.cinematic.captions.macro), [], 14.0)
-      .to(proxy, { macroIntensity: 1, orbitAngle: -0.5, duration: 2.0 }, 14.0)
-      .to(proxy, { macroIntensity: 0, duration: 1.2 }, 17.3)
-      .call(() => setCaption(siteConfig.cinematic.captions.collection), [], 18.5)
-      .to(proxy, { orbitAngle: 0.6, duration: 4.0, ease: 'power1.inOut' }, 18.5)
-      .call(() => setCaption(siteConfig.cinematic.captions.finale), [], 22.5)
-      .to(proxy, { orbitAngle: -0.35, explode: 0, duration: 2.5, ease: 'power2.inOut' }, 22.5);
+    tl.to(proxy, { explode: 0, handSweepOffset: 0, duration: 1.8, ease: 'expo.out' }, 0)
+      .call(() => setCaption(siteConfig.cinematic.captions.hook), [], 0.1)
+      .to(proxy, { orbitAngle: 0.45, duration: 3.5, ease: 'sine.inOut' }, 2.0)
+      .call(() => setCaption(siteConfig.cinematic.captions.hero), [], 2.2)
+      .call(() => setCaption(siteConfig.cinematic.captions.exploded), [], 5.5)
+      .to(proxy, { explode: 1, orbitAngle: 0.85, duration: 2.0, ease: 'power3.out' }, 5.5)
+      .to(proxy, { explode: 0, orbitAngle: 0.2, duration: 2.0, ease: 'power3.inOut' }, 8.3)
+      .call(() => setCaption(siteConfig.cinematic.captions.collection), [], 10.5)
+      .to(proxy, { orbitAngle: 0.55, duration: 3.0, ease: 'power1.inOut' }, 10.5)
+      .call(() => setCaption(siteConfig.cinematic.captions.hook), [], 13.5)
+      .to(proxy, { orbitAngle: -0.35, explode: 0, duration: 1.5, ease: 'power2.inOut' }, 13.5);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
