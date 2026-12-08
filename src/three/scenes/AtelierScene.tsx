@@ -45,6 +45,7 @@ interface AtelierSceneProps {
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   activeModelIdx: number;
   activeVariantIdx: number;
+  customVariantOverride: Partial<import('../../types/watch').WatchVariant> | null;
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
@@ -56,6 +57,7 @@ interface AtelierSceneProps {
   onLowPowerDetected: () => void;
   reducedMotion: boolean;
   isPortrait: boolean;
+  isCompact: boolean;
   isCinematic: boolean;
   nightMode: boolean;
 }
@@ -65,6 +67,7 @@ export function AtelierScene({
   mouseRef,
   activeModelIdx,
   activeVariantIdx,
+  customVariantOverride,
   inspectTarget,
   selectedHotspotId,
   onEnterInspect,
@@ -76,6 +79,7 @@ export function AtelierScene({
   onLowPowerDetected,
   reducedMotion,
   isPortrait,
+  isCompact,
   isCinematic,
   nightMode,
 }: AtelierSceneProps) {
@@ -103,7 +107,13 @@ export function AtelierScene({
 
           <Fog />
           <Floor />
-          <Lights lowPowerMode={lowPowerMode} nightMode={nightMode} />
+          <Lights
+            lowPowerMode={lowPowerMode}
+            nightMode={nightMode}
+            mouseRef={mouseRef}
+            scrollProgressRef={scrollProgressRef}
+            inspecting={inspecting}
+          />
 
           <CameraPath
             scrollProgressRef={scrollProgressRef}
@@ -130,6 +140,7 @@ export function AtelierScene({
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             inspectTarget={inspectTarget}
+            customVariantOverride={customVariantOverride}
             selectedHotspotId={selectedHotspotId}
             onEnterInspect={onEnterInspect}
             lowPowerMode={lowPowerMode}
@@ -142,6 +153,7 @@ export function AtelierScene({
           <CollectionSet
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
+            customVariantOverride={customVariantOverride}
             onSelectModel={onSelectModel}
             onInspectWatch={onInspectWatch}
             inspecting={inspecting}
@@ -150,7 +162,7 @@ export function AtelierScene({
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
-            isPortrait={isPortrait}
+            isCompact={isCompact}
             nightMode={nightMode}
           />
 

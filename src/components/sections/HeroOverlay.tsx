@@ -24,7 +24,7 @@ export function HeroOverlay({ visible }: HeroOverlayProps) {
     >
       <div className="mx-auto w-full max-w-7xl">
         <div
-          className={`pointer-events-auto max-w-md transition-all duration-700 ease-out ${
+          className={`pointer-events-auto max-w-md rounded-sm bg-[#07070A]/45 p-4 backdrop-blur-[2px] transition-all duration-700 ease-out md:bg-transparent md:p-0 md:backdrop-blur-none ${
             revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
           }`}
         >

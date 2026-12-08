@@ -5,6 +5,42 @@ const leatherColorCache = new Map<string, THREE.CanvasTexture>();
 let cachedSunrayBump: THREE.CanvasTexture | null = null;
 let cachedBrushedMetal: THREE.CanvasTexture | null = null;
 let cachedLeatherBump: THREE.CanvasTexture | null = null;
+let cachedCaseback: THREE.CanvasTexture | null = null;
+
+export function createCasebackTexture(): THREE.CanvasTexture {
+  if (cachedCaseback) return cachedCaseback;
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+
+  const label = 'MAISON VALCOU · GENEVA · SWISS MADE · SAPPHIRE · 3 ATM · ';
+  ctx.fillStyle = '#383838';
+  ctx.font = '600 22px "Instrument Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const r = size * 0.46;
+  for (let i = 0; i < label.length; i++) {
+    const angle = (i / label.length) * Math.PI * 2 - Math.PI / 2;
+    ctx.save();
+    ctx.translate(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(label[i], 0, 0);
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
+  cachedCaseback = tex;
+  return tex;
+}
 
 export function createDialTexture(
   dialColor: string,

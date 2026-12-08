@@ -31,22 +31,32 @@ const TEN_TEN_MINUTE = -(10 / 60) * Math.PI * 2;
 const GMT_EIGHTEEN = -(18 / 24) * Math.PI * 2;
 
 export function WatchHands({ archetype, accentColor, nightMode = false }: WatchHandsProps) {
+  const hourRef = useRef<THREE.Group>(null);
+  const minuteRef = useRef<THREE.Group>(null);
+  const gmtRef = useRef<THREE.Group>(null);
   const secondRef = useRef<THREE.Group>(null);
   const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.084), []);
   const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.064), []);
 
-  // Smoothly sweeping seconds hand (1 full revolution per 60 seconds)
-  useFrame((state) => {
-    if (secondRef.current) {
-      secondRef.current.rotation.z = -(state.clock.elapsedTime * (Math.PI * 2)) / 60;
-    }
+  // Live visitor local time (smooth sweeping seconds + accurate hour, minute, and 24h GMT hands)
+  useFrame(() => {
+    const now = new Date();
+    const s = now.getSeconds() + now.getMilliseconds() / 1000;
+    const m = now.getMinutes() + s / 60;
+    const h24 = now.getHours() + m / 60;
+    const h12 = (now.getHours() % 12) + m / 60;
+
+    if (secondRef.current) secondRef.current.rotation.z = -(s / 60) * Math.PI * 2;
+    if (minuteRef.current) minuteRef.current.rotation.z = -(m / 60) * Math.PI * 2;
+    if (hourRef.current) hourRef.current.rotation.z = -(h12 / 12) * Math.PI * 2;
+    if (gmtRef.current) gmtRef.current.rotation.z = -(h24 / 24) * Math.PI * 2;
   });
 
   const lumeColor = nightMode ? '#7CE8C8' : '#F8FAFC';
 
   return (
     <group position={[0, 0, 0.1]}>
-      <group rotation={[0, 0, TEN_TEN_HOUR]}>
+      <group ref={hourRef} rotation={[0, 0, TEN_TEN_HOUR]}>
         <mesh geometry={hourGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
@@ -66,7 +76,7 @@ export function WatchHands({ archetype, accentColor, nightMode = false }: WatchH
         </mesh>
       </group>
 
-      <group position={[0, 0, 0.02]} rotation={[0, 0, TEN_TEN_MINUTE]}>
+      <group ref={minuteRef} position={[0, 0, 0.02]} rotation={[0, 0, TEN_TEN_MINUTE]}>
         <mesh geometry={minuteGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
@@ -87,7 +97,7 @@ export function WatchHands({ archetype, accentColor, nightMode = false }: WatchH
       </group>
 
       {archetype === 'gmt' && (
-        <group position={[0, 0, 0.032]} rotation={[0, 0, GMT_EIGHTEEN]}>
+        <group ref={gmtRef} position={[0, 0, 0.032]} rotation={[0, 0, GMT_EIGHTEEN]}>
           <mesh position={[0, 0.34, 0]}>
             <boxGeometry args={[0.016, 0.7, 0.01]} />
             <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />

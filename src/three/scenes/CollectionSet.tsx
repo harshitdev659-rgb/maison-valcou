@@ -7,6 +7,7 @@ import { ProceduralWatch } from '../models/ProceduralWatch';
 interface CollectionSetProps {
   activeModelIdx: number;
   activeVariantIdx: number;
+  customVariantOverride?: Partial<import('../../types/watch').WatchVariant> | null;
   onSelectModel: (idx: number) => void;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   inspecting: boolean;
@@ -15,15 +16,16 @@ interface CollectionSetProps {
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
-  isPortrait: boolean;
+  isCompact: boolean;
   nightMode: boolean;
 }
 
-const PLINTH_X = [-2.55, 0, 2.55];
+const PLINTH_X = [-2.2, 0, 2.2];
 
 export function CollectionSet({
   activeModelIdx,
   activeVariantIdx,
+  customVariantOverride,
   onSelectModel,
   onInspectWatch,
   inspecting,
@@ -32,46 +34,39 @@ export function CollectionSet({
   lowPowerMode,
   reducedMotion,
   isCinematic,
-  isPortrait,
+  isCompact,
   nightMode,
 }: CollectionSetProps) {
   const rootRef = useRef<THREE.Group>(null);
-  const watchRefs = useRef<(THREE.Group | null)[]>([]);
 
   const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
-  const activeVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
+  const baseVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
+  const activeVariant = customVariantOverride
+    ? { ...baseVariant, ...customVariantOverride }
+    : baseVariant;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const p = scrollProgressRef.current;
     const isVisible = Math.abs(p - 2 / 3) < 0.25 && !inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
-    if (!isVisible) return;
-
-    watchRefs.current.forEach((grp, idx) => {
-      if (!grp) return;
-      const isSelected = idx === activeModelIdx;
-      const targetRotY = isSelected ? 0 : idx === 0 ? 0.26 : -0.26;
-      grp.rotation.y = THREE.MathUtils.lerp(grp.rotation.y, targetRotY, Math.min(1, delta * 5));
-    });
   });
 
   return (
     <group ref={rootRef} position={[28, 1.15, -22]}>
       {siteConfig.watches.map((watch, idx) => {
         const isSelected = idx === activeModelIdx;
-        // On mobile 9:16, show only one watch at a time centered cleanly
-        if (isPortrait && !isSelected) return null;
+        if (isCompact && !isSelected) return null;
 
-        const xPos = isPortrait ? 0 : PLINTH_X[idx];
+        const xPos = isCompact ? 0 : PLINTH_X[idx];
         const variant = isSelected ? activeVariant : watch.variants[0];
 
         return (
-          <group key={watch.id} position={[xPos, 0.2, 0]}>
+          <group key={watch.id} position={[xPos, 0.16, 0]}>
             {/* Low, slim display plinth */}
             <mesh
-              position={[0, -0.98, 0]}
+              position={[0, -0.96, 0]}
               onClick={() => onSelectModel(idx)}
               onPointerOver={() => {
                 document.body.style.cursor = 'pointer';
@@ -80,13 +75,13 @@ export function CollectionSet({
                 document.body.style.cursor = 'auto';
               }}
             >
-              <cylinderGeometry args={[0.74, 0.78, 0.22, 32]} />
+              <cylinderGeometry args={[0.7, 0.74, 0.2, 32]} />
               <meshStandardMaterial color="#0E1B3D" metalness={0.45} roughness={0.35} />
             </mesh>
 
             {/* Plinth top rim + soft glow ring on selected */}
-            <mesh position={[0, -0.865, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.74, 0.015, 10, 36]} />
+            <mesh position={[0, -0.855, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.7, 0.015, 10, 36]} />
               <meshStandardMaterial
                 color={isSelected ? '#D4A27F' : '#8A93A6'}
                 emissive={isSelected ? '#D4A27F' : '#000000'}
@@ -96,13 +91,10 @@ export function CollectionSet({
               />
             </mesh>
 
-            {/* All 3 watches are the EXACT SAME SIZE; click any watch to inspect its 360° view */}
+            {/* All 3 watches: exact same size, height, straight-forward angle & lighting */}
             <group
-              ref={(el) => {
-                watchRefs.current[idx] = el;
-              }}
-              position={[0, 0.56, 0]}
-              scale={isPortrait ? 0.52 : 0.44}
+              position={[0, 0.5, 0]}
+              scale={isCompact ? 0.46 : 0.41}
               onClick={(e) => {
                 if (isCinematic || inspecting) return;
                 e.stopPropagation();

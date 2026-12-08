@@ -10,6 +10,7 @@ interface AnatomySetProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
+  customVariantOverride?: Partial<import('../../types/watch').WatchVariant> | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
   lowPowerMode: boolean;
@@ -25,6 +26,7 @@ export function AnatomySet({
   scrollProgressRef,
   mouseRef,
   inspectTarget,
+  customVariantOverride,
   selectedHotspotId,
   onEnterInspect,
   lowPowerMode,
@@ -37,15 +39,18 @@ export function AnatomySet({
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const flyingRef = useRef(false);
   const wasInspecting = useRef(false);
-  const desiredCam = useRef(new THREE.Vector3(14, 1.35, -5.2));
+  const desiredCam = useRef(new THREE.Vector3(14, 1.35, -4.8));
   const desiredTarget = useRef(new THREE.Vector3(14, 1.25, -10));
   const { camera } = useThree();
 
   const inspecting = inspectTarget !== null;
   const watchModel =
     siteConfig.watches[inspectTarget?.modelIdx ?? 0] ?? siteConfig.watches[0];
-  const watchVariant =
+  const baseVariant =
     watchModel.variants[inspectTarget?.variantIdx ?? 0] ?? watchModel.variants[0];
+  const watchVariant = customVariantOverride
+    ? { ...baseVariant, ...customVariantOverride }
+    : baseVariant;
   const hotspots = siteConfig.anatomy.hotspots;
 
   // Position camera cleanly on inspect entry (from any section) and fly smoothly to hotspots
@@ -56,7 +61,7 @@ export function AnatomySet({
       return;
     }
 
-    const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.0 : 4.8);
+    const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.6 : 5.2);
     if (!wasInspecting.current) {
       wasInspecting.current = true;
       camera.position.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.08, fullZ);
@@ -125,9 +130,9 @@ export function AnatomySet({
 
       {/* Whole assembled watch; click to enter 360° inspect view */}
       <group
-        position={[inspecting || isPortrait ? 0 : 0.95, isPortrait && !inspecting ? 0.15 : 0, 0]}
-        rotation={[0.04, inspecting ? 0 : 0.25, 0]}
-        scale={inspecting ? (isPortrait ? 0.7 : 0.84) : isPortrait ? 0.54 : 0.72}
+        position={[inspecting || isPortrait ? 0 : 0.72, isPortrait && !inspecting ? -0.22 : 0, 0]}
+        rotation={[0.04, inspecting ? 0 : 0.18, 0]}
+        scale={inspecting ? (isPortrait ? 0.64 : 0.78) : isPortrait ? 0.45 : 0.62}
         onClick={(e) => {
           if (isCinematic || inspecting) return;
           e.stopPropagation();

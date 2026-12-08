@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { createBrushedMetalTexture } from '../../utils/watchTextures';
+import { createBrushedMetalTexture, createCasebackTexture } from '../../utils/watchTextures';
 
 interface WatchCaseProps {
   caseColor: string;
@@ -38,13 +38,14 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
       new THREE.Vector2(1.17, 0.14),
       new THREE.Vector2(1.04, 0.17),
     ];
-    const geo = new THREE.LatheGeometry(pts, 48);
+    const geo = new THREE.LatheGeometry(pts, 96);
     geo.rotateX(Math.PI / 2);
     return geo;
   }, []);
 
   const lugGeo = useMemo(() => createFlowingLugGeometry(), []);
   const brushedMetal = useMemo(() => createBrushedMetalTexture(), []);
+  const casebackEngraving = useMemo(() => createCasebackTexture(), []);
   const casebackScrews = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
 
   const lugConfigs = useMemo(
@@ -101,15 +102,15 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
         <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Transparent Sapphire Exhibition Case Back Ring, Screws & Glass */}
+      {/* Transparent Sapphire Exhibition Case Back Ring, Engravings, Screws & Glass */}
       <mesh position={[0, 0, -0.18]}>
-        <ringGeometry args={[0.84, 1.08, 48]} />
+        <ringGeometry args={[0.84, 1.08, 96]} />
         <meshStandardMaterial
           color={caseColor}
           metalness={metalness}
           roughness={roughness}
-          bumpMap={brushedMetal}
-          bumpScale={0.008}
+          bumpMap={casebackEngraving}
+          bumpScale={0.012}
           side={THREE.DoubleSide}
         />
       </mesh>

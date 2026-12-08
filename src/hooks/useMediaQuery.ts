@@ -19,7 +19,8 @@ export function useMediaQuery(query: string): boolean {
 
 export function useViewportFlags() {
   const isMobile = useMediaQuery('(max-width: 768px)');
+  const isCompact = useMediaQuery('(max-width: 1023px)');
   const isPortrait = useMediaQuery('(aspect-ratio < 1)');
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return { isMobile, isPortrait, prefersReducedMotion };
+  return { isMobile, isCompact, isPortrait, prefersReducedMotion };
 }

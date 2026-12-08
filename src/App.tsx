@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from './data/siteConfig';
+import { WatchVariant } from './types/watch';
 import { useCinematicMode } from './hooks/useCinematicMode';
 import { useViewportFlags } from './hooks/useMediaQuery';
 import { useMouse } from './hooks/useMouse';
+import { useTickSound } from './hooks/useTickSound';
 import { isWebGLAvailable } from './utils/webgl';
 import { ScrollRig } from './three/rig/ScrollRig';
 import { AtelierScene } from './three/scenes/AtelierScene';
@@ -10,6 +12,8 @@ import { Navbar } from './components/layout/Navbar';
 import { HeroOverlay } from './components/sections/HeroOverlay';
 import { AnatomyOverlay } from './components/sections/AnatomyOverlay';
 import { CollectionOverlay } from './components/sections/CollectionOverlay';
+import { CompareModal } from './components/modals/CompareModal';
+import { InquireModal } from './components/modals/InquireModal';
 import { Loader } from './components/ui/Loader';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
@@ -38,7 +42,7 @@ function StaticFallback() {
 
 export function App() {
   const { isCinematic, stateRef: cinematicRef, caption } = useCinematicMode();
-  const { isMobile, isPortrait, prefersReducedMotion } = useViewportFlags();
+  const { isCompact, isPortrait, prefersReducedMotion } = useViewportFlags();
   const mouseRef = useMouse(isCinematic);
 
   const [ready, setReady] = useState(false);
@@ -46,6 +50,9 @@ export function App() {
   const [webglSupported] = useState(() => isWebGLAvailable());
   const [activeModelIdx, setActiveModelIdx] = useState(0);
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
+  const [customVariantOverride, setCustomVariantOverride] = useState<Partial<WatchVariant> | null>(
+    null
+  );
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
   const [inspectTarget, setInspectTarget] = useState<{
     modelIdx: number;
@@ -53,8 +60,13 @@ export function App() {
   } | null>(null);
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
   const [nightMode, setNightMode] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [inquireModalIdx, setInquireModalIdx] = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState(0);
   const [formReady, setFormReady] = useState(false);
+
+  useTickSound(soundEnabled);
 
   const inspecting = inspectTarget !== null;
 
@@ -112,7 +124,7 @@ export function App() {
     setSelectedHotspotId(null);
   };
 
-  const lowPowerMode = isMobile || lowFpsDetected;
+  const lowPowerMode = isCompact || lowFpsDetected;
 
   if (!webglSupported) {
     return <StaticFallback />;
@@ -135,13 +147,15 @@ export function App() {
         activeSection={activeSection}
         nightMode={nightMode}
         onToggleNightMode={() => setNightMode((v) => !v)}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((v) => !v)}
         hidden={isCinematic || inspecting}
       />
 
       <ScrollRig
         scrollProgressRef={scrollProgressRef}
         disabled={isCinematic}
-        inspecting={inspecting}
+        inspecting={inspecting || compareOpen || inquireModalIdx !== null}
         reducedMotion={prefersReducedMotion}
       />
 
@@ -151,6 +165,7 @@ export function App() {
           mouseRef={mouseRef}
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
+          customVariantOverride={customVariantOverride}
           inspectTarget={inspectTarget}
           selectedHotspotId={selectedHotspotId}
           onEnterInspect={() => openInspect(0, 0)}
@@ -162,6 +177,7 @@ export function App() {
           onLowPowerDetected={() => setLowFpsDetected(true)}
           reducedMotion={prefersReducedMotion}
           isPortrait={isPortrait}
+          isCompact={isCompact}
           isCinematic={isCinematic}
           nightMode={nightMode}
         />
@@ -183,14 +199,40 @@ export function App() {
             visible={activeSection === 2 && !inspecting}
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
+            customVariantOverride={customVariantOverride}
             onSelectModel={setActiveModelIdx}
             onSelectVariant={setActiveVariantIdx}
+            onChangeCustomVariant={setCustomVariantOverride}
             onInspectWatch={openInspect}
-            onInquireModel={setPreferredModelName}
-            isMobile={isMobile}
+            onOpenCompare={() => setCompareOpen(true)}
+            onOpenInquire={(idx) => setInquireModalIdx(idx)}
+            isCompact={isCompact}
           />
         </>
       )}
+
+      <CompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        onInspectWatch={(idx) => openInspect(idx, idx === activeModelIdx ? activeVariantIdx : 0)}
+        onInquireWatch={(idx) => setInquireModalIdx(idx)}
+      />
+
+      <InquireModal
+        key={inquireModalIdx ?? 'closed'}
+        open={inquireModalIdx !== null}
+        initialModelName={
+          siteConfig.watches[inquireModalIdx ?? activeModelIdx]?.name ?? siteConfig.watches[0].name
+        }
+        initialSummary={
+          customVariantOverride
+            ? 'Custom Configured Edition'
+            : (siteConfig.watches[inquireModalIdx ?? activeModelIdx]?.variants[
+                inquireModalIdx === activeModelIdx ? activeVariantIdx : 0
+              ]?.name ?? 'Atelier Edition')
+        }
+        onClose={() => setInquireModalIdx(null)}
+      />
 
       {/* Scroll Track (400vh = equal 100vh spacing between Home, Anatomy, Collection, Contact) */}
       {!isCinematic && <div id="atelier-scroll-track" className="h-[400vh] w-full" aria-hidden="true" />}
@@ -230,10 +272,14 @@ export function App() {
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                  <label
+                    htmlFor="contact-name"
+                    className="block font-mono-tech text-[9px] text-[#8A93A6]"
+                  >
                     {siteConfig.contact.form.nameLabel}
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     value={name}
@@ -243,10 +289,14 @@ export function App() {
                   />
                 </div>
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono-tech text-[9px] text-[#8A93A6]"
+                  >
                     {siteConfig.contact.form.emailLabel}
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     required
                     value={email}
@@ -256,16 +306,20 @@ export function App() {
                   />
                 </div>
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                  <label
+                    htmlFor="contact-model"
+                    className="block font-mono-tech text-[9px] text-[#8A93A6]"
+                  >
                     {siteConfig.contact.form.modelLabel}
                   </label>
                   <select
+                    id="contact-model"
                     value={preferredModelName}
                     onChange={(e) => setPreferredModelName(e.target.value)}
-                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-[#0E1B3D] px-2 py-1.5 text-sm text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-[#07070A] px-2 py-1.5 text-sm text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
                   >
                     {siteConfig.watches.map((w) => (
-                      <option key={w.id} value={w.name}>
+                      <option key={w.id} value={w.name} className="bg-[#07070A] text-[#E8E6E1]">
                         {w.name} ({w.reference})
                       </option>
                     ))}
@@ -280,7 +334,9 @@ export function App() {
               </form>
             )}
           </div>
-          <p className="mt-5 font-mono-tech text-[10px] text-[#8A93A6]">{siteConfig.footer.note}</p>
+          <footer className="mt-5 font-mono-tech text-[10px] text-[#E8E6E1]/70">
+            {siteConfig.footer.note}
+          </footer>
         </div>
       )}
 
@@ -295,9 +351,9 @@ export function App() {
 
       {/* Visually hidden semantic HTML mirror for SEO & screen readers */}
       <main className="sr-only">
-        <h1>
+        <p>
           {siteConfig.brand.name} — {siteConfig.hero.headline}
-        </h1>
+        </p>
         <section>
           <h2>{siteConfig.anatomy.title}</h2>
           <ul>

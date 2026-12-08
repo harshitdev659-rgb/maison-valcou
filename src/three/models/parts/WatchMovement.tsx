@@ -22,6 +22,8 @@ export function WatchMovement({
   const rearGearRef = useRef<THREE.Group>(null);
 
   const spokes = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
+  const teeth18 = useMemo(() => Array.from({ length: 18 }, (_, i) => i), []);
+  const teeth14 = useMemo(() => Array.from({ length: 14 }, (_, i) => i), []);
   const brushedMetal = useMemo(() => createBrushedMetalTexture(), []);
 
   useFrame((state) => {
@@ -72,12 +74,21 @@ export function WatchMovement({
             bumpScale={0.007}
           />
         </mesh>
-        {/* Rear Moving Gear */}
+        {/* Rear Moving Toothed Gear */}
         <group ref={rearGearRef} position={[-0.26, -0.22, -0.018]}>
           <mesh>
-            <torusGeometry args={[0.26, 0.022, 10, 28]} />
+            <torusGeometry args={[0.26, 0.022, 10, 32]} />
             <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
           </mesh>
+          {teeth18.map((t) => {
+            const a = (t / 18) * Math.PI * 2;
+            return (
+              <mesh key={t} position={[Math.cos(a) * 0.285, Math.sin(a) * 0.285, 0]} rotation={[0, 0, a]}>
+                <boxGeometry args={[0.03, 0.02, 0.016]} />
+                <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
+              </mesh>
+            );
+          })}
           {spokes.map((s) => (
             <mesh key={s} rotation={[0, 0, (s / 6) * Math.PI]}>
               <boxGeometry args={[0.5, 0.015, 0.012]} />
@@ -125,12 +136,21 @@ export function WatchMovement({
         <meshStandardMaterial color="#8A93A6" metalness={0.9} roughness={0.22} />
       </mesh>
 
-      {/* Center Gear Wheel */}
+      {/* Center Toothed Gear Wheel */}
       <group ref={centerGearRef} position={[0, 0, 0.058]}>
         <mesh>
-          <torusGeometry args={[0.32, 0.024, 10, 28]} />
+          <torusGeometry args={[0.32, 0.024, 10, 32]} />
           <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
         </mesh>
+        {teeth18.map((t) => {
+          const a = (t / 18) * Math.PI * 2;
+          return (
+            <mesh key={t} position={[Math.cos(a) * 0.348, Math.sin(a) * 0.348, 0]} rotation={[0, 0, a]}>
+              <boxGeometry args={[0.032, 0.022, 0.016]} />
+              <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
+            </mesh>
+          );
+        })}
         {spokes.map((s) => (
           <mesh key={s} rotation={[0, 0, (s / 6) * Math.PI]}>
             <boxGeometry args={[0.62, 0.015, 0.012]} />
@@ -142,9 +162,18 @@ export function WatchMovement({
       {/* Mainspring Barrel Wheel at 11 o'clock */}
       <group ref={barrelGearRef} position={[-0.36, 0.38, 0.046]}>
         <mesh>
-          <torusGeometry args={[0.24, 0.022, 10, 24]} />
+          <torusGeometry args={[0.24, 0.022, 10, 28]} />
           <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
         </mesh>
+        {teeth14.map((t) => {
+          const a = (t / 14) * Math.PI * 2;
+          return (
+            <mesh key={t} position={[Math.cos(a) * 0.265, Math.sin(a) * 0.265, 0]} rotation={[0, 0, a]}>
+              <boxGeometry args={[0.026, 0.018, 0.014]} />
+              <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
+            </mesh>
+          );
+        })}
         {spokes.slice(0, 4).map((s) => (
           <mesh key={s} rotation={[0, 0, (s / 4) * Math.PI]}>
             <boxGeometry args={[0.46, 0.014, 0.01]} />

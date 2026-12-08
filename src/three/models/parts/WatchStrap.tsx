@@ -92,10 +92,14 @@ export function WatchStrap({ strapColor, buckleColor, strapType }: WatchStrapPro
           <boxGeometry args={[STRAP_WIDTH + 0.085, 0.04, STRAP_THICKNESS + 0.035]} />
           <meshStandardMaterial color={buckleColor} metalness={0.94} roughness={0.18} />
         </mesh>
-        {/* Centered Buckle Tang / Pin */}
+        {/* Centered Buckle Tang / Pin + Engraved MV Clasp Plaque */}
         <mesh position={[0, -0.05, STRAP_THICKNESS / 2 + 0.014]}>
           <boxGeometry args={[0.032, 0.17, 0.024]} />
           <meshStandardMaterial color={buckleColor} metalness={0.95} roughness={0.16} />
+        </mesh>
+        <mesh position={[0, -0.13, STRAP_THICKNESS / 2 + 0.019]}>
+          <boxGeometry args={[0.24, 0.024, 0.008]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.14} />
         </mesh>
       </group>
     </group>

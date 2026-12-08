@@ -30,7 +30,7 @@ export function WatchBezel({
       new THREE.Vector2(1.02, 0.095),
       new THREE.Vector2(1.01, 0.02),
     ];
-    const geo = new THREE.LatheGeometry(pts, 48);
+    const geo = new THREE.LatheGeometry(pts, 96);
     geo.rotateX(Math.PI / 2);
     return geo;
   }, []);
@@ -47,7 +47,7 @@ export function WatchBezel({
 
       {archetype !== 'gmt' && (
         <mesh position={[0, 0, 0.02]}>
-          <torusGeometry args={[1.01, 0.022, 12, 48]} />
+          <torusGeometry args={[1.01, 0.022, 16, 96]} />
           <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.14} />
         </mesh>
       )}
