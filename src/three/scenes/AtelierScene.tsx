@@ -6,7 +6,7 @@ import { Floor } from '../environment/Floor';
 import { Lights } from '../environment/Lights';
 import { CameraPath } from '../rig/CameraPath';
 import { HeroSet } from './HeroSet';
-import { ExplodedSet } from './ExplodedSet';
+import { AnatomySet } from './AnatomySet';
 import { CollectionSet } from './CollectionSet';
 import { ContactSet } from './ContactSet';
 
@@ -43,11 +43,12 @@ function SceneTelemetry({ onSectionChange }: { onSectionChange: (idx: number) =>
 interface AtelierSceneProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
-  heroExplodeRef: React.MutableRefObject<number>;
-  handSweepRef: React.MutableRefObject<number>;
   activeModelIdx: number;
   activeVariantIdx: number;
   inspecting: boolean;
+  selectedHotspotId: string | null;
+  onEnterInspect: () => void;
+  onSelectHotspot: (id: string | null) => void;
   onSectionChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
   onSelectModel: (idx: number) => void;
@@ -56,16 +57,18 @@ interface AtelierSceneProps {
   reducedMotion: boolean;
   isPortrait: boolean;
   isCinematic: boolean;
+  nightMode: boolean;
 }
 
 export function AtelierScene({
   scrollProgressRef,
   mouseRef,
-  heroExplodeRef,
-  handSweepRef,
   activeModelIdx,
   activeVariantIdx,
   inspecting,
+  selectedHotspotId,
+  onEnterInspect,
+  onSelectHotspot,
   onSectionChange,
   onFormReadyChange,
   onSelectModel,
@@ -74,6 +77,7 @@ export function AtelierScene({
   reducedMotion,
   isPortrait,
   isCinematic,
+  nightMode,
 }: AtelierSceneProps) {
   const [tabHidden, setTabHidden] = useState(false);
 
@@ -98,7 +102,7 @@ export function AtelierScene({
 
           <Fog />
           <Floor />
-          <Lights lowPowerMode={lowPowerMode} />
+          <Lights lowPowerMode={lowPowerMode} nightMode={nightMode} />
 
           <CameraPath
             scrollProgressRef={scrollProgressRef}
@@ -112,22 +116,25 @@ export function AtelierScene({
           <HeroSet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
-            explodeRef={heroExplodeRef}
-            handSweepRef={handSweepRef}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
             isPortrait={isPortrait}
+            nightMode={nightMode}
           />
 
-          <ExplodedSet
+          <AnatomySet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             inspecting={inspecting}
+            selectedHotspotId={selectedHotspotId}
+            onEnterInspect={onEnterInspect}
+            onSelectHotspot={onSelectHotspot}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
             isPortrait={isPortrait}
+            nightMode={nightMode}
           />
 
           <CollectionSet
@@ -140,6 +147,7 @@ export function AtelierScene({
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
             isPortrait={isPortrait}
+            nightMode={nightMode}
           />
 
           <ContactSet

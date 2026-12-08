@@ -7,10 +7,15 @@ interface WatchDialProps {
   archetype: WatchArchetype;
   dialColor: string;
   accentColor: string;
-  explodeZ?: number;
+  nightMode?: boolean;
 }
 
-export function WatchDial({ archetype, dialColor, accentColor, explodeZ = 0 }: WatchDialProps) {
+export function WatchDial({
+  archetype,
+  dialColor,
+  accentColor,
+  nightMode = false,
+}: WatchDialProps) {
   const instancedRef = useRef<THREE.InstancedMesh>(null);
   const isSkeleton = archetype === 'skeleton';
 
@@ -21,7 +26,6 @@ export function WatchDial({ archetype, dialColor, accentColor, explodeZ = 0 }: W
 
   const sunrayBump = useMemo(() => createSunrayBumpTexture(), []);
 
-  // Instanced 11 non-12-o'clock baton indices (1 draw call)
   useEffect(() => {
     if (!instancedRef.current) return;
     const dummy = new THREE.Object3D();
@@ -39,7 +43,7 @@ export function WatchDial({ archetype, dialColor, accentColor, explodeZ = 0 }: W
   }, []);
 
   return (
-    <group position={[0, 0, 0.06 + explodeZ]}>
+    <group position={[0, 0, 0.06]}>
       {isSkeleton ? (
         <mesh>
           <ringGeometry args={[0.7, 1.02, 48]} />
@@ -67,13 +71,25 @@ export function WatchDial({ archetype, dialColor, accentColor, explodeZ = 0 }: W
       {/* 12 o'clock Rose Gold Marker */}
       <mesh position={[0, 0.81, 0.016]}>
         <boxGeometry args={[0.044, 0.145, 0.022]} />
-        <meshStandardMaterial color="#D4A27F" metalness={0.95} roughness={0.14} />
+        <meshStandardMaterial
+          color="#D4A27F"
+          metalness={0.95}
+          roughness={0.14}
+          emissive={nightMode ? '#7CE8C8' : '#000000'}
+          emissiveIntensity={nightMode ? 1.1 : 0}
+        />
       </mesh>
 
-      {/* Instanced 1..11 Baton Indices */}
+      {/* Instanced 1..11 Baton Indices (glow softly in Night Mode) */}
       <instancedMesh ref={instancedRef} args={[undefined, undefined, 11]}>
         <boxGeometry args={[0.024, 0.1, 0.022]} />
-        <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.14} />
+        <meshStandardMaterial
+          color={accentColor}
+          metalness={0.95}
+          roughness={0.14}
+          emissive={nightMode ? '#7CE8C8' : '#000000'}
+          emissiveIntensity={nightMode ? 0.95 : 0}
+        />
       </instancedMesh>
     </group>
   );

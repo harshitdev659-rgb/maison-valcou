@@ -7,7 +7,8 @@ export const siteConfig: SiteConfig = {
   },
   nav: {
     links: [
-      { label: 'Anatomy', href: '#exploded' },
+      { label: 'Home', href: '#home' },
+      { label: 'Anatomy', href: '#anatomy' },
       { label: 'Collection', href: '#collection' },
       { label: 'Contact', href: '#contact' },
     ],
@@ -16,15 +17,51 @@ export const siteConfig: SiteConfig = {
     headline: 'Measured Light.',
     ctaLabel: 'Explore Collection',
   },
-  exploded: {
+  anatomy: {
     eyebrow: 'Movement Anatomy',
-    title: 'Five layers of precision.',
-    callouts: [
-      { index: '01', part: 'Sapphire Crystal', spec: 'Double AR · 1.8 mm' },
-      { index: '02', part: 'Dauphine Handset', spec: 'Rose Gold · Faceted' },
-      { index: '03', part: 'Sunray Dial', spec: '12 Platinum Indices' },
-      { index: '04', part: 'Caliber MV-09', spec: '28,800 vph · 72h' },
-      { index: '05', part: 'Case Back', spec: '38.5 mm · Exhibition' },
+    title: 'Precision, up close.',
+    hint: 'Click the watch to inspect 360°',
+    hotspots: [
+      {
+        id: 'dial',
+        label: 'Dial',
+        description: 'Radial sunburst dial with raised polished hour markers and a fine minute railway track.',
+        anchor: [0, 0.42, 0.14],
+        cameraPos: [0.1, 0.42, 2.35],
+        targetPos: [0, 0.35, 0.08],
+      },
+      {
+        id: 'hands',
+        label: 'Hands',
+        description: 'Diamond-bevelled Dauphine hands with luminous strips and a smoothly sweeping seconds hand.',
+        anchor: [-0.32, 0.22, 0.19],
+        cameraPos: [-0.28, 0.25, 2.2],
+        targetPos: [-0.15, 0.15, 0.12],
+      },
+      {
+        id: 'crown',
+        label: 'Crown',
+        description: 'Knurled winding crown in brushed rose gold with a flush cabochon seal.',
+        anchor: [1.3, 0, 0.02],
+        cameraPos: [2.25, 0.15, 1.55],
+        targetPos: [1.22, 0, 0],
+      },
+      {
+        id: 'strap',
+        label: 'Strap',
+        description: 'Curved calfskin strap with pebbled leather grain, perimeter stitching, and a metal buckle.',
+        anchor: [0, -1.65, -0.08],
+        cameraPos: [1.15, -1.55, 2.15],
+        targetPos: [0, -1.65, -0.1],
+      },
+      {
+        id: 'case-back',
+        label: 'Case Back',
+        description: 'Transparent sapphire exhibition back revealing moving gears, balance wheel, and ruby bearings.',
+        anchor: [0, 0, -0.28],
+        cameraPos: [0.25, 0.1, -2.55],
+        targetPos: [0, -0.05, -0.15],
+      },
     ],
   },
   collection: {
@@ -195,9 +232,9 @@ export const siteConfig: SiteConfig = {
     captions: {
       hook: 'MAISON VALCOU · GENEVA',
       hero: 'MEASURED LIGHT',
-      exploded: 'FIVE LAYERS OF PRECISION',
+      anatomy: 'PRECISION, UP CLOSE',
       collection: 'THE SLIM · THE SKELETON · THE MERIDIAN GMT',
     },
-    pausedHint: 'Paused · Press Space',
+    pausedHint: 'Film Mode · Press F to Exit',
   },
 };

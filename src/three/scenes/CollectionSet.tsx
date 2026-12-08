@@ -14,6 +14,7 @@ interface CollectionSetProps {
   reducedMotion: boolean;
   isCinematic: boolean;
   isPortrait: boolean;
+  nightMode: boolean;
 }
 
 const PLINTH_X = [-2.55, 0, 2.55];
@@ -28,9 +29,9 @@ export function CollectionSet({
   reducedMotion,
   isCinematic,
   isPortrait,
+  nightMode,
 }: CollectionSetProps) {
   const rootRef = useRef<THREE.Group>(null);
-  const zeroExplode = useRef(0);
   const watchRefs = useRef<(THREE.Group | null)[]>([]);
 
   const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
@@ -103,12 +104,12 @@ export function CollectionSet({
               <ProceduralWatch
                 model={watch}
                 variant={variant}
-                explodeRef={zeroExplode}
                 mouseRef={mouseRef}
                 lowPowerMode={lowPowerMode}
                 reducedMotion={reducedMotion}
                 isCinematic={isCinematic}
                 closedLoop
+                nightMode={nightMode}
               />
             </group>
           </group>

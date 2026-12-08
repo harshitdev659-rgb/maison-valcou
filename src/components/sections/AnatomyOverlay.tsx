@@ -3,62 +3,105 @@ import { siteConfig } from '../../data/siteConfig';
 interface AnatomyOverlayProps {
   visible: boolean;
   inspecting: boolean;
-  onToggleInspect: () => void;
+  selectedHotspotId: string | null;
+  onEnterInspect: () => void;
+  onExitInspect: () => void;
+  onSelectHotspot: (id: string | null) => void;
 }
 
 export function AnatomyOverlay({
   visible,
   inspecting,
-  onToggleInspect,
+  selectedHotspotId,
+  onEnterInspect,
+  onExitInspect,
+  onSelectHotspot,
 }: AnatomyOverlayProps) {
-  if (!visible) return null;
+  if (!visible && !inspecting) return null;
 
-  const callouts = siteConfig.exploded.callouts;
+  const activeHotspot = siteConfig.anatomy.hotspots.find((h) => h.id === selectedHotspotId);
 
   return (
     <section
       aria-label="Movement Anatomy"
-      className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-6 pb-8 pt-24 md:px-14"
+      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 md:px-14"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col justify-between md:flex-row md:items-start">
-        <div className="pointer-events-auto max-w-sm">
-          <p className="font-mono-tech text-[10px] text-[#D4A27F]">
-            {siteConfig.exploded.eyebrow}
-          </p>
-          <h2 className="mt-2 font-editorial text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.0] text-[#E8E6E1]">
-            {siteConfig.exploded.title}
-          </h2>
-
-          <div className="mt-4">
+      {/* Top Header (hidden during full-screen inspect except Close button) */}
+      <div className="mx-auto flex w-full max-w-7xl items-start justify-between">
+        {!inspecting ? (
+          <div className="pointer-events-auto max-w-sm">
+            <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+              {siteConfig.anatomy.eyebrow}
+            </p>
+            <h2 className="mt-2 font-editorial text-[clamp(1.9rem,3.8vw,3.2rem)] leading-[1.0] text-[#E8E6E1]">
+              {siteConfig.anatomy.title}
+            </h2>
+            <p className="mt-3 font-mono-tech text-[10px] text-[#8A93A6]">
+              {siteConfig.anatomy.hint}
+            </p>
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={onEnterInspect}
+                className="cursor-pointer border border-[#D4A27F] bg-[#07070A]/75 px-5 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+              >
+                Inspect 360°
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="pointer-events-auto flex w-full items-center justify-between">
+            <p className="font-mono-tech text-[10px] text-[#8A93A6]">
+              Drag to rotate · Scroll to zoom · Click a point
+            </p>
             <button
               type="button"
-              onClick={onToggleInspect}
-              className="cursor-pointer border border-[#D4A27F] bg-[#07070A]/75 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+              onClick={onExitInspect}
+              className="cursor-pointer border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
             >
-              {inspecting ? 'Exit 360° Inspect' : '360° Inspect'}
+              Close (Esc)
             </button>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* 5-layer callout list with thin leader lines (crystal, hands, dial, movement, case back) */}
-      {!inspecting && (
-        <div className="mx-auto w-full max-w-7xl">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-5 md:gap-4">
-            {callouts.map((item) => (
-              <div
-                key={item.index}
-                className="border-t border-[#D4A27F]/45 bg-[#07070A]/70 pt-2.5 backdrop-blur-xs md:bg-transparent md:backdrop-blur-none"
+      {/* Inspect Mode Bottom Controls & Macro Description */}
+      {inspecting && (
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3">
+          {activeHotspot && (
+            <div className="pointer-events-auto w-full max-w-md border border-[#D4A27F]/40 bg-[#07070A]/92 px-5 py-4 text-center backdrop-blur-md">
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">{activeHotspot.label}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#E8E6E1]">
+                {activeHotspot.description}
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelectHotspot(null)}
+                className="mt-3 cursor-pointer font-mono-tech text-[9px] text-[#8A93A6] underline hover:text-[#D4A27F]"
               >
-                <div className="flex items-center gap-2">
-                  <span className="h-[1px] w-4 bg-[#D4A27F]" />
-                  <span className="font-mono-tech text-[10px] text-[#D4A27F]">
-                    {item.index} · {item.part}
-                  </span>
-                </div>
-                <p className="mt-1 pl-6 text-xs text-[#E8E6E1]/85">{item.spec}</p>
-              </div>
-            ))}
+                Reset to Full Watch
+              </button>
+            </div>
+          )}
+
+          <div className="pointer-events-auto flex flex-wrap justify-center gap-2 border border-[#D4A27F]/30 bg-[#07070A]/90 px-3 py-2 backdrop-blur-md">
+            {siteConfig.anatomy.hotspots.map((spot) => {
+              const isSelected = selectedHotspotId === spot.id;
+              return (
+                <button
+                  key={spot.id}
+                  type="button"
+                  onClick={() => onSelectHotspot(isSelected ? null : spot.id)}
+                  className={`cursor-pointer px-3 py-1.5 font-mono-tech text-[10px] transition-colors ${
+                    isSelected
+                      ? 'bg-[#D4A27F] text-[#07070A]'
+                      : 'text-[#E8E6E1]/85 hover:text-[#D4A27F]'
+                  }`}
+                >
+                  {spot.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

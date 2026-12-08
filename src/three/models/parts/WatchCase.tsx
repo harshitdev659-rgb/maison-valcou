@@ -5,11 +5,8 @@ interface WatchCaseProps {
   caseColor: string;
   metalness: number;
   roughness: number;
-  explodeZ?: number;
-  backExplodeZ?: number;
 }
 
-// Sculpted lug horn that flows organically out of the round case flank
 function createFlowingLugGeometry() {
   const shape = new THREE.Shape();
   shape.moveTo(-0.13, -0.15);
@@ -30,13 +27,7 @@ function createFlowingLugGeometry() {
   return geo;
 }
 
-export function WatchCase({
-  caseColor,
-  metalness,
-  roughness,
-  explodeZ = 0,
-  backExplodeZ = 0,
-}: WatchCaseProps) {
+export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
   const caseGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(1.02, -0.17),
@@ -65,59 +56,61 @@ export function WatchCase({
 
   return (
     <group>
-      <group position={[0, 0, explodeZ]}>
-        <mesh geometry={caseGeo}>
-          <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} />
-        </mesh>
+      <mesh geometry={caseGeo}>
+        <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} />
+      </mesh>
 
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[1.03, 1.03, 0.34, 48, 1, true]} />
-          <meshStandardMaterial color="#0D152B" metalness={0.65} roughness={0.32} side={THREE.BackSide} />
-        </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[1.03, 1.03, 0.34, 48, 1, true]} />
+        <meshStandardMaterial color="#0D152B" metalness={0.65} roughness={0.32} side={THREE.BackSide} />
+      </mesh>
 
-        {/* Flowing sculpted lugs merging from case flank */}
-        {lugConfigs.map((lug, idx) => (
-          <mesh
-            key={idx}
-            geometry={lugGeo}
-            position={[lug.x, lug.y, -0.03]}
-            rotation={[lug.rx, 0, lug.rz]}
-            scale={[lug.sx, lug.sy, 1]}
-          >
-            <meshStandardMaterial
-              color={caseColor}
-              metalness={metalness}
-              roughness={roughness * 0.85}
-            />
-          </mesh>
-        ))}
-
-        {/* Spring bars between lugs */}
-        <mesh position={[0, 1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
-          <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
-        </mesh>
-        <mesh position={[0, -1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
-          <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
-        </mesh>
-      </group>
-
-      {/* Exhibition Case Back */}
-      <group position={[0, 0, backExplodeZ]}>
-        <mesh position={[0, 0, -0.19]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[1.1, 1.04, 0.08, 48]} />
+      {lugConfigs.map((lug, idx) => (
+        <mesh
+          key={idx}
+          geometry={lugGeo}
+          position={[lug.x, lug.y, -0.03]}
+          rotation={[lug.rx, 0, lug.rz]}
+          scale={[lug.sx, lug.sy, 1]}
+        >
           <meshStandardMaterial
             color={caseColor}
             metalness={metalness}
-            roughness={roughness + 0.04}
+            roughness={roughness * 0.85}
           />
         </mesh>
-        <mesh position={[0, 0, -0.232]}>
-          <ringGeometry args={[0.78, 0.96, 48]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
+      ))}
+
+      <mesh position={[0, 1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
+        <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
+      </mesh>
+      <mesh position={[0, -1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
+        <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
+      </mesh>
+
+      {/* Transparent Sapphire Exhibition Case Back Ring + Glass */}
+      <mesh position={[0, 0, -0.18]}>
+        <ringGeometry args={[0.84, 1.08, 48]} />
+        <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0, -0.19]}>
+        <ringGeometry args={[0.8, 0.85, 48]} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0, -0.185]}>
+        <circleGeometry args={[0.8, 40]} />
+        <meshPhysicalMaterial
+          color="#E8E6E1"
+          transparent
+          opacity={0.18}
+          roughness={0.04}
+          clearcoat={1}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
     </group>
   );
 }

@@ -25,10 +25,13 @@ export interface WatchModel {
   variants: WatchVariant[];
 }
 
-export interface ExplodedCallout {
-  index: string;
-  part: string;
-  spec: string;
+export interface InspectHotspot {
+  id: string;
+  label: string;
+  description: string;
+  anchor: [number, number, number];
+  cameraPos: [number, number, number];
+  targetPos: [number, number, number];
 }
 
 export interface SiteConfig {
@@ -43,10 +46,11 @@ export interface SiteConfig {
     headline: string;
     ctaLabel: string;
   };
-  exploded: {
+  anatomy: {
     eyebrow: string;
     title: string;
-    callouts: ExplodedCallout[];
+    hint: string;
+    hotspots: InspectHotspot[];
   };
   collection: {
     eyebrow: string;
@@ -77,7 +81,7 @@ export interface SiteConfig {
     captions: {
       hook: string;
       hero: string;
-      exploded: string;
+      anatomy: string;
       collection: string;
     };
     pausedHint: string;

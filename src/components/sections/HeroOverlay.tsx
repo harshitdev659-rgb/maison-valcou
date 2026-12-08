@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { siteConfig } from '../../data/siteConfig';
 import { scrollToProgress } from '../../three/rig/navigation';
 
@@ -6,6 +7,14 @@ interface HeroOverlayProps {
 }
 
 export function HeroOverlay({ visible }: HeroOverlayProps) {
+  const [revealed, setRevealed] = useState(false);
+
+  // Fade headline in cleanly after the opening light-beam sweep
+  useEffect(() => {
+    const t = window.setTimeout(() => setRevealed(true), 850);
+    return () => window.clearTimeout(t);
+  }, []);
+
   if (!visible) return null;
 
   return (
@@ -14,7 +23,11 @@ export function HeroOverlay({ visible }: HeroOverlayProps) {
       className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-6 pb-10 pt-24 md:justify-center md:px-14 md:pb-0"
     >
       <div className="mx-auto w-full max-w-7xl">
-        <div className="pointer-events-auto max-w-md">
+        <div
+          className={`pointer-events-auto max-w-md transition-all duration-700 ease-out ${
+            revealed ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+          }`}
+        >
           <p className="font-mono-tech text-[11px] text-[#D4A27F]">
             {siteConfig.brand.name} · {siteConfig.brand.city}
           </p>

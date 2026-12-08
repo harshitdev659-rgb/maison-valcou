@@ -6,8 +6,7 @@ import { WatchArchetype } from '../../../types/watch';
 interface WatchHandsProps {
   archetype: WatchArchetype;
   accentColor: string;
-  explodeZ?: number;
-  handSweepRef?: React.MutableRefObject<number>;
+  nightMode?: boolean;
 }
 
 function createDauphineHandGeometry(length: number, width: number) {
@@ -27,41 +26,27 @@ function createDauphineHandGeometry(length: number, width: number) {
   });
 }
 
-// Classic 10:10 luxury watchmaking hand angles framing the 12 o'clock brand logo
 const TEN_TEN_HOUR = -((10 + 10 / 60) / 12) * Math.PI * 2;
 const TEN_TEN_MINUTE = -(10 / 60) * Math.PI * 2;
 const GMT_EIGHTEEN = -(18 / 24) * Math.PI * 2;
 
-export function WatchHands({
-  archetype,
-  accentColor,
-  explodeZ = 0,
-  handSweepRef,
-}: WatchHandsProps) {
-  const hourRef = useRef<THREE.Group>(null);
-  const minuteRef = useRef<THREE.Group>(null);
+export function WatchHands({ archetype, accentColor, nightMode = false }: WatchHandsProps) {
   const secondRef = useRef<THREE.Group>(null);
-
   const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.084), []);
   const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.064), []);
 
+  // Smoothly sweeping seconds hand (1 full revolution per 60 seconds)
   useFrame((state) => {
-    const sweep = handSweepRef ? handSweepRef.current : 0;
-    if (hourRef.current) {
-      hourRef.current.rotation.z = TEN_TEN_HOUR + sweep * 0.5;
-    }
-    if (minuteRef.current) {
-      minuteRef.current.rotation.z = TEN_TEN_MINUTE + sweep;
-    }
     if (secondRef.current) {
-      secondRef.current.rotation.z = -state.clock.elapsedTime * 0.1 + sweep * 1.5;
+      secondRef.current.rotation.z = -(state.clock.elapsedTime * (Math.PI * 2)) / 60;
     }
   });
 
+  const lumeColor = nightMode ? '#7CE8C8' : '#F8FAFC';
+
   return (
-    <group position={[0, 0, 0.1 + explodeZ]}>
-      {/* Hour Hand at 10 o'clock */}
-      <group ref={hourRef} rotation={[0, 0, TEN_TEN_HOUR]}>
+    <group position={[0, 0, 0.1]}>
+      <group rotation={[0, 0, TEN_TEN_HOUR]}>
         <mesh geometry={hourGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
@@ -72,13 +57,16 @@ export function WatchHands({
           />
         </mesh>
         <mesh position={[0, 0.24, 0.019]}>
-          <boxGeometry args={[0.016, 0.34, 0.004]} />
-          <meshBasicMaterial color="#F8FAFC" />
+          <boxGeometry args={[0.018, 0.34, 0.004]} />
+          <meshStandardMaterial
+            color={lumeColor}
+            emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
+            emissiveIntensity={nightMode ? 1.8 : 0.25}
+          />
         </mesh>
       </group>
 
-      {/* Minute Hand at 10 minutes */}
-      <group ref={minuteRef} position={[0, 0, 0.02]} rotation={[0, 0, TEN_TEN_MINUTE]}>
+      <group position={[0, 0, 0.02]} rotation={[0, 0, TEN_TEN_MINUTE]}>
         <mesh geometry={minuteGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
@@ -89,12 +77,15 @@ export function WatchHands({
           />
         </mesh>
         <mesh position={[0, 0.36, 0.019]}>
-          <boxGeometry args={[0.012, 0.52, 0.004]} />
-          <meshBasicMaterial color="#F8FAFC" />
+          <boxGeometry args={[0.014, 0.52, 0.004]} />
+          <meshStandardMaterial
+            color={lumeColor}
+            emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
+            emissiveIntensity={nightMode ? 1.8 : 0.25}
+          />
         </mesh>
       </group>
 
-      {/* Fourth GMT Hand for Meridian GMT */}
       {archetype === 'gmt' && (
         <group position={[0, 0, 0.032]} rotation={[0, 0, GMT_EIGHTEEN]}>
           <mesh position={[0, 0.34, 0]}>
@@ -107,14 +98,13 @@ export function WatchHands({
               color="#D4A27F"
               metalness={0.92}
               roughness={0.18}
-              emissive="#D4A27F"
-              emissiveIntensity={0.15}
+              emissive={nightMode ? '#7CE8C8' : '#D4A27F'}
+              emissiveIntensity={nightMode ? 1.4 : 0.15}
             />
           </mesh>
         </group>
       )}
 
-      {/* Copper / Rose Gold Second Hand */}
       <group ref={secondRef} position={[0, 0, 0.042]}>
         <mesh position={[0, 0.24, 0]}>
           <boxGeometry args={[0.011, 0.88, 0.008]} />
@@ -123,7 +113,7 @@ export function WatchHands({
             metalness={0.92}
             roughness={0.15}
             emissive="#D4A27F"
-            emissiveIntensity={0.15}
+            emissiveIntensity={nightMode ? 0.8 : 0.15}
           />
         </mesh>
       </group>

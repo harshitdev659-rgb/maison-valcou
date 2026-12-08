@@ -8,26 +8,23 @@ import { ProceduralWatch } from '../models/ProceduralWatch';
 interface HeroSetProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
-  explodeRef: React.MutableRefObject<number>;
-  handSweepRef: React.MutableRefObject<number>;
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
   isPortrait: boolean;
+  nightMode: boolean;
 }
 
 export function HeroSet({
   scrollProgressRef,
   mouseRef,
-  explodeRef,
-  handSweepRef,
   lowPowerMode,
   reducedMotion,
   isCinematic,
   isPortrait,
+  nightMode,
 }: HeroSetProps) {
   const rootRef = useRef<THREE.Group>(null);
-  const zeroExplode = useRef(0);
   const heroModel = siteConfig.watches[0];
   const heroVariant = heroModel.variants[0];
 
@@ -48,12 +45,11 @@ export function HeroSet({
         <ProceduralWatch
           model={heroModel}
           variant={heroVariant}
-          explodeRef={isCinematic ? explodeRef : zeroExplode}
           mouseRef={mouseRef}
-          handSweepRef={handSweepRef}
           lowPowerMode={lowPowerMode}
           reducedMotion={reducedMotion}
           isCinematic={isCinematic}
+          nightMode={nightMode}
         />
       </group>
 

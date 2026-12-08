@@ -4,16 +4,10 @@ import { siteConfig } from '../data/siteConfig';
 export interface CinematicTimelineState {
   elapsed: number;
   scrollProgress: number;
-  heroExplode: number;
-  handSweepOffset: number;
   modelIndex: number;
 }
 
-const LOOP_DURATION = 22;
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-}
+const LOOP_DURATION = 20;
 
 function easeInOut(t: number): number {
   const c = Math.min(1, Math.max(0, t));
@@ -21,24 +15,38 @@ function easeInOut(t: number): number {
 }
 
 export function useCinematicMode() {
-  const isCinematic = useMemo(() => {
+  const hasQuery = useMemo(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).has('cinematic');
   }, []);
 
-  const [paused, setPaused] = useState(false);
+  const [filmMode, setFilmMode] = useState(hasQuery);
   const [caption, setCaption] = useState(siteConfig.cinematic.captions.hook);
 
   const stateRef = useRef<CinematicTimelineState>({
     elapsed: 0,
     scrollProgress: 0,
-    heroExplode: 1,
-    handSweepOffset: Math.PI * 1.2,
     modelIndex: 0,
   });
 
+  // Press F anywhere (outside inputs) to toggle 20-second Film Mode
   useEffect(() => {
-    if (!isCinematic) {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setFilmMode((prev) => !prev);
+      } else if (e.key === 'Escape' && filmMode && !hasQuery) {
+        setFilmMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filmMode, hasQuery]);
+
+  useEffect(() => {
+    if (!filmMode) {
       document.documentElement.classList.remove('cinematic-active');
       return;
     }
@@ -46,7 +54,6 @@ export function useCinematicMode() {
     document.documentElement.classList.add('cinematic-active');
 
     let rafId = 0;
-    let isPaused = false;
     let accElapsed = 0;
     let lastNow = performance.now();
     let lastCaption = siteConfig.cinematic.captions.hook;
@@ -54,52 +61,33 @@ export function useCinematicMode() {
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - lastNow) / 1000);
       lastNow = now;
-
-      if (!isPaused) {
-        accElapsed = (accElapsed + dt) % LOOP_DURATION;
-      }
+      accElapsed = (accElapsed + dt) % LOOP_DURATION;
 
       const t = accElapsed;
       stateRef.current.elapsed = t;
       let nextCaption = siteConfig.cinematic.captions.hook;
 
-      if (t < 2.0) {
-        // 0.0 - 2.0s: Hook — watch assembles in Hero spotlight
-        const k = easeOutCubic(t / 2.0);
-        stateRef.current.scrollProgress = 0;
-        stateRef.current.heroExplode = 1 - k;
-        stateRef.current.handSweepOffset = (1 - k) * Math.PI * 1.2;
-        stateRef.current.modelIndex = 0;
-        nextCaption = siteConfig.cinematic.captions.hook;
-      } else if (t < 5.5) {
-        // 2.0 - 5.5s: Hero -> Anatomy
-        const k = easeInOut((t - 2.0) / 3.5);
+      if (t < 4.5) {
+        // 0 - 4.5s: Hero opening light sweep
+        const k = easeInOut(t / 4.5);
         stateRef.current.scrollProgress = k * 0.28;
-        stateRef.current.heroExplode = 0;
-        stateRef.current.handSweepOffset = 0;
         stateRef.current.modelIndex = 0;
-        nextCaption = siteConfig.cinematic.captions.hero;
-      } else if (t < 11.5) {
-        // 5.5 - 11.5s: Exploded View (auto-cycles parts)
-        const k = easeInOut((t - 5.5) / 6.0);
-        stateRef.current.scrollProgress = 0.28 + (k > 0.75 ? ((k - 0.75) / 0.25) * 0.25 : 0);
-        stateRef.current.heroExplode = 0;
-        nextCaption = siteConfig.cinematic.captions.exploded;
-      } else if (t < 17.5) {
-        // 11.5 - 17.5s: Collection Gallery
-        const k = easeInOut((t - 11.5) / 6.0);
-        stateRef.current.scrollProgress = 0.53 + k * 0.14;
-        stateRef.current.modelIndex = t < 13.5 ? 0 : t < 15.5 ? 1 : 2;
+        nextCaption = t < 2.2 ? siteConfig.cinematic.captions.hook : siteConfig.cinematic.captions.hero;
+      } else if (t < 10.0) {
+        // 4.5 - 10.0s: Anatomy -> Collection glide
+        const k = easeInOut((t - 4.5) / 5.5);
+        stateRef.current.scrollProgress = 0.28 + k * 0.32;
+        stateRef.current.modelIndex = 0;
+        nextCaption = siteConfig.cinematic.captions.anatomy;
+      } else if (t < 16.0) {
+        // 10.0 - 16.0s: Collection showcase across 3 models
+        stateRef.current.scrollProgress = 0.6;
+        stateRef.current.modelIndex = t < 12.0 ? 0 : t < 14.0 ? 1 : 2;
         nextCaption = siteConfig.cinematic.captions.collection;
-      } else if (t < 19.5) {
-        // 17.5 - 19.5s: Contact stop
-        const k = easeInOut((t - 17.5) / 2.0);
-        stateRef.current.scrollProgress = 0.67 + k * 0.33;
-        nextCaption = siteConfig.cinematic.captions.hook;
       } else {
-        // 19.5 - 22.0s: Return cleanly to Hero for seamless loop
-        const k = easeInOut((t - 19.5) / 2.5);
-        stateRef.current.scrollProgress = 1.0 - k;
+        // 16.0 - 20.0s: Contact -> smooth return to Hero
+        const k = easeInOut((t - 16.0) / 4.0);
+        stateRef.current.scrollProgress = k < 0.5 ? 0.6 + k * 0.8 : 1.0 - (k - 0.5) * 2.0;
         stateRef.current.modelIndex = 0;
         nextCaption = siteConfig.cinematic.captions.hook;
       }
@@ -114,22 +102,11 @@ export function useCinematicMode() {
 
     rafId = requestAnimationFrame(tick);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        isPaused = !isPaused;
-        setPaused(isPaused);
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
       document.documentElement.classList.remove('cinematic-active');
     };
-  }, [isCinematic]);
+  }, [filmMode]);
 
-  return { isCinematic, stateRef, caption, paused };
+  return { isCinematic: filmMode, stateRef, caption };
 }

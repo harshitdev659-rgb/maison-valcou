@@ -22,11 +22,11 @@ function StaticFallback() {
           <h1 className="mt-2 font-editorial text-5xl">{siteConfig.hero.headline}</h1>
         </header>
         <section>
-          <h2 className="font-mono-tech text-xs text-[#D4A27F]">{siteConfig.exploded.title}</h2>
+          <h2 className="font-mono-tech text-xs text-[#D4A27F]">{siteConfig.anatomy.title}</h2>
           <ul className="mt-4 space-y-2 text-sm text-[#8A93A6]">
-            {siteConfig.exploded.callouts.map((c) => (
-              <li key={c.index}>
-                {c.index} · {c.part} ({c.spec})
+            {siteConfig.anatomy.hotspots.map((h) => (
+              <li key={h.id}>
+                {h.label}: {h.description}
               </li>
             ))}
           </ul>
@@ -37,7 +37,7 @@ function StaticFallback() {
 }
 
 export function App() {
-  const { isCinematic, stateRef: cinematicRef, caption, paused } = useCinematicMode();
+  const { isCinematic, stateRef: cinematicRef, caption } = useCinematicMode();
   const { isMobile, isPortrait, prefersReducedMotion } = useViewportFlags();
   const mouseRef = useMouse(isCinematic);
 
@@ -48,6 +48,8 @@ export function App() {
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
   const [inspecting, setInspecting] = useState(false);
+  const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
+  const [nightMode, setNightMode] = useState(false);
   const [activeSection, setActiveSection] = useState(0);
   const [formReady, setFormReady] = useState(false);
 
@@ -56,8 +58,6 @@ export function App() {
   const [submitted, setSubmitted] = useState(false);
 
   const scrollProgressRef = useRef(0);
-  const heroExplodeRef = useRef(0);
-  const handSweepRef = useRef(0);
 
   useEffect(() => {
     setReady(true);
@@ -77,8 +77,6 @@ export function App() {
       if (isCinematic) {
         const c = cinematicRef.current;
         scrollProgressRef.current = c.scrollProgress;
-        heroExplodeRef.current = c.heroExplode;
-        handSweepRef.current = c.handSweepOffset;
         setActiveModelIdx((prev) => (prev !== c.modelIndex ? c.modelIndex : prev));
       }
       raf = requestAnimationFrame(checkSection);
@@ -90,11 +88,24 @@ export function App() {
   useEffect(() => {
     if (!inspecting) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setInspecting(false);
+      if (e.key === 'Escape') {
+        setInspecting(false);
+        setSelectedHotspotId(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [inspecting]);
+
+  const enterInspect = () => {
+    setInspecting(true);
+    setSelectedHotspotId(null);
+  };
+
+  const exitInspect = () => {
+    setInspecting(false);
+    setSelectedHotspotId(null);
+  };
 
   const lowPowerMode = isMobile || lowFpsDetected;
 
@@ -109,9 +120,18 @@ export function App() {
   };
 
   return (
-    <div className="relative bg-gradient-to-b from-[#07070A] via-[#0B1226] to-[#07070A] text-[#E8E6E1]">
+    <div
+      className={`relative bg-gradient-to-b from-[#07070A] via-[#0B1226] to-[#07070A] text-[#E8E6E1] ${
+        isCinematic ? 'cursor-none' : ''
+      }`}
+    >
       <Loader ready={ready || isCinematic} />
-      <Navbar activeSection={activeSection} hidden={isCinematic || inspecting} />
+      <Navbar
+        activeSection={activeSection}
+        nightMode={nightMode}
+        onToggleNightMode={() => setNightMode((v) => !v)}
+        hidden={isCinematic || inspecting}
+      />
 
       <ScrollRig
         scrollProgressRef={scrollProgressRef}
@@ -124,11 +144,12 @@ export function App() {
         <AtelierScene
           scrollProgressRef={scrollProgressRef}
           mouseRef={mouseRef}
-          heroExplodeRef={heroExplodeRef}
-          handSweepRef={handSweepRef}
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
           inspecting={inspecting}
+          selectedHotspotId={selectedHotspotId}
+          onEnterInspect={enterInspect}
+          onSelectHotspot={setSelectedHotspotId}
           onSectionChange={setActiveSection}
           onFormReadyChange={setFormReady}
           onSelectModel={setActiveModelIdx}
@@ -137,6 +158,7 @@ export function App() {
           reducedMotion={prefersReducedMotion}
           isPortrait={isPortrait}
           isCinematic={isCinematic}
+          nightMode={nightMode}
         />
       </ErrorBoundary>
 
@@ -147,7 +169,10 @@ export function App() {
           <AnatomyOverlay
             visible={activeSection === 1}
             inspecting={inspecting}
-            onToggleInspect={() => setInspecting((v) => !v)}
+            selectedHotspotId={selectedHotspotId}
+            onEnterInspect={enterInspect}
+            onExitInspect={exitInspect}
+            onSelectHotspot={setSelectedHotspotId}
           />
           <CollectionOverlay
             visible={activeSection === 2}
@@ -256,11 +281,9 @@ export function App() {
       {isCinematic && (
         <div className="pointer-events-none fixed inset-x-0 bottom-10 z-30 flex flex-col items-center px-6 text-center">
           <p className="font-mono-tech text-[10px] tracking-[0.22em] text-[#D4A27F]">{caption}</p>
-          {paused && (
-            <p className="mt-2 font-mono-tech text-[9px] text-[#E8E6E1]/65">
-              {siteConfig.cinematic.pausedHint}
-            </p>
-          )}
+          <p className="mt-2 font-mono-tech text-[9px] text-[#E8E6E1]/65">
+            {siteConfig.cinematic.pausedHint}
+          </p>
         </div>
       )}
 
@@ -270,11 +293,11 @@ export function App() {
           {siteConfig.brand.name} — {siteConfig.hero.headline}
         </h1>
         <section>
-          <h2>{siteConfig.exploded.title}</h2>
+          <h2>{siteConfig.anatomy.title}</h2>
           <ul>
-            {siteConfig.exploded.callouts.map((c) => (
-              <li key={c.index}>
-                {c.index} {c.part}: {c.spec}
+            {siteConfig.anatomy.hotspots.map((h) => (
+              <li key={h.id}>
+                {h.label}: {h.description}
               </li>
             ))}
           </ul>
