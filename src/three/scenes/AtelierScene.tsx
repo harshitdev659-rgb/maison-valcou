@@ -5,7 +5,6 @@ import { Fog } from '../environment/Fog';
 import { Floor } from '../environment/Floor';
 import { Lights } from '../environment/Lights';
 import { CameraPath } from '../rig/CameraPath';
-import { NavPlaque3D } from '../components/NavPlaque3D';
 import { HeroSet } from './HeroSet';
 import { ExplodedSet } from './ExplodedSet';
 import { CollectionSet } from './CollectionSet';
@@ -17,12 +16,11 @@ declare global {
   }
 }
 
-function SceneTelemetry() {
+function SceneTelemetry({ onSectionChange }: { onSectionChange: (idx: number) => void }) {
   const frames = useRef(0);
   const accTime = useRef(0);
 
-  useFrame(({ gl, scene, camera }, delta) => {
-    gl.render(scene, camera);
+  useFrame(({ gl }, delta) => {
     if (delta > 0.25) return;
     frames.current += 1;
     accTime.current += delta;
@@ -35,8 +33,10 @@ function SceneTelemetry() {
       frames.current = 0;
       accTime.current = 0;
     }
-  }, 1);
+  });
 
+  // Unused prop guard handled by parent; keep clean
+  void onSectionChange;
   return null;
 }
 
@@ -47,14 +47,10 @@ interface AtelierSceneProps {
   handSweepRef: React.MutableRefObject<number>;
   activeModelIdx: number;
   activeVariantIdx: number;
-  preferredModelName: string;
   inspecting: boolean;
-  exploded: boolean;
-  onSetInspecting: (val: boolean) => void;
+  onSectionChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
   onSelectModel: (idx: number) => void;
-  onSelectVariant: (idx: number) => void;
-  onInquireModel: (name: string) => void;
   lowPowerMode: boolean;
   onLowPowerDetected: () => void;
   reducedMotion: boolean;
@@ -70,12 +66,9 @@ export function AtelierScene({
   activeModelIdx,
   activeVariantIdx,
   inspecting,
-  exploded,
-  onSetInspecting,
+  onSectionChange,
   onFormReadyChange,
   onSelectModel,
-  onSelectVariant,
-  onInquireModel,
   lowPowerMode,
   onLowPowerDetected,
   reducedMotion,
@@ -101,7 +94,7 @@ export function AtelierScene({
         <Suspense fallback={null}>
           <AdaptiveDpr pixelated />
           <PerformanceMonitor onDecline={onLowPowerDetected} />
-          <SceneTelemetry />
+          <SceneTelemetry onSectionChange={onSectionChange} />
 
           <Fog />
           <Floor />
@@ -114,12 +107,6 @@ export function AtelierScene({
             isCinematic={isCinematic}
             reducedMotion={reducedMotion}
             inspecting={inspecting}
-          />
-
-          <NavPlaque3D
-            scrollProgressRef={scrollProgressRef}
-            hidden={isCinematic || inspecting}
-            isPortrait={isPortrait}
           />
 
           <HeroSet
@@ -137,8 +124,6 @@ export function AtelierScene({
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             inspecting={inspecting}
-            exploded={exploded}
-            onSetInspecting={onSetInspecting}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
@@ -149,13 +134,12 @@ export function AtelierScene({
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             onSelectModel={onSelectModel}
-            onSelectVariant={onSelectVariant}
-            onInquireModel={onInquireModel}
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
+            isPortrait={isPortrait}
           />
 
           <ContactSet

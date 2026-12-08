@@ -9,48 +9,47 @@ interface WatchStrapProps {
   closedLoop?: boolean;
 }
 
-// Smooth half-strap joined directly to the lug spring bar at (0, 1.18, -0.04)
+// Smooth half-strap joined directly into the lug spring bars at y = ±1.28
 function createOpenStrapGeometry(dir: 1 | -1) {
   const shape = new THREE.Shape();
-  // Start right at the lug spring bar
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.28 * dir, -0.02, 0.72 * dir, -0.18, 1.05 * dir, -0.58);
-  shape.bezierCurveTo(1.22 * dir, -0.82, 1.32 * dir, -1.12, 1.35 * dir, -1.42);
-  shape.lineTo(1.26 * dir, -1.45);
-  shape.bezierCurveTo(1.23 * dir, -1.16, 1.14 * dir, -0.88, 0.97 * dir, -0.65);
-  shape.bezierCurveTo(0.65 * dir, -0.26, 0.24 * dir, -0.11, 0, -0.1);
+  shape.bezierCurveTo(0.32 * dir, -0.01, 0.78 * dir, -0.15, 1.12 * dir, -0.52);
+  shape.bezierCurveTo(1.3 * dir, -0.76, 1.4 * dir, -1.08, 1.44 * dir, -1.4);
+  shape.lineTo(1.35 * dir, -1.43);
+  shape.bezierCurveTo(1.31 * dir, -1.12, 1.22 * dir, -0.82, 1.04 * dir, -0.59);
+  shape.bezierCurveTo(0.71 * dir, -0.24, 0.28 * dir, -0.11, 0, -0.11);
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.82,
+    depth: 0.86,
     bevelEnabled: true,
     bevelThickness: 0.022,
     bevelSize: 0.018,
     bevelSegments: 3,
     curveSegments: 20,
   });
-  geo.translate(0, 0, -0.41);
+  geo.translate(0, 0, -0.43);
   geo.rotateY(Math.PI / 2);
   return geo;
 }
 
-// Closed boutique wrist-loop strap for Collection pedestals (never clips through pedestal)
+// Closed boutique wrist-loop strap for Collection plinths
 function createClosedLoopGeometry() {
   const outer = new THREE.Shape();
-  outer.absellipse(0, 0, 0.72, 1.18, 0, Math.PI * 2, false, 0);
+  outer.absellipse(0, 0, 0.72, 1.22, 0, Math.PI * 2, false, 0);
   const hole = new THREE.Path();
-  hole.absellipse(0, 0, 0.61, 1.07, 0, Math.PI * 2, true, 0);
+  hole.absellipse(0, 0, 0.61, 1.11, 0, Math.PI * 2, true, 0);
   outer.holes.push(hole);
 
   const geo = new THREE.ExtrudeGeometry(outer, {
-    depth: 0.8,
+    depth: 0.82,
     bevelEnabled: true,
     bevelThickness: 0.018,
     bevelSize: 0.015,
     bevelSegments: 2,
     curveSegments: 36,
   });
-  geo.translate(0, 0, -0.4);
+  geo.translate(0, 0, -0.41);
   geo.rotateY(Math.PI / 2);
   return geo;
 }
@@ -66,13 +65,12 @@ export function WatchStrap({
   const botStrapGeo = useMemo(() => createOpenStrapGeometry(-1), []);
   const loopGeo = useMemo(() => createClosedLoopGeometry(), []);
 
-  // Rounded bracelet links positioned along a smooth curve
   const braceletLinks = useMemo(() => {
     const count = 7;
     return Array.from({ length: count }, (_, i) => {
       const t = (i + 0.5) / count;
       const angle = t * 1.18;
-      const y = 1.18 + Math.sin(angle) * 0.95;
+      const y = 1.24 + Math.sin(angle) * 0.95;
       const z = -0.06 - (1 - Math.cos(angle)) * 1.15;
       return { y, z, rotX: angle, scaleX: 0.86 - t * 0.14 };
     });
@@ -83,7 +81,6 @@ export function WatchStrap({
   if (closedLoop) {
     return (
       <group position={[0, 0, -0.68 + explodeZ * 0.25]}>
-        {/* Closed boutique strap loop */}
         <mesh geometry={loopGeo}>
           <meshStandardMaterial
             color={strapColor}
@@ -93,9 +90,8 @@ export function WatchStrap({
             roughness={isBracelet ? 0.22 : 0.65}
           />
         </mesh>
-        {/* Dark sapphire velvet watch cushion inside the loop */}
         <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.58, 0.58, 0.72, 24]} />
+          <cylinderGeometry args={[0.58, 0.58, 0.74, 24]} />
           <meshStandardMaterial color="#0A1228" roughness={0.85} metalness={0.05} />
         </mesh>
       </group>
@@ -113,12 +109,10 @@ export function WatchStrap({
                 position={[0, dir * lnk.y, lnk.z]}
                 rotation={[dir * lnk.rotX, 0, 0]}
               >
-                {/* Rounded outer capsule link */}
                 <mesh rotation={[0, 0, Math.PI / 2]}>
                   <capsuleGeometry args={[0.048, lnk.scaleX, 6, 12]} />
                   <meshStandardMaterial color={strapColor} metalness={0.93} roughness={0.2} />
                 </mesh>
-                {/* Polished Rose Gold / Platinum center link */}
                 <mesh rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.008]}>
                   <capsuleGeometry args={[0.05, 0.26, 6, 12]} />
                   <meshStandardMaterial color="#E8E6E1" metalness={0.96} roughness={0.14} />
@@ -129,33 +123,33 @@ export function WatchStrap({
         ))
       ) : (
         <group>
-          {/* Top & Bottom Continuous Curved Leather Straps joined directly to lug spring bars */}
-          <mesh geometry={topStrapGeo} position={[0, 1.18, -0.03]}>
+          {/* Top & Bottom Continuous Stitched Leather Straps joined directly to lugs */}
+          <mesh geometry={topStrapGeo} position={[0, 1.28, -0.04]}>
             <meshStandardMaterial
               color={strapColor}
               bumpMap={leatherBump}
-              bumpScale={0.016}
+              bumpScale={0.018}
               metalness={0.08}
-              roughness={0.62}
+              roughness={0.58}
             />
           </mesh>
-          <mesh geometry={botStrapGeo} position={[0, -1.18, -0.03]}>
+          <mesh geometry={botStrapGeo} position={[0, -1.28, -0.04]}>
             <meshStandardMaterial
               color={strapColor}
               bumpMap={leatherBump}
-              bumpScale={0.016}
+              bumpScale={0.018}
               metalness={0.08}
-              roughness={0.62}
+              roughness={0.58}
             />
           </mesh>
 
-          {/* Rose Gold Pin Buckle & Keeper on lower half */}
-          <mesh position={[0, -1.78, -0.24]} rotation={[-0.45, 0, 0]}>
-            <boxGeometry args={[0.9, 0.085, 0.13]} />
+          {/* Copper / Rose-Gold Pin Buckle & Keeper on lower strap */}
+          <mesh position={[0, -1.86, -0.22]} rotation={[-0.42, 0, 0]}>
+            <boxGeometry args={[0.92, 0.085, 0.13]} />
             <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
           </mesh>
-          <mesh position={[0, -2.18, -0.58]} rotation={[-0.78, 0, 0]}>
-            <boxGeometry args={[0.84, 0.09, 0.12]} />
+          <mesh position={[0, -2.28, -0.56]} rotation={[-0.75, 0, 0]}>
+            <boxGeometry args={[0.88, 0.09, 0.12]} />
             <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
           </mesh>
         </group>

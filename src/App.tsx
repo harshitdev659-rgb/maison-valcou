@@ -6,6 +6,10 @@ import { useMouse } from './hooks/useMouse';
 import { isWebGLAvailable } from './utils/webgl';
 import { ScrollRig } from './three/rig/ScrollRig';
 import { AtelierScene } from './three/scenes/AtelierScene';
+import { Navbar } from './components/layout/Navbar';
+import { HeroOverlay } from './components/sections/HeroOverlay';
+import { AnatomyOverlay } from './components/sections/AnatomyOverlay';
+import { CollectionOverlay } from './components/sections/CollectionOverlay';
 import { Loader } from './components/ui/Loader';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
@@ -27,19 +31,6 @@ function StaticFallback() {
             ))}
           </ul>
         </section>
-        <section>
-          <h2 className="font-mono-tech text-xs text-[#D4A27F]">{siteConfig.collection.eyebrow}</h2>
-          <div className="mt-4 space-y-4">
-            {siteConfig.watches.map((w) => (
-              <div key={w.id} className="border-b border-[#D4A27F]/20 pb-3">
-                <p className="font-editorial text-xl">{w.name}</p>
-                <p className="text-xs text-[#8A93A6]">
-                  {w.reference} · {w.caliber} · {w.price}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );
@@ -57,10 +48,9 @@ export function App() {
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
   const [inspecting, setInspecting] = useState(false);
-  const [exploded, setExploded] = useState(false);
+  const [activeSection, setActiveSection] = useState(0);
   const [formReady, setFormReady] = useState(false);
 
-  // Contact form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -73,32 +63,38 @@ export function App() {
     setReady(true);
   }, []);
 
+  // Track active section cleanly from scrollProgressRef without per-frame React re-renders
+  useEffect(() => {
+    let raf = 0;
+    let lastSection = -1;
+    const checkSection = () => {
+      const p = scrollProgressRef.current;
+      const next = p < 0.14 ? 0 : p < 0.44 ? 1 : p < 0.84 ? 2 : 3;
+      if (next !== lastSection) {
+        lastSection = next;
+        setActiveSection(next);
+      }
+      if (isCinematic) {
+        const c = cinematicRef.current;
+        scrollProgressRef.current = c.scrollProgress;
+        heroExplodeRef.current = c.heroExplode;
+        handSweepRef.current = c.handSweepOffset;
+        setActiveModelIdx((prev) => (prev !== c.modelIndex ? c.modelIndex : prev));
+      }
+      raf = requestAnimationFrame(checkSection);
+    };
+    raf = requestAnimationFrame(checkSection);
+    return () => cancelAnimationFrame(raf);
+  }, [cinematicRef, isCinematic]);
+
   useEffect(() => {
     if (!inspecting) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setInspecting(false);
-        setExploded(false);
-      }
+      if (e.key === 'Escape') setInspecting(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [inspecting]);
-
-  useEffect(() => {
-    if (!isCinematic) return;
-    let raf = 0;
-    const sync = () => {
-      const c = cinematicRef.current;
-      scrollProgressRef.current = c.scrollProgress;
-      heroExplodeRef.current = c.heroExplode;
-      handSweepRef.current = c.handSweepOffset;
-      setActiveModelIdx((prev) => (prev !== c.modelIndex ? c.modelIndex : prev));
-      raf = requestAnimationFrame(sync);
-    };
-    raf = requestAnimationFrame(sync);
-    return () => cancelAnimationFrame(raf);
-  }, [cinematicRef, isCinematic]);
 
   const lowPowerMode = isMobile || lowFpsDetected;
 
@@ -113,8 +109,9 @@ export function App() {
   };
 
   return (
-    <div className="relative bg-[#07070A] text-[#E8E6E1]">
+    <div className="relative bg-gradient-to-b from-[#07070A] via-[#0B1226] to-[#07070A] text-[#E8E6E1]">
       <Loader ready={ready || isCinematic} />
+      <Navbar activeSection={activeSection} hidden={isCinematic || inspecting} />
 
       <ScrollRig
         scrollProgressRef={scrollProgressRef}
@@ -131,14 +128,10 @@ export function App() {
           handSweepRef={handSweepRef}
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
-          preferredModelName={preferredModelName}
           inspecting={inspecting}
-          exploded={exploded}
-          onSetInspecting={setInspecting}
+          onSectionChange={setActiveSection}
           onFormReadyChange={setFormReady}
           onSelectModel={setActiveModelIdx}
-          onSelectVariant={setActiveVariantIdx}
-          onInquireModel={setPreferredModelName}
           lowPowerMode={lowPowerMode}
           onLowPowerDetected={() => setLowFpsDetected(true)}
           reducedMotion={prefersReducedMotion}
@@ -147,44 +140,47 @@ export function App() {
         />
       </ErrorBoundary>
 
-      {/* Scroll Track (4 stops ending at Contact) */}
-      {!isCinematic && <div id="atelier-scroll-track" className="h-[420vh] w-full" aria-hidden="true" />}
-
-      {/* Fixed viewport-centered Anatomy 360 Inspect Controls (never clipped offscreen) */}
-      {inspecting && !isCinematic && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-8 z-30 flex justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-3 border border-[#D4A27F]/45 bg-[#07070A]/92 px-4 py-2.5 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => setExploded((v) => !v)}
-              className="cursor-pointer whitespace-nowrap bg-[#0E1B3D] px-4 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
-            >
-              {exploded ? 'Assemble' : 'Explode'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setInspecting(false);
-                setExploded(false);
-              }}
-              className="cursor-pointer whitespace-nowrap border border-[#8A93A6]/45 px-4 py-1.5 font-mono-tech text-[10px] text-[#8A93A6] transition-colors hover:border-[#D4A27F] hover:text-[#E8E6E1]"
-            >
-              Close (Esc)
-            </button>
-          </div>
-        </div>
+      {/* Flat HTML/CSS Overlays for Hero, Anatomy & Collection */}
+      {!isCinematic && (
+        <>
+          <HeroOverlay visible={activeSection === 0} />
+          <AnatomyOverlay
+            visible={activeSection === 1}
+            inspecting={inspecting}
+            onToggleInspect={() => setInspecting((v) => !v)}
+          />
+          <CollectionOverlay
+            visible={activeSection === 2}
+            activeModelIdx={activeModelIdx}
+            activeVariantIdx={activeVariantIdx}
+            onSelectModel={setActiveModelIdx}
+            onSelectVariant={setActiveVariantIdx}
+            onInquireModel={setPreferredModelName}
+            isMobile={isMobile}
+          />
+        </>
       )}
 
-      {/* Fixed viewport-centered Contact Form Overlay (prevents Drei <Html transform> focus-scroll jump) */}
+      {/* Scroll Track */}
+      {!isCinematic && <div id="atelier-scroll-track" className="h-[420vh] w-full" aria-hidden="true" />}
+
+      {/* Flat HTML/CSS Contact Overlay (Final Stop) */}
       {formReady && !isCinematic && !inspecting && (
-        <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-6 pt-10">
-          <div className="pointer-events-auto w-full max-w-[360px] border border-[#D4A27F]/35 bg-[#07070A]/92 p-6 text-[#E8E6E1] backdrop-blur-md">
+        <div className="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16">
+          <div className="pointer-events-auto w-full max-w-[390px] border border-[#D4A27F]/35 bg-[#07070A]/92 p-6 text-[#E8E6E1] backdrop-blur-md">
+            <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+              {siteConfig.contact.eyebrow}
+            </p>
+            <h2 className="mt-1.5 font-editorial text-2xl text-[#E8E6E1]">
+              {siteConfig.contact.title}
+            </h2>
+
             {submitted ? (
-              <div>
+              <div className="mt-5">
                 <p className="font-mono-tech text-[10px] text-[#D4A27F]">
                   {siteConfig.contact.form.successTitle}
                 </p>
-                <p className="mt-2 font-editorial text-2xl">Thank you, {name}.</p>
+                <p className="mt-2 font-editorial text-xl">Thank you, {name}.</p>
                 <p className="mt-2 text-xs text-[#8A93A6]">
                   {preferredModelName} — {siteConfig.contact.form.successBody}
                 </p>
@@ -201,7 +197,7 @@ export function App() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
                   <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
                     {siteConfig.contact.form.nameLabel}
@@ -246,13 +242,14 @@ export function App() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full cursor-pointer bg-[#D4A27F] py-2.5 font-mono-tech text-[10px] text-[#07070A] transition-colors hover:bg-[#E8E6E1]"
+                  className="w-full cursor-pointer border border-[#D4A27F] bg-transparent py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
                 >
                   {siteConfig.contact.form.submitLabel}
                 </button>
               </form>
             )}
           </div>
+          <p className="mt-5 font-mono-tech text-[10px] text-[#8A93A6]">{siteConfig.footer.note}</p>
         </div>
       )}
 

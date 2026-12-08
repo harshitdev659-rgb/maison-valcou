@@ -14,7 +14,9 @@ export function WatchMovement({
   reducedMotion = false,
 }: WatchMovementProps) {
   const balanceRef = useRef<THREE.Group>(null);
-  const gearRef = useRef<THREE.Group>(null);
+  const centerGearRef = useRef<THREE.Group>(null);
+  const barrelGearRef = useRef<THREE.Group>(null);
+  const escapeGearRef = useRef<THREE.Group>(null);
 
   const spokes = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
 
@@ -24,54 +26,101 @@ export function WatchMovement({
     if (balanceRef.current) {
       balanceRef.current.rotation.z = Math.sin(t * 14) * 0.85;
     }
-    if (gearRef.current) {
-      gearRef.current.rotation.z = -t * 0.35;
-    }
+    if (centerGearRef.current) centerGearRef.current.rotation.z = -t * 0.35;
+    if (barrelGearRef.current) barrelGearRef.current.rotation.z = t * 0.22;
+    if (escapeGearRef.current) escapeGearRef.current.rotation.z = -t * 0.9;
   });
 
   return (
     <group position={[0, 0, -0.04 + explodeZ]}>
-      {/* Midnight Sapphire Mainplate */}
+      {/* Dark Brushed Mainplate */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.96, 0.96, 0.08, 36]} />
         <meshStandardMaterial color="#0E1B3D" metalness={0.82} roughness={0.28} />
       </mesh>
 
-      {/* Rose Gold & Platinum Bridges */}
-      <mesh position={[-0.22, 0.16, 0.05]} rotation={[0, 0, 0.35]}>
-        <boxGeometry args={[0.82, 0.22, 0.035]} />
+      {/* Architectural Multi-Tier Bridges */}
+      <mesh position={[-0.24, 0.22, 0.052]} rotation={[0, 0, 0.38]}>
+        <boxGeometry args={[0.84, 0.2, 0.035]} />
         <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
       </mesh>
-      <mesh position={[0.25, -0.22, 0.05]} rotation={[0, 0, -0.5]}>
-        <boxGeometry args={[0.72, 0.18, 0.035]} />
+      <mesh position={[0.28, 0.14, 0.048]} rotation={[0, 0, -0.42]}>
+        <boxGeometry args={[0.68, 0.17, 0.032]} />
+        <meshStandardMaterial color="#E8E6E1" metalness={0.92} roughness={0.2} />
+      </mesh>
+      <mesh position={[0.22, -0.25, 0.05]} rotation={[0, 0, -0.55]}>
+        <boxGeometry args={[0.72, 0.16, 0.032]} />
         <meshStandardMaterial color="#8A93A6" metalness={0.9} roughness={0.22} />
       </mesh>
 
-      <group ref={gearRef} position={[0, 0, 0.055]}>
+      {/* Center Gear Wheel */}
+      <group ref={centerGearRef} position={[0, 0, 0.058]}>
         <mesh>
-          <torusGeometry args={[0.34, 0.025, 10, 28]} />
+          <torusGeometry args={[0.32, 0.024, 10, 28]} />
           <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
         </mesh>
         {spokes.map((s) => (
           <mesh key={s} rotation={[0, 0, (s / 6) * Math.PI]}>
-            <boxGeometry args={[0.66, 0.016, 0.012]} />
+            <boxGeometry args={[0.62, 0.015, 0.012]} />
             <meshStandardMaterial color={accentColor} metalness={0.94} roughness={0.2} />
           </mesh>
         ))}
       </group>
 
-      <group ref={balanceRef} position={[0, -0.44, 0.065]}>
+      {/* Mainspring Barrel Wheel at 11 o'clock */}
+      <group ref={barrelGearRef} position={[-0.36, 0.38, 0.046]}>
         <mesh>
-          <torusGeometry args={[0.22, 0.022, 10, 28]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
+          <torusGeometry args={[0.24, 0.022, 10, 24]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
         </mesh>
-        {spokes.slice(0, 4).map((i) => (
-          <mesh key={i} rotation={[0, 0, (i / 4) * Math.PI]}>
-            <boxGeometry args={[0.42, 0.015, 0.012]} />
+        {spokes.slice(0, 4).map((s) => (
+          <mesh key={s} rotation={[0, 0, (s / 4) * Math.PI]}>
+            <boxGeometry args={[0.46, 0.014, 0.01]} />
+            <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Third/Escape Wheel at 3 o'clock */}
+      <group ref={escapeGearRef} position={[0.42, -0.06, 0.048]}>
+        <mesh>
+          <torusGeometry args={[0.17, 0.018, 10, 20]} />
+          <meshStandardMaterial color="#E8E6E1" metalness={0.94} roughness={0.18} />
+        </mesh>
+        {spokes.slice(0, 3).map((s) => (
+          <mesh key={s} rotation={[0, 0, (s / 3) * Math.PI]}>
+            <boxGeometry args={[0.32, 0.012, 0.01]} />
             <meshStandardMaterial color="#E8E6E1" metalness={0.94} roughness={0.18} />
           </mesh>
         ))}
       </group>
+
+      {/* Oscillating Balance Wheel at 6 o'clock */}
+      <group ref={balanceRef} position={[0, -0.45, 0.065]}>
+        <mesh>
+          <torusGeometry args={[0.23, 0.022, 10, 28]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
+        </mesh>
+        {spokes.slice(0, 4).map((i) => (
+          <mesh key={i} rotation={[0, 0, (i / 4) * Math.PI]}>
+            <boxGeometry args={[0.44, 0.015, 0.012]} />
+            <meshStandardMaterial color="#E8E6E1" metalness={0.94} roughness={0.18} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Synthetic Ruby Jewel Bearings */}
+      {[
+        [0, 0, 0.072],
+        [0, -0.45, 0.08],
+        [-0.36, 0.38, 0.064],
+        [0.42, -0.06, 0.064],
+      ].map(([x, y, z], idx) => (
+        <mesh key={idx} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.032, 0.032, 0.014, 14]} />
+          <meshStandardMaterial color="#A82043" metalness={0.35} roughness={0.15} />
+        </mesh>
+      ))}
     </group>
   );
 }
