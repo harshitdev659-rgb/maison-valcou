@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { DepthOfField, EffectComposer } from '@react-three/postprocessing';
 import { Fog } from '../environment/Fog';
@@ -12,6 +12,13 @@ import { ExplodedSet } from './ExplodedSet';
 import { CollectionSet } from './CollectionSet';
 import { ContactSet } from './ContactSet';
 import { FooterSet } from './FooterSet';
+
+function SceneRenderer() {
+  useFrame(({ gl, scene, camera }) => {
+    gl.render(scene, camera);
+  }, 1);
+  return null;
+}
 
 interface AtelierSceneProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -118,11 +125,13 @@ export function AtelierScene({
 
           <FooterSet isCinematic={isCinematic} />
 
-          {/* Subtle Depth of Field on far objects (desktop high-quality only) */}
-          {enableDof && (
+          {/* Subtle Depth of Field on far objects (desktop high-quality only); otherwise render main scene before <Hud> */}
+          {enableDof ? (
             <EffectComposer multisampling={0}>
               <DepthOfField focusDistance={0.04} focalLength={0.03} bokehScale={2.0} />
             </EffectComposer>
+          ) : (
+            <SceneRenderer />
           )}
         </Suspense>
       </Canvas>
