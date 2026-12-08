@@ -80,12 +80,12 @@ export function HeroSet({
 
       {/* Editorial Headline & 3D Button placed cleanly on the LEFT on desktop */}
       {!isCinematic && (
-        <group position={[isPortrait ? 0 : -2.65, isPortrait ? -1.78 : 0.05, 0.25]}>
+        <group position={[isPortrait ? 0 : -2.95, isPortrait ? -1.78 : 0.05, 0.25]}>
           <Text
             position={[0, 0.56, 0]}
             font="/fonts/sans.woff"
             sdfGlyphSize={64}
-            fontSize={0.11}
+            fontSize={0.105}
             letterSpacing={0.18}
             color="#D4A27F"
             anchorX={isPortrait ? 'center' : 'left'}
@@ -98,7 +98,7 @@ export function HeroSet({
             position={[0, 0.16, 0]}
             font="/fonts/serif.woff"
             sdfGlyphSize={64}
-            fontSize={isPortrait ? 0.32 : 0.44}
+            fontSize={isPortrait ? 0.32 : 0.38}
             color="#E8E6E1"
             anchorX={isPortrait ? 'center' : 'left'}
             anchorY="middle"

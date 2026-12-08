@@ -22,11 +22,11 @@ interface PartHotspot {
 }
 
 const HOTSPOTS: PartHotspot[] = [
-  { index: 0, anchor: [0.55, 0.35, 1.25], plateOffset: [1.35, 0.45, 0.85] },
-  { index: 1, anchor: [0.35, 0.05, 0.7], plateOffset: [1.5, -0.1, 0.9] },
-  { index: 2, anchor: [0.15, -0.35, 0.32], plateOffset: [1.45, -0.55, 1.0] },
-  { index: 3, anchor: [-0.25, 0.25, -0.35], plateOffset: [-1.55, 0.35, 1.1] },
-  { index: 4, anchor: [-0.45, -0.35, -0.85], plateOffset: [-1.55, -0.45, 1.25] },
+  { index: 0, anchor: [0.55, 0.35, 1.25], plateOffset: [0.9, 0.45, 0.85] },
+  { index: 1, anchor: [0.35, 0.05, 0.7], plateOffset: [1.05, -0.1, 0.9] },
+  { index: 2, anchor: [0.15, -0.35, 0.32], plateOffset: [1.05, -0.55, 1.0] },
+  { index: 3, anchor: [-0.25, 0.25, -0.35], plateOffset: [-1.45, 0.35, 1.1] },
+  { index: 4, anchor: [-0.45, -0.35, -0.85], plateOffset: [-1.45, -0.45, 1.25] },
 ];
 
 export function ExplodedSet({
