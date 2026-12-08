@@ -89,7 +89,7 @@ export function CollectionSet({
         return (
           <group key={watch.id} position={pos}>
             <mesh
-              position={[0, -1.35, 0]}
+              position={[0, -1.55, 0]}
               onClick={() => {
                 onSelectModel(idx);
                 onSelectVariant(0);
@@ -101,7 +101,7 @@ export function CollectionSet({
                 document.body.style.cursor = 'auto';
               }}
             >
-              <cylinderGeometry args={[0.68, 0.78, 1.55, 28]} />
+              <cylinderGeometry args={[0.68, 0.78, 1.45, 28]} />
               <meshStandardMaterial
                 color={isSelected ? '#0E1B3D' : '#090E1C'}
                 metalness={0.45}
@@ -109,7 +109,7 @@ export function CollectionSet({
               />
             </mesh>
 
-            <mesh position={[0, -0.57, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <mesh position={[0, -0.81, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.68, 0.015, 10, 36]} />
               <meshStandardMaterial
                 color={isSelected ? '#D4A27F' : '#8A93A6'}
@@ -122,7 +122,7 @@ export function CollectionSet({
               ref={(el) => {
                 watchRefs.current[idx] = el;
               }}
-              position={[0, 0.35, 0]}
+              position={[0, 0.76, 0]}
               onClick={() => {
                 onSelectModel(idx);
                 onSelectVariant(0);

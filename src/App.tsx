@@ -28,12 +28,12 @@ function StaticFallback() {
           </ul>
         </section>
         <section>
-          <h2 className="font-mono-tech text-xs text-[#D9552B]">{siteConfig.collection.eyebrow}</h2>
+          <h2 className="font-mono-tech text-xs text-[#D4A27F]">{siteConfig.collection.eyebrow}</h2>
           <div className="mt-4 space-y-4">
             {siteConfig.watches.map((w) => (
-              <div key={w.id} className="border-b border-[#C8BFA8]/20 pb-3">
+              <div key={w.id} className="border-b border-[#D4A27F]/20 pb-3">
                 <p className="font-editorial text-xl">{w.name}</p>
-                <p className="text-xs text-[#C8BFA8]">
+                <p className="text-xs text-[#8A93A6]">
                   {w.reference} · {w.caliber} · {w.price}
                 </p>
               </div>

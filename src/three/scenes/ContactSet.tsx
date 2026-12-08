@@ -50,7 +50,7 @@ export function ContactSet({
       </mesh>
 
       <Text
-        position={[0, 1.85, 0]}
+        position={[0, 2.08, 0]}
         font="/fonts/sans.woff"
         sdfGlyphSize={64}
         fontSize={0.11}
@@ -61,7 +61,7 @@ export function ContactSet({
         {siteConfig.contact.eyebrow.toUpperCase()}
       </Text>
       <Text
-        position={[0, 1.5, 0]}
+        position={[0, 1.78, 0]}
         font="/fonts/serif.woff"
         sdfGlyphSize={64}
         fontSize={0.32}
@@ -73,7 +73,7 @@ export function ContactSet({
 
       {!isCinematic && (
         <InfoPanel3D
-          position={[0, 0.2, 0.1]}
+          position={[0, 0.02, 0.1]}
           width={3.6}
           height={2.1}
           activeRange={[0.7, 0.94]}

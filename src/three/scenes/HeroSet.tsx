@@ -45,15 +45,15 @@ export function HeroSet({
       {/* Crisp Serif Brand Title behind Hero Watch */}
       <Text3DTitle
         text="MAISON VALCOU"
-        position={[isPortrait ? 0 : 1.35, isPortrait ? 1.95 : 1.1, -1.6]}
-        size={isPortrait ? 0.34 : 0.48}
+        position={[isPortrait ? 0 : 1.65, isPortrait ? 2.15 : 1.15, -1.6]}
+        size={isPortrait ? 0.24 : 0.46}
         color="#182B5E"
       />
 
       {/* Hero Watch positioned cleanly on the right on desktop, upper-center on 9:16 */}
       <group
-        position={[isPortrait ? 0 : 1.38, isPortrait ? 0.45 : 0.05, 0]}
-        scale={isPortrait ? 0.84 : 1.04}
+        position={[isPortrait ? 0 : 1.68, isPortrait ? 0.92 : 0.05, 0]}
+        scale={isPortrait ? 0.72 : 1.02}
       >
         <ProceduralWatch
           model={heroModel}
@@ -69,7 +69,7 @@ export function HeroSet({
 
       {/* Baked-once subtle contact shadow */}
       <ContactShadows
-        position={[isPortrait ? 0 : 1.38, -2.5, 0]}
+        position={[isPortrait ? 0 : 1.68, -2.5, 0]}
         frames={1}
         opacity={0.45}
         scale={6}
@@ -80,7 +80,7 @@ export function HeroSet({
 
       {/* Editorial Headline & 3D Button placed cleanly on the LEFT on desktop */}
       {!isCinematic && (
-        <group position={[isPortrait ? 0 : -2.2, isPortrait ? -1.65 : 0.05, 0.25]}>
+        <group position={[isPortrait ? 0 : -2.65, isPortrait ? -1.78 : 0.05, 0.25]}>
           <Text
             position={[0, 0.56, 0]}
             font="/fonts/sans.woff"

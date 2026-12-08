@@ -34,14 +34,14 @@ export function Label3D({
         <meshBasicMaterial color="#D4A27F" />
       </mesh>
 
-      <group position={platePos}>
-        <mesh>
+      <group position={platePos} renderOrder={10}>
+        <mesh renderOrder={10}>
           <boxGeometry args={[1.95, 0.48, 0.02]} />
-          <meshStandardMaterial color="#0E1B3D" metalness={0.35} roughness={0.28} />
+          <meshStandardMaterial color="#0E1B3D" metalness={0.35} roughness={0.28} depthTest={false} />
         </mesh>
-        <mesh position={[0, 0.24, 0.012]}>
+        <mesh position={[0, 0.24, 0.012]} renderOrder={11}>
           <boxGeometry args={[1.95, 0.012, 0.006]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.9} roughness={0.2} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.9} roughness={0.2} depthTest={false} />
         </mesh>
         <Text
           position={[-0.86, 0.08, 0.018]}

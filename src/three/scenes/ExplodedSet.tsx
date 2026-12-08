@@ -22,11 +22,11 @@ interface PartHotspot {
 }
 
 const HOTSPOTS: PartHotspot[] = [
-  { index: 0, anchor: [0.55, 0.35, 1.25], plateOffset: [1.35, 0.45, 0.2] },
-  { index: 1, anchor: [0.35, 0.05, 0.7], plateOffset: [1.5, -0.1, 0.1] },
-  { index: 2, anchor: [0.15, -0.35, 0.32], plateOffset: [1.45, -0.55, 0.1] },
-  { index: 3, anchor: [-0.25, 0.25, -0.35], plateOffset: [-1.55, 0.35, -0.15] },
-  { index: 4, anchor: [-0.45, -0.35, -0.85], plateOffset: [-1.55, -0.45, -0.15] },
+  { index: 0, anchor: [0.55, 0.35, 1.25], plateOffset: [1.35, 0.45, 0.85] },
+  { index: 1, anchor: [0.35, 0.05, 0.7], plateOffset: [1.5, -0.1, 0.9] },
+  { index: 2, anchor: [0.15, -0.35, 0.32], plateOffset: [1.45, -0.55, 1.0] },
+  { index: 3, anchor: [-0.25, 0.25, -0.35], plateOffset: [-1.55, 0.35, 1.1] },
+  { index: 4, anchor: [-0.45, -0.35, -0.85], plateOffset: [-1.55, -0.45, 1.25] },
 ];
 
 export function ExplodedSet({
@@ -105,10 +105,10 @@ export function ExplodedSet({
 
       {/* Section 3D Title positioned cleanly on the top-left */}
       <Text
-        position={[isPortrait ? 0 : -2.6, 2.05, 0]}
+        position={[isPortrait ? 0 : -2.85, isPortrait ? 2.25 : 2.2, 0]}
         font="/fonts/sans.woff"
         sdfGlyphSize={64}
-        fontSize={0.11}
+        fontSize={isPortrait ? 0.095 : 0.11}
         letterSpacing={0.18}
         color="#D4A27F"
         anchorX={isPortrait ? 'center' : 'left'}
@@ -116,10 +116,10 @@ export function ExplodedSet({
         {siteConfig.exploded.eyebrow.toUpperCase()}
       </Text>
       <Text
-        position={[isPortrait ? 0 : -2.6, 1.68, 0]}
+        position={[isPortrait ? 0 : -2.85, isPortrait ? 1.92 : 1.84, 0]}
         font="/fonts/serif.woff"
         sdfGlyphSize={64}
-        fontSize={0.32}
+        fontSize={isPortrait ? 0.22 : 0.32}
         color="#E8E6E1"
         anchorX={isPortrait ? 'center' : 'left'}
       >
