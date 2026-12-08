@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { createLeatherBumpTexture } from '../../utils/watchTextures';
+import { createLeatherBumpTexture, createLeatherColorTexture } from '../../utils/watchTextures';
 
 interface WatchStrapProps {
   strapColor: string;
@@ -13,11 +13,11 @@ interface WatchStrapProps {
 function createOpenStrapGeometry(dir: 1 | -1) {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.32 * dir, -0.01, 0.78 * dir, -0.15, 1.12 * dir, -0.52);
-  shape.bezierCurveTo(1.3 * dir, -0.76, 1.4 * dir, -1.08, 1.44 * dir, -1.4);
-  shape.lineTo(1.35 * dir, -1.43);
-  shape.bezierCurveTo(1.31 * dir, -1.12, 1.22 * dir, -0.82, 1.04 * dir, -0.59);
-  shape.bezierCurveTo(0.71 * dir, -0.24, 0.28 * dir, -0.11, 0, -0.11);
+  shape.bezierCurveTo(0.28 * dir, 0.02, 0.65 * dir, -0.06, 0.96 * dir, -0.34);
+  shape.bezierCurveTo(1.12 * dir, -0.52, 1.2 * dir, -0.78, 1.24 * dir, -1.06);
+  shape.lineTo(1.15 * dir, -1.09);
+  shape.bezierCurveTo(1.11 * dir, -0.82, 1.03 * dir, -0.58, 0.88 * dir, -0.41);
+  shape.bezierCurveTo(0.58 * dir, -0.15, 0.24 * dir, -0.09, 0, -0.11);
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
@@ -61,6 +61,7 @@ export function WatchStrap({
   closedLoop = false,
 }: WatchStrapProps) {
   const leatherBump = useMemo(() => createLeatherBumpTexture(), []);
+  const leatherColor = useMemo(() => createLeatherColorTexture(strapColor), [strapColor]);
   const topStrapGeo = useMemo(() => createOpenStrapGeometry(1), []);
   const botStrapGeo = useMemo(() => createOpenStrapGeometry(-1), []);
   const loopGeo = useMemo(() => createClosedLoopGeometry(), []);
@@ -126,7 +127,7 @@ export function WatchStrap({
           {/* Top & Bottom Continuous Stitched Leather Straps joined directly to lugs */}
           <mesh geometry={topStrapGeo} position={[0, 1.28, -0.04]}>
             <meshStandardMaterial
-              color={strapColor}
+              map={leatherColor}
               bumpMap={leatherBump}
               bumpScale={0.018}
               metalness={0.08}
@@ -135,7 +136,7 @@ export function WatchStrap({
           </mesh>
           <mesh geometry={botStrapGeo} position={[0, -1.28, -0.04]}>
             <meshStandardMaterial
-              color={strapColor}
+              map={leatherColor}
               bumpMap={leatherBump}
               bumpScale={0.018}
               metalness={0.08}
@@ -143,13 +144,9 @@ export function WatchStrap({
             />
           </mesh>
 
-          {/* Copper / Rose-Gold Pin Buckle & Keeper on lower strap */}
-          <mesh position={[0, -1.86, -0.22]} rotation={[-0.42, 0, 0]}>
-            <boxGeometry args={[0.92, 0.085, 0.13]} />
-            <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
-          </mesh>
-          <mesh position={[0, -2.28, -0.56]} rotation={[-0.75, 0, 0]}>
-            <boxGeometry args={[0.88, 0.09, 0.12]} />
+          {/* Rose-Gold Pin Buckle & Keeper seated flush on lower strap */}
+          <mesh position={[0, -1.82, -0.14]} rotation={[-0.3, 0, 0]}>
+            <boxGeometry args={[0.92, 0.08, 0.125]} />
             <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
           </mesh>
         </group>

@@ -41,9 +41,9 @@ export function HeroSet({
     <group ref={rootRef} position={[0, 1.15, 0]}>
       {/* Whole watch fitted cleanly inside screen, slight 3/4 front view */}
       <group
-        position={[isPortrait ? 0 : 1.45, isPortrait ? 0.55 : -0.05, 0]}
-        rotation={[0.05, -0.24, 0]}
-        scale={isPortrait ? 0.66 : 0.88}
+        position={[isPortrait ? 0 : 1.45, isPortrait ? 0.55 : 0.08, 0]}
+        rotation={[0.06, -0.24, 0]}
+        scale={isPortrait ? 0.62 : 0.76}
       >
         <ProceduralWatch
           model={heroModel}

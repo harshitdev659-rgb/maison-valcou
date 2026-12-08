@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const dialCache = new Map<string, THREE.CanvasTexture>();
+const leatherColorCache = new Map<string, THREE.CanvasTexture>();
 let cachedSunrayBump: THREE.CanvasTexture | null = null;
 let cachedLeatherBump: THREE.CanvasTexture | null = null;
 
@@ -150,5 +151,38 @@ export function createLeatherBumpTexture(): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 2);
   cachedLeatherBump = tex;
+  return tex;
+}
+
+export function createLeatherColorTexture(baseColor: string): THREE.CanvasTexture {
+  const existing = leatherColorCache.get(baseColor);
+  if (existing) return existing;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle perimeter saddle stitching in warm platinum/copper thread
+  ctx.strokeStyle = 'rgba(212, 162, 127, 0.75)';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  ctx.moveTo(22, 0);
+  ctx.lineTo(22, size);
+  ctx.moveTo(size - 22, 0);
+  ctx.lineTo(size - 22, size);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  leatherColorCache.set(baseColor, tex);
   return tex;
 }

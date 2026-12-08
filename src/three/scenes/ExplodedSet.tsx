@@ -61,11 +61,11 @@ export function ExplodedSet({
         />
       )}
 
-      {/* Clean exploded watch centered with zero stray floating parts */}
+      {/* Clean exploded watch angled in 3/4 view so all 5 layers separate clearly */}
       <group
-        position={[isPortrait ? 0 : 0.75, isPortrait ? 0.2 : 0.15, 0]}
-        rotation={[0.05, 0.42, 0]}
-        scale={isPortrait ? 0.65 : 0.88}
+        position={[isPortrait ? 0 : 0.65, isPortrait ? 0.35 : 0.38, 0]}
+        rotation={[0.08, 0.72, 0]}
+        scale={isPortrait ? 0.6 : 0.76}
       >
         <ProceduralWatch
           model={watchModel}

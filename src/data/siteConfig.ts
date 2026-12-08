@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
       { index: '02', part: 'Dauphine Handset', spec: 'Rose Gold · Faceted' },
       { index: '03', part: 'Sunray Dial', spec: '12 Platinum Indices' },
       { index: '04', part: 'Caliber MV-09', spec: '28,800 vph · 72h' },
-      { index: '05', part: 'Polished Case', spec: '38.5 mm · 5 ATM' },
+      { index: '05', part: 'Case Back', spec: '38.5 mm · Exhibition' },
     ],
   },
   collection: {
