@@ -59,9 +59,9 @@ export function ContactSet({
         >
           <Html
             transform
-            distanceFactor={3.4}
+            distanceFactor={3.8}
             position={[0, 0, 0.04]}
-            className="w-[340px] select-none"
+            className="w-[320px] select-none"
           >
             {submitted ? (
               <div className="border border-[#C8BFA8]/40 bg-[#2A0D12]/95 p-6 text-[#EDE6DA]">

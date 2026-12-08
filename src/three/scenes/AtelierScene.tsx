@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { DepthOfField, EffectComposer } from '@react-three/postprocessing';
@@ -48,6 +48,9 @@ export function AtelierScene({
   isPortrait,
   isCinematic,
 }: AtelierSceneProps) {
+  // Lock postprocessing mount state on initial render so viewport resizes never break R3F <Hud>
+  const [enableDof] = useState(() => !lowPowerMode && !reducedMotion);
+
   return (
     <div className="fixed inset-0 z-10">
       <Canvas
@@ -116,7 +119,7 @@ export function AtelierScene({
           <FooterSet isCinematic={isCinematic} />
 
           {/* Subtle Depth of Field on far objects (desktop high-quality only) */}
-          {!lowPowerMode && !reducedMotion && (
+          {enableDof && (
             <EffectComposer multisampling={0}>
               <DepthOfField focusDistance={0.04} focalLength={0.03} bokehScale={2.0} />
             </EffectComposer>

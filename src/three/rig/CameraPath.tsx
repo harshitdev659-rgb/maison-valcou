@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -10,6 +10,25 @@ interface CameraPathProps {
   reducedMotion: boolean;
 }
 
+interface CameraKeyframe {
+  t: number;
+  pos: [number, number, number];
+  look: [number, number, number];
+}
+
+const KEYFRAMES: CameraKeyframe[] = [
+  { t: 0.0, pos: [0, 1.35, 6.0], look: [0, 1.1, 0] },           // Hero Set
+  { t: 0.25, pos: [16.8, 1.95, -4.8], look: [14.0, 1.3, -10] },   // Exploded View Set
+  { t: 0.55, pos: [28.0, 2.0, -14.6], look: [28.0, 1.15, -22] },  // Collection Gallery
+  { t: 0.82, pos: [14.0, 1.75, -27.2], look: [14.0, 1.25, -34] }, // Contact Desk
+  { t: 1.0, pos: [0, 2.5, -32.0], look: [0, 1.6, -44] },          // Footer Wide Shot
+];
+
+function smoothstep(t: number): number {
+  const c = THREE.MathUtils.clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
 export function CameraPath({
   scrollProgressRef,
   mouseRef,
@@ -19,55 +38,57 @@ export function CameraPath({
 }: CameraPathProps) {
   const { camera } = useThree();
   const smoothLook = useRef(new THREE.Vector3(0, 1.1, 0));
-
-  const { posCurve, lookCurve } = useMemo(() => {
-    const zPull = isPortrait ? 2.4 : 0;
-
-    // Continuous atelier spline through all 5 3D sets
-    const posCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.35, 6.0 + zPull),          // 0.00 Hero
-      new THREE.Vector3(17.2, 2.1, -5.2 + zPull * 0.8), // 0.25 Exploded View
-      new THREE.Vector3(24.8, 1.95, -16.5 + zPull),     // 0.48 Collection Entry
-      new THREE.Vector3(28.0, 1.95, -15.8 + zPull),     // 0.58 Collection Center
-      new THREE.Vector3(31.2, 1.95, -16.5 + zPull),     // 0.68 Collection Right
-      new THREE.Vector3(14.0, 1.85, -29.0 + zPull),     // 0.82 Contact Desk
-      new THREE.Vector3(0, 4.0, -24.5 + zPull),         // 1.00 Footer Wide Shot
-    ]);
-
-    const lookCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.1, 0),       // Hero Watch
-      new THREE.Vector3(14.0, 1.3, -10),  // Exploded Watch
-      new THREE.Vector3(26.0, 1.25, -22), // Collection Left
-      new THREE.Vector3(28.0, 1.25, -22), // Collection Center
-      new THREE.Vector3(30.0, 1.25, -22), // Collection Right
-      new THREE.Vector3(14.0, 1.25, -34), // Contact Plate
-      new THREE.Vector3(0, 1.8, -44),     // Footer Emblem
-    ]);
-
-    return { posCurve, lookCurve };
-  }, [isPortrait]);
-
   const targetPos = useRef(new THREE.Vector3());
   const targetLook = useRef(new THREE.Vector3());
+  const pullDir = useRef(new THREE.Vector3());
 
   useFrame((state, delta) => {
     const t = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
-    posCurve.getPointAt(t, targetPos.current);
-    lookCurve.getPointAt(t, targetLook.current);
+
+    // Find bracketing keyframes so pos & look are ALWAYS 100% synchronized
+    let k0 = KEYFRAMES[0];
+    let k1 = KEYFRAMES[KEYFRAMES.length - 1];
+    for (let i = 0; i < KEYFRAMES.length - 1; i++) {
+      if (t >= KEYFRAMES[i].t && t <= KEYFRAMES[i + 1].t) {
+        k0 = KEYFRAMES[i];
+        k1 = KEYFRAMES[i + 1];
+        break;
+      }
+    }
+
+    const span = Math.max(0.0001, k1.t - k0.t);
+    const alpha = smoothstep((t - k0.t) / span);
+
+    targetPos.current.set(
+      THREE.MathUtils.lerp(k0.pos[0], k1.pos[0], alpha),
+      THREE.MathUtils.lerp(k0.pos[1], k1.pos[1], alpha),
+      THREE.MathUtils.lerp(k0.pos[2], k1.pos[2], alpha)
+    );
+    targetLook.current.set(
+      THREE.MathUtils.lerp(k0.look[0], k1.look[0], alpha),
+      THREE.MathUtils.lerp(k0.look[1], k1.look[1], alpha),
+      THREE.MathUtils.lerp(k0.look[2], k1.look[2], alpha)
+    );
+
+    // On 9:16 portrait, pull camera back along the actual view direction
+    if (isPortrait) {
+      pullDir.current.copy(targetPos.current).sub(targetLook.current).normalize();
+      targetPos.current.addScaledVector(pullDir.current, 3.0);
+    }
 
     // Subtle handheld camera breathing + mouse parallax
     if (!reducedMotion) {
       const time = state.clock.elapsedTime;
-      const swayX = Math.sin(time * 0.45) * 0.045;
-      const swayY = Math.cos(time * 0.38) * 0.035;
-      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.16;
-      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.1;
+      const swayX = Math.sin(time * 0.45) * 0.04;
+      const swayY = Math.cos(time * 0.38) * 0.03;
+      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.15;
+      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.09;
 
       targetPos.current.x += swayX + mouseOffsetX;
       targetPos.current.y += swayY + mouseOffsetY;
     }
 
-    const damp = reducedMotion ? 1 : Math.min(1, delta * 4.5);
+    const damp = reducedMotion ? 1 : Math.min(1, delta * 5.2);
     camera.position.lerp(targetPos.current, damp);
     smoothLook.current.lerp(targetLook.current, damp);
     camera.lookAt(smoothLook.current);
