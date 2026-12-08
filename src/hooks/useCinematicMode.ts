@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { siteConfig } from '../data/siteConfig';
 
 export interface CinematicTimelineState {
@@ -9,6 +8,12 @@ export interface CinematicTimelineState {
   modelIndex: number;
   orbitAngle: number;
   handSweepOffset: number;
+}
+
+const LOOP_DURATION = 15;
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 }
 
 export function useCinematicMode() {
@@ -25,7 +30,7 @@ export function useCinematicMode() {
     explode: 1,
     cameraPreset: 'hero',
     modelIndex: 0,
-    orbitAngle: 0,
+    orbitAngle: -0.35,
     handSweepOffset: Math.PI * 1.2,
   });
 
@@ -37,70 +42,96 @@ export function useCinematicMode() {
 
     document.documentElement.classList.add('cinematic-active');
 
-    const proxy = {
-      explode: 1,
-      orbitAngle: -0.35,
-      handSweepOffset: Math.PI * 1.2,
+    let rafId = 0;
+    let isPaused = false;
+    let accElapsed = 0;
+    let lastNow = performance.now();
+    let lastCaption = siteConfig.cinematic.captions.hook;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - lastNow) / 1000);
+      lastNow = now;
+
+      if (!isPaused) {
+        accElapsed = (accElapsed + dt) % LOOP_DURATION;
+      }
+
+      const t = accElapsed;
+      stateRef.current.elapsed = t;
+
+      let nextCaption = siteConfig.cinematic.captions.hook;
+
+      if (t < 1.8) {
+        // 0.0 - 1.8s: Assembly hook + hand sweep
+        const k = easeOutCubic(t / 1.8);
+        stateRef.current.explode = 1 - k;
+        stateRef.current.handSweepOffset = (1 - k) * Math.PI * 1.2;
+        stateRef.current.orbitAngle = -0.35;
+        stateRef.current.cameraPreset = 'hero';
+        stateRef.current.modelIndex = 0;
+        nextCaption = siteConfig.cinematic.captions.hook;
+      } else if (t < 5.5) {
+        // 1.8 - 5.5s: Hero slow orbit
+        const k = (t - 1.8) / 3.7;
+        stateRef.current.explode = 0;
+        stateRef.current.handSweepOffset = 0;
+        stateRef.current.orbitAngle = -0.35 + k * 0.8;
+        stateRef.current.cameraPreset = 'hero';
+        stateRef.current.modelIndex = 0;
+        nextCaption = siteConfig.cinematic.captions.hero;
+      } else if (t < 10.5) {
+        // 5.5 - 10.5s: Exploded View
+        const k = (t - 5.5) / 5.0;
+        stateRef.current.explode = Math.sin(k * Math.PI);
+        stateRef.current.handSweepOffset = 0;
+        stateRef.current.orbitAngle = 0.25 + Math.sin(k * Math.PI) * 0.45;
+        stateRef.current.cameraPreset = 'exploded';
+        stateRef.current.modelIndex = 0;
+        nextCaption = siteConfig.cinematic.captions.exploded;
+      } else if (t < 13.5) {
+        // 10.5 - 13.5s: Collection showcase (The Skeleton -> The Meridian GMT)
+        const k = (t - 10.5) / 3.0;
+        stateRef.current.explode = 0;
+        stateRef.current.handSweepOffset = 0;
+        stateRef.current.orbitAngle = -0.25 + k * 0.7;
+        stateRef.current.cameraPreset = 'collection';
+        stateRef.current.modelIndex = t < 12.0 ? 1 : 2;
+        nextCaption = siteConfig.cinematic.captions.collection;
+      } else {
+        // 13.5 - 15.0s: Return cleanly to loopable Hero frame
+        const k = easeOutCubic((t - 13.5) / 1.5);
+        stateRef.current.explode = 0;
+        stateRef.current.handSweepOffset = 0;
+        stateRef.current.orbitAngle = 0.45 - k * 0.8;
+        stateRef.current.cameraPreset = 'hero';
+        stateRef.current.modelIndex = 0;
+        nextCaption = siteConfig.cinematic.captions.hook;
+      }
+
+      if (nextCaption !== lastCaption) {
+        lastCaption = nextCaption;
+        setCaption(nextCaption);
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
 
-    // Clean 15-second loop: Hero -> Exploded View -> Collection -> Hero
-    const tl = gsap.timeline({
-      repeat: -1,
-      defaults: { ease: 'power2.inOut' },
-      onUpdate: () => {
-        const t = tl.time();
-        stateRef.current.elapsed = t;
-        stateRef.current.explode = proxy.explode;
-        stateRef.current.orbitAngle = proxy.orbitAngle;
-        stateRef.current.handSweepOffset = proxy.handSweepOffset;
-
-        if (t < 5.5) {
-          stateRef.current.cameraPreset = 'hero';
-          stateRef.current.modelIndex = 0;
-        } else if (t < 10.5) {
-          stateRef.current.cameraPreset = 'exploded';
-          stateRef.current.modelIndex = 0;
-        } else if (t < 13.5) {
-          stateRef.current.cameraPreset = 'collection';
-          stateRef.current.modelIndex = t < 12.0 ? 1 : 2;
-        } else {
-          stateRef.current.cameraPreset = 'hero';
-          stateRef.current.modelIndex = 0;
-        }
-      },
-    });
-
-    tl.to(proxy, { explode: 0, handSweepOffset: 0, duration: 1.8, ease: 'expo.out' }, 0)
-      .call(() => setCaption(siteConfig.cinematic.captions.hook), [], 0.1)
-      .to(proxy, { orbitAngle: 0.45, duration: 3.5, ease: 'sine.inOut' }, 2.0)
-      .call(() => setCaption(siteConfig.cinematic.captions.hero), [], 2.2)
-      .call(() => setCaption(siteConfig.cinematic.captions.exploded), [], 5.5)
-      .to(proxy, { explode: 1, orbitAngle: 0.85, duration: 2.0, ease: 'power3.out' }, 5.5)
-      .to(proxy, { explode: 0, orbitAngle: 0.2, duration: 2.0, ease: 'power3.inOut' }, 8.3)
-      .call(() => setCaption(siteConfig.cinematic.captions.collection), [], 10.5)
-      .to(proxy, { orbitAngle: 0.55, duration: 3.0, ease: 'power1.inOut' }, 10.5)
-      .call(() => setCaption(siteConfig.cinematic.captions.hook), [], 13.5)
-      .to(proxy, { orbitAngle: -0.35, explode: 0, duration: 1.5, ease: 'power2.inOut' }, 13.5);
+    rafId = requestAnimationFrame(tick);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        if (tl.paused()) {
-          tl.play();
-          setPaused(false);
-        } else {
-          tl.pause();
-          setPaused(true);
-        }
+        isPaused = !isPaused;
+        setPaused(isPaused);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
       document.documentElement.classList.remove('cinematic-active');
-      tl.kill();
     };
   }, [isCinematic]);
 
