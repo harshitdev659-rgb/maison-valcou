@@ -1,8 +1,9 @@
+import { X } from 'lucide-react';
 import { siteConfig } from '../../data/siteConfig';
 
 interface AnatomyOverlayProps {
   visible: boolean;
-  inspecting: boolean;
+  inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
   onExitInspect: () => void;
@@ -11,14 +12,19 @@ interface AnatomyOverlayProps {
 
 export function AnatomyOverlay({
   visible,
-  inspecting,
+  inspectTarget,
   selectedHotspotId,
   onEnterInspect,
   onExitInspect,
   onSelectHotspot,
 }: AnatomyOverlayProps) {
+  const inspecting = inspectTarget !== null;
   if (!visible && !inspecting) return null;
 
+  const model =
+    siteConfig.watches[inspectTarget?.modelIdx ?? 0] ?? siteConfig.watches[0];
+  const variant =
+    model.variants[inspectTarget?.variantIdx ?? 0] ?? model.variants[0];
   const activeHotspot = siteConfig.anatomy.hotspots.find((h) => h.id === selectedHotspotId);
 
   return (
@@ -26,8 +32,8 @@ export function AnatomyOverlay({
       aria-label="Movement Anatomy"
       className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 md:px-14"
     >
-      {/* Top Header (hidden during full-screen inspect except Close button) */}
-      <div className="mx-auto flex w-full max-w-7xl items-start justify-between">
+      {/* Top Bar */}
+      <div className="mx-auto flex w-full max-w-7xl items-start justify-between gap-4">
         {!inspecting ? (
           <div className="pointer-events-auto max-w-sm">
             <p className="font-mono-tech text-[10px] text-[#D4A27F]">
@@ -50,41 +56,38 @@ export function AnatomyOverlay({
             </div>
           </div>
         ) : (
-          <div className="pointer-events-auto flex w-full items-center justify-between">
-            <p className="font-mono-tech text-[10px] text-[#8A93A6]">
-              Drag to rotate · Scroll to zoom · Click a point
-            </p>
+          <div className="pointer-events-auto flex w-full items-start justify-between gap-4">
+            <div>
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+                {model.reference} · {model.diameter} · {model.price}
+              </p>
+              <h2 className="mt-1 font-editorial text-2xl text-[#E8E6E1] md:text-3xl">
+                {model.name}
+              </h2>
+              <p className="mt-0.5 font-mono-tech text-[10px] text-[#8A93A6]">
+                {variant.name} · Drag to rotate · Scroll to zoom
+              </p>
+            </div>
             <button
               type="button"
               onClick={onExitInspect}
-              className="cursor-pointer border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+              aria-label="Close 360 view"
+              className="flex cursor-pointer items-center gap-2 border border-[#D4A27F] bg-[#07070A]/90 px-3.5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
             >
-              Close (Esc)
+              <X className="h-3.5 w-3.5" />
+              <span>Esc</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Inspect Mode Bottom Controls & Macro Description */}
+      {/* Left-Side Text Menu & Active Part Description in 360° View */}
       {inspecting && (
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3">
-          {activeHotspot && (
-            <div className="pointer-events-auto w-full max-w-md border border-[#D4A27F]/40 bg-[#07070A]/92 px-5 py-4 text-center backdrop-blur-md">
-              <p className="font-mono-tech text-[10px] text-[#D4A27F]">{activeHotspot.label}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#E8E6E1]">
-                {activeHotspot.description}
-              </p>
-              <button
-                type="button"
-                onClick={() => onSelectHotspot(null)}
-                className="mt-3 cursor-pointer font-mono-tech text-[9px] text-[#8A93A6] underline hover:text-[#D4A27F]"
-              >
-                Reset to Full Watch
-              </button>
-            </div>
-          )}
-
-          <div className="pointer-events-auto flex flex-wrap justify-center gap-2 border border-[#D4A27F]/30 bg-[#07070A]/90 px-3 py-2 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-end gap-4 md:flex-row md:items-end md:justify-between">
+          <nav
+            aria-label="Watch parts"
+            className="pointer-events-auto flex flex-col items-start gap-1.5 border-l border-[#D4A27F]/40 pl-4"
+          >
             {siteConfig.anatomy.hotspots.map((spot) => {
               const isSelected = selectedHotspotId === spot.id;
               return (
@@ -92,17 +95,35 @@ export function AnatomyOverlay({
                   key={spot.id}
                   type="button"
                   onClick={() => onSelectHotspot(isSelected ? null : spot.id)}
-                  className={`cursor-pointer px-3 py-1.5 font-mono-tech text-[10px] transition-colors ${
+                  className={`cursor-pointer py-0.5 text-left font-mono-tech text-[11px] tracking-[0.12em] transition-colors ${
                     isSelected
-                      ? 'bg-[#D4A27F] text-[#07070A]'
-                      : 'text-[#E8E6E1]/85 hover:text-[#D4A27F]'
+                      ? 'text-[#D4A27F]'
+                      : 'text-[#E8E6E1]/75 hover:text-[#E8E6E1]'
                   }`}
                 >
                   {spot.label}
                 </button>
               );
             })}
-          </div>
+            {selectedHotspotId && (
+              <button
+                type="button"
+                onClick={() => onSelectHotspot(null)}
+                className="mt-1 cursor-pointer font-mono-tech text-[9px] text-[#8A93A6] underline hover:text-[#D4A27F]"
+              >
+                Full Watch
+              </button>
+            )}
+          </nav>
+
+          {activeHotspot && (
+            <div className="pointer-events-auto w-full max-w-sm border border-[#D4A27F]/40 bg-[#07070A]/92 px-5 py-4 backdrop-blur-md">
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">{activeHotspot.label}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#E8E6E1]">
+                {activeHotspot.description}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </section>

@@ -47,11 +47,16 @@ export function App() {
   const [activeModelIdx, setActiveModelIdx] = useState(0);
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
-  const [inspecting, setInspecting] = useState(false);
+  const [inspectTarget, setInspectTarget] = useState<{
+    modelIdx: number;
+    variantIdx: number;
+  } | null>(null);
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
   const [nightMode, setNightMode] = useState(false);
   const [activeSection, setActiveSection] = useState(0);
   const [formReady, setFormReady] = useState(false);
+
+  const inspecting = inspectTarget !== null;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -69,7 +74,7 @@ export function App() {
     let lastSection = -1;
     const checkSection = () => {
       const p = scrollProgressRef.current;
-      const next = p < 0.14 ? 0 : p < 0.44 ? 1 : p < 0.84 ? 2 : 3;
+      const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
       if (next !== lastSection) {
         lastSection = next;
         setActiveSection(next);
@@ -89,7 +94,7 @@ export function App() {
     if (!inspecting) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setInspecting(false);
+        setInspectTarget(null);
         setSelectedHotspotId(null);
       }
     };
@@ -97,13 +102,13 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [inspecting]);
 
-  const enterInspect = () => {
-    setInspecting(true);
+  const openInspect = (modelIdx: number, variantIdx: number) => {
+    setInspectTarget({ modelIdx, variantIdx });
     setSelectedHotspotId(null);
   };
 
   const exitInspect = () => {
-    setInspecting(false);
+    setInspectTarget(null);
     setSelectedHotspotId(null);
   };
 
@@ -146,10 +151,10 @@ export function App() {
           mouseRef={mouseRef}
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
-          inspecting={inspecting}
+          inspectTarget={inspectTarget}
           selectedHotspotId={selectedHotspotId}
-          onEnterInspect={enterInspect}
-          onSelectHotspot={setSelectedHotspotId}
+          onEnterInspect={() => openInspect(0, 0)}
+          onInspectWatch={openInspect}
           onSectionChange={setActiveSection}
           onFormReadyChange={setFormReady}
           onSelectModel={setActiveModelIdx}
@@ -165,29 +170,30 @@ export function App() {
       {/* Flat HTML/CSS Overlays for Hero, Anatomy & Collection */}
       {!isCinematic && (
         <>
-          <HeroOverlay visible={activeSection === 0} />
+          <HeroOverlay visible={activeSection === 0 && !inspecting} />
           <AnatomyOverlay
             visible={activeSection === 1}
-            inspecting={inspecting}
+            inspectTarget={inspectTarget}
             selectedHotspotId={selectedHotspotId}
-            onEnterInspect={enterInspect}
+            onEnterInspect={() => openInspect(0, 0)}
             onExitInspect={exitInspect}
             onSelectHotspot={setSelectedHotspotId}
           />
           <CollectionOverlay
-            visible={activeSection === 2}
+            visible={activeSection === 2 && !inspecting}
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             onSelectModel={setActiveModelIdx}
             onSelectVariant={setActiveVariantIdx}
+            onInspectWatch={openInspect}
             onInquireModel={setPreferredModelName}
             isMobile={isMobile}
           />
         </>
       )}
 
-      {/* Scroll Track */}
-      {!isCinematic && <div id="atelier-scroll-track" className="h-[420vh] w-full" aria-hidden="true" />}
+      {/* Scroll Track (400vh = equal 100vh spacing between Home, Anatomy, Collection, Contact) */}
+      {!isCinematic && <div id="atelier-scroll-track" className="h-[400vh] w-full" aria-hidden="true" />}
 
       {/* Flat HTML/CSS Contact Overlay (Final Stop) */}
       {formReady && !isCinematic && !inspecting && (

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { createBrushedMetalTexture } from '../../utils/watchTextures';
 
 interface WatchCaseProps {
   caseColor: string;
@@ -43,6 +44,8 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
   }, []);
 
   const lugGeo = useMemo(() => createFlowingLugGeometry(), []);
+  const brushedMetal = useMemo(() => createBrushedMetalTexture(), []);
+  const casebackScrews = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
 
   const lugConfigs = useMemo(
     () => [
@@ -57,7 +60,13 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
   return (
     <group>
       <mesh geometry={caseGeo}>
-        <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} />
+        <meshStandardMaterial
+          color={caseColor}
+          metalness={metalness}
+          roughness={roughness}
+          bumpMap={brushedMetal}
+          bumpScale={0.008}
+        />
       </mesh>
 
       <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -77,6 +86,8 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
             color={caseColor}
             metalness={metalness}
             roughness={roughness * 0.85}
+            bumpMap={brushedMetal}
+            bumpScale={0.007}
           />
         </mesh>
       ))}
@@ -90,11 +101,31 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
         <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Transparent Sapphire Exhibition Case Back Ring + Glass */}
+      {/* Transparent Sapphire Exhibition Case Back Ring, Screws & Glass */}
       <mesh position={[0, 0, -0.18]}>
         <ringGeometry args={[0.84, 1.08, 48]} />
-        <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          color={caseColor}
+          metalness={metalness}
+          roughness={roughness}
+          bumpMap={brushedMetal}
+          bumpScale={0.008}
+          side={THREE.DoubleSide}
+        />
       </mesh>
+      {casebackScrews.map((idx) => {
+        const a = (idx / 6) * Math.PI * 2;
+        return (
+          <mesh
+            key={idx}
+            position={[Math.cos(a) * 0.96, Math.sin(a) * 0.96, -0.184]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <cylinderGeometry args={[0.025, 0.025, 0.012, 12]} />
+            <meshStandardMaterial color="#8A93A6" metalness={0.94} roughness={0.2} />
+          </mesh>
+        );
+      })}
       <mesh position={[0, 0, -0.19]}>
         <ringGeometry args={[0.8, 0.85, 48]} />
         <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} side={THREE.DoubleSide} />
@@ -104,7 +135,7 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
         <meshPhysicalMaterial
           color="#E8E6E1"
           transparent
-          opacity={0.18}
+          opacity={0.14}
           roughness={0.04}
           clearcoat={1}
           side={THREE.DoubleSide}

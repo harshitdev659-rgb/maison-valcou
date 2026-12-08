@@ -9,10 +9,9 @@ import { ProceduralWatch } from '../models/ProceduralWatch';
 interface AnatomySetProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
-  inspecting: boolean;
+  inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
-  onSelectHotspot: (id: string | null) => void;
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
@@ -25,10 +24,9 @@ const ANATOMY_ORIGIN = new THREE.Vector3(14, 1.25, -10);
 export function AnatomySet({
   scrollProgressRef,
   mouseRef,
-  inspecting,
+  inspectTarget,
   selectedHotspotId,
   onEnterInspect,
-  onSelectHotspot,
   lowPowerMode,
   reducedMotion,
   isCinematic,
@@ -37,22 +35,37 @@ export function AnatomySet({
 }: AnatomySetProps) {
   const rootRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsImpl>(null);
-  const dotRefs = useRef<(THREE.Mesh | null)[]>([]);
   const flyingRef = useRef(false);
-  const desiredCam = useRef(new THREE.Vector3(14, 1.25, -5.2));
+  const wasInspecting = useRef(false);
+  const desiredCam = useRef(new THREE.Vector3(14, 1.35, -5.2));
   const desiredTarget = useRef(new THREE.Vector3(14, 1.25, -10));
   const { camera } = useThree();
 
-  const watchModel = siteConfig.watches[0];
-  const watchVariant = watchModel.variants[0];
+  const inspecting = inspectTarget !== null;
+  const watchModel =
+    siteConfig.watches[inspectTarget?.modelIdx ?? 0] ?? siteConfig.watches[0];
+  const watchVariant =
+    watchModel.variants[inspectTarget?.variantIdx ?? 0] ?? watchModel.variants[0];
   const hotspots = siteConfig.anatomy.hotspots;
 
-  // Trigger smooth camera flight whenever inspecting or selectedHotspotId changes
+  // Position camera cleanly on inspect entry (from any section) and fly smoothly to hotspots
   useEffect(() => {
     if (!inspecting) {
       flyingRef.current = false;
+      wasInspecting.current = false;
       return;
     }
+
+    const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.0 : 4.8);
+    if (!wasInspecting.current) {
+      wasInspecting.current = true;
+      camera.position.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.08, fullZ);
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(ANATOMY_ORIGIN);
+        controlsRef.current.update();
+      }
+    }
+
     const spot = hotspots.find((h) => h.id === selectedHotspotId);
     if (spot) {
       desiredCam.current.set(
@@ -66,35 +79,21 @@ export function AnatomySet({
         ANATOMY_ORIGIN.z + spot.targetPos[2]
       );
     } else {
-      desiredCam.current.set(
-        ANATOMY_ORIGIN.x,
-        ANATOMY_ORIGIN.y + 0.1,
-        ANATOMY_ORIGIN.z + (isPortrait ? 5.6 : 4.2)
-      );
+      desiredCam.current.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.08, fullZ);
       desiredTarget.current.copy(ANATOMY_ORIGIN);
     }
     flyingRef.current = true;
-  }, [hotspots, inspecting, isPortrait, selectedHotspotId]);
+  }, [camera, hotspots, inspecting, isPortrait, selectedHotspotId]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 0.28) < 0.24 || inspecting;
+    const isVisible = Math.abs(p - 1 / 3) < 0.25 || inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
     if (!isVisible) return;
 
-    // Pulse the 5 glowing inspection points
-    if (inspecting) {
-      const pulse = 1 + Math.sin(state.clock.elapsedTime * 3.5) * 0.2;
-      dotRefs.current.forEach((mesh, idx) => {
-        if (!mesh) return;
-        const isAct = hotspots[idx]?.id === selectedHotspotId;
-        mesh.scale.setScalar(isAct ? 1.55 : pulse);
-      });
-    }
-
-    // Smooth camera glide to selected hotspot or full-watch inspect view
+    // Smooth camera glide to selected part or full-watch inspect view
     if (inspecting && flyingRef.current && controlsRef.current) {
       const damp = Math.min(1, delta * 5.2);
       camera.position.lerp(desiredCam.current, damp);
@@ -116,20 +115,19 @@ export function AnatomySet({
           enablePan={false}
           enableDamping
           dampingFactor={0.08}
-          minDistance={2.1}
-          maxDistance={6.2}
+          minDistance={1.9}
+          maxDistance={6.8}
           onStart={() => {
-            // Stop auto-flight immediately if user drags or zooms manually
             flyingRef.current = false;
           }}
         />
       )}
 
-      {/* Whole assembled watch */}
+      {/* Whole assembled watch; click to enter 360° inspect view */}
       <group
-        position={[inspecting || isPortrait ? 0 : 0.95, isPortrait && !inspecting ? 0.2 : 0, 0]}
+        position={[inspecting || isPortrait ? 0 : 0.95, isPortrait && !inspecting ? 0.15 : 0, 0]}
         rotation={[0.04, inspecting ? 0 : 0.25, 0]}
-        scale={inspecting ? (isPortrait ? 0.85 : 1.0) : isPortrait ? 0.65 : 0.86}
+        scale={inspecting ? (isPortrait ? 0.7 : 0.84) : isPortrait ? 0.54 : 0.72}
         onClick={(e) => {
           if (isCinematic || inspecting) return;
           e.stopPropagation();
@@ -155,39 +153,6 @@ export function AnatomySet({
           isCinematic={isCinematic || inspecting}
           nightMode={nightMode}
         />
-
-        {/* 5 Glowing Points in Inspect Mode: Dial, Hands, Crown, Strap, Case Back */}
-        {inspecting &&
-          hotspots.map((spot, idx) => {
-            const isSelected = selectedHotspotId === spot.id;
-            return (
-              <mesh
-                key={spot.id}
-                ref={(el) => {
-                  dotRefs.current[idx] = el;
-                }}
-                position={spot.anchor}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectHotspot(spot.id);
-                }}
-                onPointerOver={(e) => {
-                  e.stopPropagation();
-                  document.body.style.cursor = 'pointer';
-                }}
-                onPointerOut={() => {
-                  document.body.style.cursor = 'auto';
-                }}
-              >
-                <sphereGeometry args={[0.068, 16, 16]} />
-                <meshStandardMaterial
-                  color={isSelected ? '#E8E6E1' : '#D4A27F'}
-                  emissive="#D4A27F"
-                  emissiveIntensity={isSelected ? 1.4 : 0.75}
-                />
-              </mesh>
-            );
-          })}
       </group>
     </group>
   );

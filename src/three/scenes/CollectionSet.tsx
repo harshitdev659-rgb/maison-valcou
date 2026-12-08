@@ -8,6 +8,8 @@ interface CollectionSetProps {
   activeModelIdx: number;
   activeVariantIdx: number;
   onSelectModel: (idx: number) => void;
+  onInspectWatch: (modelIdx: number, variantIdx: number) => void;
+  inspecting: boolean;
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   lowPowerMode: boolean;
@@ -23,6 +25,8 @@ export function CollectionSet({
   activeModelIdx,
   activeVariantIdx,
   onSelectModel,
+  onInspectWatch,
+  inspecting,
   scrollProgressRef,
   mouseRef,
   lowPowerMode,
@@ -39,7 +43,7 @@ export function CollectionSet({
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 0.6) < 0.28;
+    const isVisible = Math.abs(p - 2 / 3) < 0.25 && !inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
@@ -67,7 +71,7 @@ export function CollectionSet({
           <group key={watch.id} position={[xPos, 0.2, 0]}>
             {/* Low, slim display plinth */}
             <mesh
-              position={[0, -0.78, 0]}
+              position={[0, -0.98, 0]}
               onClick={() => onSelectModel(idx)}
               onPointerOver={() => {
                 document.body.style.cursor = 'pointer';
@@ -81,7 +85,7 @@ export function CollectionSet({
             </mesh>
 
             {/* Plinth top rim + soft glow ring on selected */}
-            <mesh position={[0, -0.665, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <mesh position={[0, -0.865, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.74, 0.015, 10, 36]} />
               <meshStandardMaterial
                 color={isSelected ? '#D4A27F' : '#8A93A6'}
@@ -92,14 +96,29 @@ export function CollectionSet({
               />
             </mesh>
 
-            {/* All 3 watches are the EXACT SAME SIZE */}
+            {/* All 3 watches are the EXACT SAME SIZE; click any watch to inspect its 360° view */}
             <group
               ref={(el) => {
                 watchRefs.current[idx] = el;
               }}
-              position={[0, 0.42, 0]}
-              scale={isPortrait ? 0.68 : 0.58}
-              onClick={() => onSelectModel(idx)}
+              position={[0, 0.56, 0]}
+              scale={isPortrait ? 0.52 : 0.44}
+              onClick={(e) => {
+                if (isCinematic || inspecting) return;
+                e.stopPropagation();
+                onSelectModel(idx);
+                onInspectWatch(idx, isSelected ? activeVariantIdx : 0);
+              }}
+              onPointerOver={() => {
+                if (!isCinematic && !inspecting) {
+                  document.body.style.cursor = 'pointer';
+                }
+              }}
+              onPointerOut={() => {
+                if (!inspecting) {
+                  document.body.style.cursor = 'auto';
+                }
+              }}
             >
               <ProceduralWatch
                 model={watch}
@@ -108,7 +127,6 @@ export function CollectionSet({
                 lowPowerMode={lowPowerMode}
                 reducedMotion={reducedMotion}
                 isCinematic={isCinematic}
-                closedLoop
                 nightMode={nightMode}
               />
             </group>

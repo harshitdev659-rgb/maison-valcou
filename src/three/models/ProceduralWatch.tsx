@@ -18,7 +18,6 @@ interface ProceduralWatchProps {
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
-  closedLoop?: boolean;
   nightMode?: boolean;
 }
 
@@ -29,7 +28,6 @@ export function ProceduralWatch({
   lowPowerMode,
   reducedMotion,
   isCinematic,
-  closedLoop = false,
   nightMode = false,
 }: ProceduralWatchProps) {
   const rootRef = useRef<THREE.Group>(null);
@@ -61,8 +59,8 @@ export function ProceduralWatch({
 
       <WatchStrap
         strapColor={variant.strapColor}
+        buckleColor={variant.caseColor}
         strapType={variant.strapType}
-        closedLoop={closedLoop}
       />
 
       <WatchMovement accentColor={variant.accentColor} reducedMotion={reducedMotion} />

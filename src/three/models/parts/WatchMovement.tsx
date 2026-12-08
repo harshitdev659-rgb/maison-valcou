@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { createBrushedMetalTexture } from '../../utils/watchTextures';
 
 interface WatchMovementProps {
   accentColor: string;
@@ -14,21 +15,25 @@ export function WatchMovement({
   reducedMotion = false,
 }: WatchMovementProps) {
   const balanceRef = useRef<THREE.Group>(null);
+  const rearBalanceRef = useRef<THREE.Group>(null);
   const centerGearRef = useRef<THREE.Group>(null);
   const barrelGearRef = useRef<THREE.Group>(null);
   const escapeGearRef = useRef<THREE.Group>(null);
+  const rearGearRef = useRef<THREE.Group>(null);
 
   const spokes = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
+  const brushedMetal = useMemo(() => createBrushedMetalTexture(), []);
 
   useFrame((state) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    if (balanceRef.current) {
-      balanceRef.current.rotation.z = Math.sin(t * 14) * 0.85;
-    }
+    const osc = Math.sin(t * 14) * 0.85;
+    if (balanceRef.current) balanceRef.current.rotation.z = osc;
+    if (rearBalanceRef.current) rearBalanceRef.current.rotation.z = osc;
     if (centerGearRef.current) centerGearRef.current.rotation.z = -t * 0.35;
     if (barrelGearRef.current) barrelGearRef.current.rotation.z = t * 0.22;
     if (escapeGearRef.current) escapeGearRef.current.rotation.z = -t * 0.9;
+    if (rearGearRef.current) rearGearRef.current.rotation.z = t * 0.45;
   });
 
   return (
@@ -36,8 +41,75 @@ export function WatchMovement({
       {/* Dark Brushed Mainplate */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.96, 0.96, 0.08, 36]} />
-        <meshStandardMaterial color="#0E1B3D" metalness={0.82} roughness={0.28} />
+        <meshStandardMaterial
+          color="#0E1B3D"
+          metalness={0.82}
+          roughness={0.28}
+          bumpMap={brushedMetal}
+          bumpScale={0.008}
+        />
       </mesh>
+
+      {/* Rear Exhibition Movement Bridges, Moving Gears & Rubies (visible through Case Back) */}
+      <group position={[0, 0, -0.095]}>
+        <mesh position={[-0.22, 0.2, 0]} rotation={[0, 0, -0.35]}>
+          <boxGeometry args={[0.9, 0.24, 0.032]} />
+          <meshStandardMaterial
+            color="#E8E6E1"
+            metalness={0.92}
+            roughness={0.22}
+            bumpMap={brushedMetal}
+            bumpScale={0.007}
+          />
+        </mesh>
+        <mesh position={[0.26, -0.14, 0.004]} rotation={[0, 0, 0.48]}>
+          <boxGeometry args={[0.74, 0.2, 0.032]} />
+          <meshStandardMaterial
+            color="#D4A27F"
+            metalness={0.94}
+            roughness={0.2}
+            bumpMap={brushedMetal}
+            bumpScale={0.007}
+          />
+        </mesh>
+        {/* Rear Moving Gear */}
+        <group ref={rearGearRef} position={[-0.26, -0.22, -0.018]}>
+          <mesh>
+            <torusGeometry args={[0.26, 0.022, 10, 28]} />
+            <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
+          </mesh>
+          {spokes.map((s) => (
+            <mesh key={s} rotation={[0, 0, (s / 6) * Math.PI]}>
+              <boxGeometry args={[0.5, 0.015, 0.012]} />
+              <meshStandardMaterial color={accentColor} metalness={0.94} roughness={0.2} />
+            </mesh>
+          ))}
+        </group>
+        {/* Rear Oscillating Balance Wheel */}
+        <group ref={rearBalanceRef} position={[0.24, 0.24, -0.02]}>
+          <mesh>
+            <torusGeometry args={[0.22, 0.02, 10, 28]} />
+            <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
+          </mesh>
+          {spokes.slice(0, 4).map((i) => (
+            <mesh key={i} rotation={[0, 0, (i / 4) * Math.PI]}>
+              <boxGeometry args={[0.42, 0.014, 0.012]} />
+              <meshStandardMaterial color="#E8E6E1" metalness={0.94} roughness={0.18} />
+            </mesh>
+          ))}
+        </group>
+        {/* Rear Ruby Bearings */}
+        {[
+          [-0.26, -0.22, -0.026],
+          [0.24, 0.24, -0.028],
+          [0, 0, -0.022],
+        ].map(([x, y, z], idx) => (
+          <mesh key={idx} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.032, 0.032, 0.014, 14]} />
+            <meshStandardMaterial color="#B81D3A" emissive="#420814" metalness={0.3} roughness={0.12} />
+          </mesh>
+        ))}
+      </group>
 
       {/* Architectural Multi-Tier Bridges */}
       <mesh position={[-0.24, 0.22, 0.052]} rotation={[0, 0, 0.38]}>

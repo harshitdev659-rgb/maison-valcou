@@ -17,12 +17,12 @@ interface CameraKeyframe {
   look: [number, number, number];
 }
 
-// 4 clean stops ending at Contact (t = 1.0) so scrolling never jumps past Contact
+// 4 equally spaced stops ending at Contact (t = 1.0)
 const KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.25, 6.2], look: [0, 1.05, 0] },            // Hero Set
-  { t: 0.28, pos: [14.0, 1.45, -4.6], look: [14.0, 1.25, -10] },   // Anatomy Set (front-facing assembled)
-  { t: 0.6, pos: [28.0, 1.9, -13.4], look: [28.0, 0.8, -22] },     // Collection Gallery
-  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },   // Contact (Final Stop)
+  { t: 0.0, pos: [0, 1.2, 6.6], look: [0, 1.05, 0] },              // Home
+  { t: 1 / 3, pos: [14.0, 1.35, -4.4], look: [14.0, 1.2, -10] },   // Anatomy
+  { t: 2 / 3, pos: [28.0, 1.9, -13.2], look: [28.0, 0.85, -22] },  // Collection
+  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },   // Contact
 ];
 
 function smoothstep(t: number): number {

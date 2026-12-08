@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { createBrushedMetalTexture } from '../../utils/watchTextures';
 
 interface WatchCrownProps {
   caseColor: string;
@@ -15,7 +16,8 @@ export function WatchCrown({
   roughness,
   explodeX = 0,
 }: WatchCrownProps) {
-  const ridges = useMemo(() => Array.from({ length: 16 }, (_, i) => i), []);
+  const ridges = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
+  const brushed = useMemo(() => createBrushedMetalTexture(), []);
 
   return (
     <group position={[1.24 + explodeX, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
@@ -27,20 +29,26 @@ export function WatchCrown({
 
       {/* Main Crown Body */}
       <mesh position={[0, 0.04, 0]} castShadow>
-        <cylinderGeometry args={[0.145, 0.14, 0.14, 32]} />
-        <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness * 0.9} />
+        <cylinderGeometry args={[0.145, 0.14, 0.15, 36]} />
+        <meshStandardMaterial
+          color={caseColor}
+          metalness={metalness}
+          roughness={roughness * 0.9}
+          bumpMap={brushed}
+          bumpScale={0.008}
+        />
       </mesh>
 
       {/* Knurled Fluting */}
       {ridges.map((r) => {
-        const angle = (r / 16) * Math.PI * 2;
+        const angle = (r / 24) * Math.PI * 2;
         return (
           <mesh
             key={r}
-            position={[Math.cos(angle) * 0.142, 0.04, Math.sin(angle) * 0.142]}
+            position={[Math.cos(angle) * 0.144, 0.04, Math.sin(angle) * 0.144]}
             rotation={[0, -angle, 0]}
           >
-            <boxGeometry args={[0.016, 0.13, 0.022]} />
+            <boxGeometry args={[0.014, 0.135, 0.018]} />
             <meshStandardMaterial color={caseColor} metalness={metalness} roughness={roughness} />
           </mesh>
         );

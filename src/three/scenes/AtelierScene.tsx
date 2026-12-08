@@ -45,10 +45,10 @@ interface AtelierSceneProps {
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   activeModelIdx: number;
   activeVariantIdx: number;
-  inspecting: boolean;
+  inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
-  onSelectHotspot: (id: string | null) => void;
+  onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onSectionChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
   onSelectModel: (idx: number) => void;
@@ -65,10 +65,10 @@ export function AtelierScene({
   mouseRef,
   activeModelIdx,
   activeVariantIdx,
-  inspecting,
+  inspectTarget,
   selectedHotspotId,
   onEnterInspect,
-  onSelectHotspot,
+  onInspectWatch,
   onSectionChange,
   onFormReadyChange,
   onSelectModel,
@@ -79,6 +79,7 @@ export function AtelierScene({
   isCinematic,
   nightMode,
 }: AtelierSceneProps) {
+  const inspecting = inspectTarget !== null;
   const [tabHidden, setTabHidden] = useState(false);
 
   useEffect(() => {
@@ -91,8 +92,8 @@ export function AtelierScene({
     <div className="fixed inset-0 z-10">
       <Canvas
         frameloop={tabHidden ? 'never' : 'always'}
-        dpr={[1, 1.5]}
-        camera={{ position: [0, 1.25, 6.2], fov: 38, near: 0.1, far: 70 }}
+        dpr={[1, 2]}
+        camera={{ position: [0, 1.2, 6.6], fov: 38, near: 0.1, far: 70 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
@@ -116,6 +117,8 @@ export function AtelierScene({
           <HeroSet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            onInspectWatch={onInspectWatch}
+            inspecting={inspecting}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
@@ -126,10 +129,9 @@ export function AtelierScene({
           <AnatomySet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
-            inspecting={inspecting}
+            inspectTarget={inspectTarget}
             selectedHotspotId={selectedHotspotId}
             onEnterInspect={onEnterInspect}
-            onSelectHotspot={onSelectHotspot}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
@@ -141,6 +143,8 @@ export function AtelierScene({
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             onSelectModel={onSelectModel}
+            onInspectWatch={onInspectWatch}
+            inspecting={inspecting}
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             lowPowerMode={lowPowerMode}

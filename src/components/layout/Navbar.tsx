@@ -11,8 +11,8 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { label: 'Home', progress: 0 },
-  { label: 'Anatomy', progress: 0.28 },
-  { label: 'Collection', progress: 0.6 },
+  { label: 'Anatomy', progress: 1 / 3 },
+  { label: 'Collection', progress: 2 / 3 },
   { label: 'Contact', progress: 1.0 },
 ];
 

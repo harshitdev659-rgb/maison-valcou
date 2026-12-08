@@ -9,6 +9,7 @@ interface CollectionOverlayProps {
   activeVariantIdx: number;
   onSelectModel: (idx: number) => void;
   onSelectVariant: (idx: number) => void;
+  onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onInquireModel: (name: string) => void;
   isMobile: boolean;
 }
@@ -19,6 +20,7 @@ export function CollectionOverlay({
   activeVariantIdx,
   onSelectModel,
   onSelectVariant,
+  onInspectWatch,
   onInquireModel,
   isMobile,
 }: CollectionOverlayProps) {
@@ -173,16 +175,25 @@ export function CollectionOverlay({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                onInquireModel(activeModel.name);
-                scrollToProgress(1.0);
-              }}
-              className="cursor-pointer border border-[#D4A27F] bg-transparent px-5 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors duration-200 hover:bg-[#D4A27F] hover:text-[#07070A]"
-            >
-              {siteConfig.collection.ctaLabel}
-            </button>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onInspectWatch(activeModelIdx, activeVariantIdx)}
+                className="cursor-pointer border border-[#D4A27F]/60 bg-transparent px-4 py-2.5 font-mono-tech text-[10px] text-[#D4A27F] transition-colors duration-200 hover:border-[#D4A27F] hover:bg-[#D4A27F]/15"
+              >
+                Inspect 360°
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onInquireModel(activeModel.name);
+                  scrollToProgress(1.0);
+                }}
+                className="cursor-pointer border border-[#D4A27F] bg-transparent px-5 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors duration-200 hover:bg-[#D4A27F] hover:text-[#07070A]"
+              >
+                {siteConfig.collection.ctaLabel}
+              </button>
+            </div>
           </div>
         </div>
       </div>

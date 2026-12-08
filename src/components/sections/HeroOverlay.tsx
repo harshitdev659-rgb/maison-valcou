@@ -37,7 +37,7 @@ export function HeroOverlay({ visible }: HeroOverlayProps) {
           <div className="mt-7">
             <button
               type="button"
-              onClick={() => scrollToProgress(0.6)}
+              onClick={() => scrollToProgress(2 / 3)}
               className="cursor-pointer border border-[#D4A27F] bg-transparent px-7 py-3.5 font-mono-tech text-[11px] text-[#E8E6E1] transition-colors duration-300 hover:bg-[#D4A27F] hover:text-[#07070A]"
             >
               {siteConfig.hero.ctaLabel}
