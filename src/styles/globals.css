@@ -3,8 +3,8 @@
 
 @layer base {
   html {
-    background-color: var(--color-oxblood);
-    color: var(--color-bone);
+    background-color: var(--color-obsidian);
+    color: var(--color-platinum);
     font-family: var(--font-sans);
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
@@ -14,14 +14,14 @@
 
   body {
     margin: 0;
-    background-color: var(--color-oxblood);
-    color: var(--color-bone);
+    background-color: var(--color-obsidian);
+    color: var(--color-platinum);
     overflow-x: clip;
   }
 
   ::selection {
-    background-color: var(--color-ember);
-    color: var(--color-bone);
+    background-color: var(--color-rose-gold);
+    color: var(--color-obsidian);
   }
 }
 
@@ -34,14 +34,6 @@
   font-family: var(--font-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.hairline-t {
-  border-top: 1px solid var(--color-hairline-light);
-}
-
-.hairline-b {
-  border-bottom: 1px solid var(--color-hairline-light);
 }
 
 /* Cinematic mode hides cursor and scrollbars cleanly */

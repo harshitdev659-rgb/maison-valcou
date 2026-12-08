@@ -22,9 +22,9 @@ interface CollectionSetProps {
 }
 
 const PEDESTAL_POSITIONS: [number, number, number][] = [
-  [-2.5, 0, 0.35],
-  [0, 0, -0.25],
-  [2.5, 0, 0.35],
+  [-2.6, 0.25, 0.3],
+  [0, 0.25, -0.2],
+  [2.6, 0.25, 0.3],
 ];
 
 export function CollectionSet({
@@ -39,6 +39,7 @@ export function CollectionSet({
   reducedMotion,
   isCinematic,
 }: CollectionSetProps) {
+  const rootRef = useRef<THREE.Group>(null);
   const zeroExplode = useRef(0);
   const watchRefs = useRef<(THREE.Group | null)[]>([]);
 
@@ -46,11 +47,18 @@ export function CollectionSet({
   const activeVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
 
   useFrame((_, delta) => {
+    const p = scrollProgressRef.current;
+    const isVisible = Math.abs(p - 0.55) < 0.24;
+    if (rootRef.current) {
+      rootRef.current.visible = isVisible;
+    }
+    if (!isVisible) return;
+
     watchRefs.current.forEach((grp, idx) => {
       if (!grp) return;
       const isSelected = idx === activeModelIdx;
-      const targetScale = isSelected ? 0.72 : 0.56;
-      const targetRotY = isSelected ? 0 : idx === 0 ? 0.35 : -0.35;
+      const targetScale = isSelected ? 0.66 : 0.5;
+      const targetRotY = isSelected ? 0 : idx === 0 ? 0.32 : -0.32;
       const damp = Math.min(1, delta * 5);
 
       grp.scale.setScalar(THREE.MathUtils.lerp(grp.scale.x, targetScale, damp));
@@ -59,13 +67,20 @@ export function CollectionSet({
   });
 
   return (
-    <group position={[28, 1.25, -22]}>
-      {/* Gallery Header */}
-      <Text position={[0, 2.35, -1]} fontSize={0.1} letterSpacing={0.2} color="#D9552B" anchorX="center">
+    <group ref={rootRef} position={[28, 1.25, -22]}>
+      <Text
+        position={[0, 2.35, -0.5]}
+        font="/fonts/sans.woff"
+        sdfGlyphSize={64}
+        fontSize={0.11}
+        letterSpacing={0.22}
+        color="#D4A27F"
+        anchorX="center"
+      >
         {siteConfig.collection.eyebrow.toUpperCase()}
       </Text>
 
-      {/* 3 Curved Pedestals & 3 Watches */}
+      {/* 3 Midnight Sapphire Pedestals with Rose Gold Rims */}
       {siteConfig.watches.map((watch, idx) => {
         const isSelected = idx === activeModelIdx;
         const pos = PEDESTAL_POSITIONS[idx];
@@ -73,10 +88,8 @@ export function CollectionSet({
 
         return (
           <group key={watch.id} position={pos}>
-            {/* Cylindrical Dark Stone Pedestal */}
             <mesh
-              position={[0, -1.65, 0]}
-              receiveShadow={!lowPowerMode}
+              position={[0, -1.35, 0]}
               onClick={() => {
                 onSelectModel(idx);
                 onSelectVariant(0);
@@ -88,25 +101,23 @@ export function CollectionSet({
                 document.body.style.cursor = 'auto';
               }}
             >
-              <cylinderGeometry args={[0.72, 0.82, 2.1, 32]} />
+              <cylinderGeometry args={[0.68, 0.78, 1.55, 28]} />
               <meshStandardMaterial
-                color={isSelected ? '#4A1620' : '#1E090D'}
-                metalness={0.35}
-                roughness={0.45}
+                color={isSelected ? '#0E1B3D' : '#090E1C'}
+                metalness={0.45}
+                roughness={0.35}
               />
             </mesh>
 
-            {/* Champagne Top Ring */}
-            <mesh position={[0, -0.59, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.72, 0.015, 12, 48]} />
+            <mesh position={[0, -0.57, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.68, 0.015, 10, 36]} />
               <meshStandardMaterial
-                color={isSelected ? '#D9552B' : '#C8BFA8'}
-                metalness={0.9}
-                roughness={0.2}
+                color={isSelected ? '#D4A27F' : '#8A93A6'}
+                metalness={0.92}
+                roughness={0.18}
               />
             </mesh>
 
-            {/* Watch */}
             <group
               ref={(el) => {
                 watchRefs.current[idx] = el;
@@ -128,11 +139,12 @@ export function CollectionSet({
               />
             </group>
 
-            {/* Pedestal Label */}
             <Text
-              position={[0, -0.82, 0.84]}
-              fontSize={0.12}
-              color={isSelected ? '#EDE6DA' : '#9C8A82'}
+              position={[0, -0.78, 0.78]}
+              font="/fonts/serif.woff"
+              sdfGlyphSize={64}
+              fontSize={0.14}
+              color={isSelected ? '#E8E6E1' : '#8A93A6'}
               anchorX="center"
             >
               {watch.name}
@@ -141,39 +153,53 @@ export function CollectionSet({
         );
       })}
 
-      {/* Floating 3D Info & Variant Panel */}
+      {/* Floating 3D Info & Variant Panel placed cleanly below pedestals */}
       {!isCinematic && (
         <InfoPanel3D
-          position={[0, -1.42, 1.35]}
-          rotation={[-0.18, 0, 0]}
-          width={3.8}
-          height={1.35}
-          activeRange={[0.42, 0.72]}
+          position={[0, -1.62, 1.45]}
+          rotation={[-0.14, 0, 0]}
+          width={4.2}
+          height={1.18}
+          activeRange={[0.42, 0.68]}
           scrollProgressRef={scrollProgressRef}
         >
-          <Text position={[-1.65, 0.42, 0]} fontSize={0.16} color="#EDE6DA" anchorX="left">
+          <Text
+            position={[-1.85, 0.34, 0]}
+            font="/fonts/serif.woff"
+            sdfGlyphSize={64}
+            fontSize={0.18}
+            color="#E8E6E1"
+            anchorX="left"
+          >
             {`${activeModel.name} — ${activeModel.price}`}
           </Text>
-          <Text position={[-1.65, 0.18, 0]} fontSize={0.08} color="#C8BFA8" anchorX="left">
+          <Text
+            position={[-1.85, 0.1, 0]}
+            font="/fonts/sans.woff"
+            sdfGlyphSize={64}
+            fontSize={0.085}
+            color="#D4A27F"
+            anchorX="left"
+          >
             {`${activeModel.reference} · ${activeModel.caliber} · ${activeModel.diameter}`}
           </Text>
           <Text
-            position={[-1.65, -0.08, 0]}
-            fontSize={0.075}
-            maxWidth={2.2}
-            color="#9C8A82"
+            position={[-1.85, -0.14, 0]}
+            font="/fonts/sans.woff"
+            sdfGlyphSize={64}
+            fontSize={0.08}
+            color="#8A93A6"
             anchorX="left"
           >
             {activeVariant.name}
           </Text>
 
-          {/* 3 Clickable 3D Variant Spheres */}
           {activeModel.variants.map((v, vIdx) => {
             const active = vIdx === activeVariantIdx;
             return (
               <mesh
                 key={v.id}
-                position={[-1.52 + vIdx * 0.28, -0.38, 0.04]}
+                position={[-1.72 + vIdx * 0.28, -0.38, 0.04]}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectVariant(vIdx);
@@ -185,11 +211,11 @@ export function CollectionSet({
                   document.body.style.cursor = 'auto';
                 }}
               >
-                <sphereGeometry args={[active ? 0.095 : 0.075, 20, 20]} />
+                <sphereGeometry args={[active ? 0.095 : 0.075, 18, 18]} />
                 <meshStandardMaterial
                   color={v.dialColor}
-                  emissive={active ? '#D9552B' : '#000000'}
-                  emissiveIntensity={active ? 0.35 : 0}
+                  emissive={active ? '#D4A27F' : '#000000'}
+                  emissiveIntensity={active ? 0.4 : 0}
                   metalness={0.4}
                   roughness={0.3}
                 />
@@ -199,9 +225,9 @@ export function CollectionSet({
 
           <Button3D
             label={siteConfig.collection.ctaLabel}
-            position={[1.05, -0.18, 0.04]}
-            width={1.2}
-            height={0.36}
+            position={[1.25, -0.1, 0.04]}
+            width={1.25}
+            height={0.38}
             onClick={() => {
               onInquireModel(activeModel.name);
               scrollToProgress(0.82);

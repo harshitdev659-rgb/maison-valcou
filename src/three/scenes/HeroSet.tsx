@@ -1,5 +1,7 @@
 import { useRef } from 'react';
-import { Text } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { ContactShadows, Text } from '@react-three/drei';
+import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
 import { Text3DTitle } from '../components/Text3DTitle';
@@ -7,6 +9,7 @@ import { Button3D } from '../components/Button3D';
 import { scrollToProgress } from '../rig/navigation';
 
 interface HeroSetProps {
+  scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   explodeRef: React.MutableRefObject<number>;
   handSweepRef: React.MutableRefObject<number>;
@@ -17,6 +20,7 @@ interface HeroSetProps {
 }
 
 export function HeroSet({
+  scrollProgressRef,
   mouseRef,
   explodeRef,
   handSweepRef,
@@ -25,23 +29,32 @@ export function HeroSet({
   isCinematic,
   isPortrait,
 }: HeroSetProps) {
+  const rootRef = useRef<THREE.Group>(null);
   const zeroExplode = useRef(0);
   const heroModel = siteConfig.watches[0];
   const heroVariant = heroModel.variants[0];
 
+  useFrame(() => {
+    if (rootRef.current) {
+      rootRef.current.visible = scrollProgressRef.current < 0.24;
+    }
+  });
+
   return (
-    <group position={[0, 1.15, 0]}>
-      {/* Large 3D Extruded Brand Title behind the Hero Watch */}
+    <group ref={rootRef} position={[0, 1.15, 0]}>
+      {/* Crisp Serif Brand Title behind Hero Watch */}
       <Text3DTitle
         text="MAISON VALCOU"
-        position={[0, isPortrait ? 1.85 : 0.75, -1.65]}
-        size={isPortrait ? 0.36 : 0.62}
-        height={0.07}
-        color="#4A1620"
+        position={[isPortrait ? 0 : 1.35, isPortrait ? 1.95 : 1.1, -1.6]}
+        size={isPortrait ? 0.34 : 0.48}
+        color="#182B5E"
       />
 
-      {/* Hero Watch */}
-      <group scale={isPortrait ? 0.88 : 1.05}>
+      {/* Hero Watch positioned cleanly on the right on desktop, upper-center on 9:16 */}
+      <group
+        position={[isPortrait ? 0 : 1.38, isPortrait ? 0.45 : 0.05, 0]}
+        scale={isPortrait ? 0.84 : 1.04}
+      >
         <ProceduralWatch
           model={heroModel}
           variant={heroVariant}
@@ -54,14 +67,27 @@ export function HeroSet({
         />
       </group>
 
-      {/* 3D Editorial Headline & Action Button */}
+      {/* Baked-once subtle contact shadow */}
+      <ContactShadows
+        position={[isPortrait ? 0 : 1.38, -2.5, 0]}
+        frames={1}
+        opacity={0.45}
+        scale={6}
+        blur={2.2}
+        far={4}
+        color="#030408"
+      />
+
+      {/* Editorial Headline & 3D Button placed cleanly on the LEFT on desktop */}
       {!isCinematic && (
-        <group position={[isPortrait ? 0 : -2.25, isPortrait ? -1.55 : -0.45, 0.35]}>
+        <group position={[isPortrait ? 0 : -2.2, isPortrait ? -1.65 : 0.05, 0.25]}>
           <Text
-            position={[0, 0.42, 0]}
-            fontSize={0.095}
+            position={[0, 0.56, 0]}
+            font="/fonts/sans.woff"
+            sdfGlyphSize={64}
+            fontSize={0.11}
             letterSpacing={0.18}
-            color="#C8BFA8"
+            color="#D4A27F"
             anchorX={isPortrait ? 'center' : 'left'}
             anchorY="middle"
           >
@@ -69,9 +95,11 @@ export function HeroSet({
           </Text>
 
           <Text
-            position={[0, 0.14, 0]}
-            fontSize={isPortrait ? 0.28 : 0.34}
-            color="#EDE6DA"
+            position={[0, 0.16, 0]}
+            font="/fonts/serif.woff"
+            sdfGlyphSize={64}
+            fontSize={isPortrait ? 0.32 : 0.44}
+            color="#E8E6E1"
             anchorX={isPortrait ? 'center' : 'left'}
             anchorY="middle"
           >
@@ -80,7 +108,7 @@ export function HeroSet({
 
           <Button3D
             label={siteConfig.hero.ctaLabel}
-            position={[isPortrait ? 0 : 0.85, -0.35, 0]}
+            position={[isPortrait ? 0 : 0.9, -0.42, 0]}
             onClick={() => scrollToProgress(0.55)}
           />
         </group>

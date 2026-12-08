@@ -21,8 +21,8 @@ export function Loader({ ready }: LoaderProps) {
   if (!visible || ready) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A0D12]/95">
-      <p className="font-mono-tech text-[11px] text-[#C8BFA8]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#07070A]/95">
+      <p className="font-mono-tech text-[11px] text-[#D4A27F]">
         Loading {siteConfig.brand.name}...
       </p>
     </div>

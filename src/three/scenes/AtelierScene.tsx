@@ -1,7 +1,6 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
-import { DepthOfField, EffectComposer } from '@react-three/postprocessing';
+import { AdaptiveDpr, PerformanceMonitor, Preload } from '@react-three/drei';
 import { Fog } from '../environment/Fog';
 import { Floor } from '../environment/Floor';
 import { Lights } from '../environment/Lights';
@@ -13,10 +12,32 @@ import { CollectionSet } from './CollectionSet';
 import { ContactSet } from './ContactSet';
 import { FooterSet } from './FooterSet';
 
-function SceneRenderer() {
-  useFrame(({ gl, scene, camera }) => {
+declare global {
+  interface Window {
+    __PERF_STATS__?: { fps: number; drawCalls: number; triangles: number };
+  }
+}
+
+function SceneTelemetry() {
+  const frames = useRef(0);
+  const accTime = useRef(0);
+
+  useFrame(({ gl, scene, camera }, delta) => {
     gl.render(scene, camera);
+    if (delta > 0.25) return;
+    frames.current += 1;
+    accTime.current += delta;
+    if (accTime.current >= 0.5) {
+      window.__PERF_STATS__ = {
+        fps: Math.round(frames.current / accTime.current),
+        drawCalls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+      };
+      frames.current = 0;
+      accTime.current = 0;
+    }
   }, 1);
+
   return null;
 }
 
@@ -55,22 +76,30 @@ export function AtelierScene({
   isPortrait,
   isCinematic,
 }: AtelierSceneProps) {
-  // Lock postprocessing mount state on initial render so viewport resizes never break R3F <Hud>
-  const [enableDof] = useState(() => !lowPowerMode && !reducedMotion);
+  const [tabHidden, setTabHidden] = useState(false);
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-10">
       <Canvas
-        shadows={!lowPowerMode}
-        dpr={lowPowerMode ? [1, 1.25] : [1, 1.75]}
-        camera={{ position: [0, 1.35, 6.0], fov: 38, near: 0.1, far: 90 }}
+        frameloop={tabHidden ? 'never' : 'always'}
+        dpr={[1, 1.5]}
+        camera={{ position: [0, 1.35, 6.0], fov: 38, near: 0.1, far: 80 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
+          <AdaptiveDpr pixelated />
           <PerformanceMonitor onDecline={onLowPowerDetected} />
+          <SceneTelemetry />
+
           <Fog />
-          <Floor lowPowerMode={lowPowerMode} />
-          <Lights scrollProgressRef={scrollProgressRef} lowPowerMode={lowPowerMode} />
+          <Floor />
+          <Lights lowPowerMode={lowPowerMode} />
 
           <CameraPath
             scrollProgressRef={scrollProgressRef}
@@ -80,13 +109,10 @@ export function AtelierScene({
             reducedMotion={reducedMotion}
           />
 
-          <NavPlaque3D
-            scrollProgressRef={scrollProgressRef}
-            hidden={isCinematic}
-            isPortrait={isPortrait}
-          />
+          <NavPlaque3D hidden={isCinematic} isPortrait={isPortrait} />
 
           <HeroSet
+            scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             explodeRef={heroExplodeRef}
             handSweepRef={handSweepRef}
@@ -102,6 +128,7 @@ export function AtelierScene({
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
+            isPortrait={isPortrait}
           />
 
           <CollectionSet
@@ -123,16 +150,9 @@ export function AtelierScene({
             isCinematic={isCinematic}
           />
 
-          <FooterSet isCinematic={isCinematic} />
+          <FooterSet scrollProgressRef={scrollProgressRef} isCinematic={isCinematic} />
 
-          {/* Subtle Depth of Field on far objects (desktop high-quality only); otherwise render main scene before <Hud> */}
-          {enableDof ? (
-            <EffectComposer multisampling={0}>
-              <DepthOfField focusDistance={0.04} focalLength={0.03} bokehScale={2.0} />
-            </EffectComposer>
-          ) : (
-            <SceneRenderer />
-          )}
+          <Preload all />
         </Suspense>
       </Canvas>
     </div>

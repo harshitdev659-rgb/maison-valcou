@@ -31,26 +31,25 @@ export function WatchMovement({
 
   return (
     <group position={[0, 0, -0.04 + explodeZ]}>
-      {/* Deep Wine Brushed Mainplate */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} receiveShadow>
-        <cylinderGeometry args={[0.96, 0.96, 0.08, 48]} />
-        <meshStandardMaterial color="#3A1219" metalness={0.8} roughness={0.32} />
+      {/* Midnight Sapphire Mainplate */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.96, 0.96, 0.08, 36]} />
+        <meshStandardMaterial color="#0E1B3D" metalness={0.82} roughness={0.28} />
       </mesh>
 
-      {/* Architectural Champagne Steel Bridges */}
+      {/* Rose Gold & Platinum Bridges */}
       <mesh position={[-0.22, 0.16, 0.05]} rotation={[0, 0, 0.35]}>
         <boxGeometry args={[0.82, 0.22, 0.035]} />
-        <meshStandardMaterial color={accentColor} metalness={0.94} roughness={0.2} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.94} roughness={0.18} />
       </mesh>
       <mesh position={[0.25, -0.22, 0.05]} rotation={[0, 0, -0.5]}>
         <boxGeometry args={[0.72, 0.18, 0.035]} />
-        <meshStandardMaterial color="#9C8A82" metalness={0.9} roughness={0.24} />
+        <meshStandardMaterial color="#8A93A6" metalness={0.9} roughness={0.22} />
       </mesh>
 
-      {/* Spoked Center Gear Wheel */}
       <group ref={gearRef} position={[0, 0, 0.055]}>
         <mesh>
-          <torusGeometry args={[0.34, 0.025, 12, 36]} />
+          <torusGeometry args={[0.34, 0.025, 10, 28]} />
           <meshStandardMaterial color={accentColor} metalness={0.95} roughness={0.18} />
         </mesh>
         {spokes.map((s) => (
@@ -61,32 +60,18 @@ export function WatchMovement({
         ))}
       </group>
 
-      {/* Oscillating Balance Wheel at 6 o'clock */}
       <group ref={balanceRef} position={[0, -0.44, 0.065]}>
         <mesh>
-          <torusGeometry args={[0.22, 0.022, 12, 36]} />
-          <meshStandardMaterial color="#EDE6DA" metalness={0.96} roughness={0.16} />
+          <torusGeometry args={[0.22, 0.022, 10, 28]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
         </mesh>
         {spokes.slice(0, 4).map((i) => (
           <mesh key={i} rotation={[0, 0, (i / 4) * Math.PI]}>
             <boxGeometry args={[0.42, 0.015, 0.012]} />
-            <meshStandardMaterial color="#EDE6DA" metalness={0.94} roughness={0.18} />
+            <meshStandardMaterial color="#E8E6E1" metalness={0.94} roughness={0.18} />
           </mesh>
         ))}
       </group>
-
-      {/* Ember Ruby Bearings */}
-      {[
-        [0, 0, 0.072],
-        [0, -0.44, 0.08],
-        [-0.36, 0.22, 0.072],
-        [0.32, 0.28, 0.072],
-      ].map(([x, y, z], idx) => (
-        <mesh key={idx} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.036, 0.036, 0.014, 16]} />
-          <meshStandardMaterial color="#D9552B" metalness={0.35} roughness={0.15} />
-        </mesh>
-      ))}
     </group>
   );
 }

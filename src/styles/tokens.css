@@ -1,29 +1,17 @@
 :root {
-  /* Oxblood & Champagne Steel Palette */
-  --color-oxblood: #2a0d12;
-  --color-deep-wine: #4a1620;
-  --color-bone: #ede6da;
-  --color-champagne-steel: #c8bfa8;
-  --color-ember: #d9552b;
-  --color-soft-taupe: #9c8a82;
+  /* Obsidian, Midnight Sapphire, Platinum & Rose Gold Palette */
+  --color-obsidian: #07070a;
+  --color-sapphire: #0e1b3d;
+  --color-platinum: #e8e6e1;
+  --color-rose-gold: #d4a27f;
+  --color-slate: #8a93a6;
 
-  /* Derived Hairlines & Surfaces */
-  --color-hairline-light: rgba(200, 191, 168, 0.22);
-  --color-hairline-dark: rgba(42, 13, 18, 0.2);
+  /* Derived Hairlines */
+  --color-hairline-light: rgba(212, 162, 127, 0.24);
+  --color-hairline-dark: rgba(7, 7, 10, 0.2);
 
   /* Typography */
   --font-serif: 'Bodoni Moda', Georgia, serif;
   --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-
-  /* Editorial Type Scale */
-  --text-display: clamp(3.4rem, 8.2vw, 8.2rem);
-  --text-h2: clamp(2.2rem, 4.6vw, 4.4rem);
-  --text-h3: clamp(1.4rem, 2.2vw, 2rem);
-  --text-body: clamp(0.95rem, 1.05vw, 1.08rem);
-  --text-micro: 0.72rem;
-
-  /* Motion */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-reveal: 0.9s;
 }

@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Html, Text } from '@react-three/drei';
+import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { InfoPanel3D } from '../components/InfoPanel3D';
 
@@ -14,6 +16,7 @@ export function ContactSet({
   preferredModelName,
   isCinematic,
 }: ContactSetProps) {
+  const rootRef = useRef<THREE.Group>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [selectedModel, setSelectedModel] = useState(preferredModelName);
@@ -23,6 +26,12 @@ export function ContactSet({
     setSelectedModel(preferredModelName);
   }, [preferredModelName]);
 
+  useFrame(() => {
+    if (rootRef.current) {
+      rootRef.current.visible = Math.abs(scrollProgressRef.current - 0.82) < 0.2;
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
@@ -30,31 +39,44 @@ export function ContactSet({
   };
 
   return (
-    <group position={[14, 1.25, -34]}>
-      {/* Minimalist Atelier Desk Plinth */}
-      <mesh position={[0, -1.65, 0]} receiveShadow>
+    <group ref={rootRef} position={[14, 1.25, -34]}>
+      <mesh position={[0, -1.65, 0]}>
         <boxGeometry args={[4.4, 2.2, 1.8]} />
-        <meshStandardMaterial color="#1D080C" metalness={0.3} roughness={0.5} />
+        <meshStandardMaterial color="#0A1124" metalness={0.35} roughness={0.42} />
       </mesh>
       <mesh position={[0, -0.54, 0]}>
         <boxGeometry args={[4.44, 0.03, 1.84]} />
-        <meshStandardMaterial color="#C8BFA8" metalness={0.9} roughness={0.22} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
       </mesh>
 
-      <Text position={[0, 1.85, 0]} fontSize={0.1} letterSpacing={0.2} color="#D9552B" anchorX="center">
+      <Text
+        position={[0, 1.85, 0]}
+        font="/fonts/sans.woff"
+        sdfGlyphSize={64}
+        fontSize={0.11}
+        letterSpacing={0.2}
+        color="#D4A27F"
+        anchorX="center"
+      >
         {siteConfig.contact.eyebrow.toUpperCase()}
       </Text>
-      <Text position={[0, 1.52, 0]} fontSize={0.26} color="#EDE6DA" anchorX="center">
+      <Text
+        position={[0, 1.5, 0]}
+        font="/fonts/serif.woff"
+        sdfGlyphSize={64}
+        fontSize={0.32}
+        color="#E8E6E1"
+        anchorX="center"
+      >
         {siteConfig.contact.title}
       </Text>
 
-      {/* Floating 3D Glass Plate with Real HTML Inputs via <Html transform> */}
       {!isCinematic && (
         <InfoPanel3D
           position={[0, 0.2, 0.1]}
           width={3.6}
           height={2.1}
-          activeRange={[0.72, 0.94]}
+          activeRange={[0.7, 0.94]}
           scrollProgressRef={scrollProgressRef}
         >
           <Html
@@ -64,12 +86,12 @@ export function ContactSet({
             className="w-[320px] select-none"
           >
             {submitted ? (
-              <div className="border border-[#C8BFA8]/40 bg-[#2A0D12]/95 p-6 text-[#EDE6DA]">
-                <p className="font-mono-tech text-[10px] text-[#D9552B]">
+              <div className="border border-[#D4A27F]/45 bg-[#07070A]/95 p-6 text-[#E8E6E1]">
+                <p className="font-mono-tech text-[10px] text-[#D4A27F]">
                   {siteConfig.contact.form.successTitle}
                 </p>
                 <p className="mt-2 font-editorial text-xl">Thank you, {name}.</p>
-                <p className="mt-2 text-xs text-[#C8BFA8]">
+                <p className="mt-2 text-xs text-[#8A93A6]">
                   {selectedModel} — {siteConfig.contact.form.successBody}
                 </p>
                 <button
@@ -79,7 +101,7 @@ export function ContactSet({
                     setName('');
                     setEmail('');
                   }}
-                  className="mt-4 cursor-pointer font-mono-tech text-[10px] text-[#D9552B] underline"
+                  className="mt-4 cursor-pointer font-mono-tech text-[10px] text-[#D4A27F] underline"
                 >
                   {siteConfig.contact.form.resetLabel}
                 </button>
@@ -87,10 +109,10 @@ export function ContactSet({
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="space-y-3.5 bg-[#2A0D12]/90 p-5 text-[#EDE6DA]"
+                className="space-y-3.5 bg-[#07070A]/92 p-5 text-[#E8E6E1]"
               >
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#C8BFA8]">
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
                     {siteConfig.contact.form.nameLabel}
                   </label>
                   <input
@@ -99,11 +121,11 @@ export function ContactSet({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={siteConfig.contact.form.namePlaceholder}
-                    className="mt-1 w-full border-b border-[#C8BFA8]/40 bg-transparent py-1.5 text-xs text-[#EDE6DA] focus:border-[#D9552B] focus:outline-none"
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-transparent py-1.5 text-xs text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#C8BFA8]">
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
                     {siteConfig.contact.form.emailLabel}
                   </label>
                   <input
@@ -112,17 +134,17 @@ export function ContactSet({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={siteConfig.contact.form.emailPlaceholder}
-                    className="mt-1 w-full border-b border-[#C8BFA8]/40 bg-transparent py-1.5 text-xs text-[#EDE6DA] focus:border-[#D9552B] focus:outline-none"
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-transparent py-1.5 text-xs text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-mono-tech text-[9px] text-[#C8BFA8]">
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
                     {siteConfig.contact.form.modelLabel}
                   </label>
                   <select
                     value={selectedModel}
                     onChange={(e) => setSelectedModel(e.target.value)}
-                    className="mt-1 w-full border-b border-[#C8BFA8]/40 bg-[#4A1620] px-1.5 py-1.5 text-xs text-[#EDE6DA] focus:border-[#D9552B] focus:outline-none"
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-[#0E1B3D] px-1.5 py-1.5 text-xs text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
                   >
                     {siteConfig.watches.map((w) => (
                       <option key={w.id} value={w.name}>
@@ -133,7 +155,7 @@ export function ContactSet({
                 </div>
                 <button
                   type="submit"
-                  className="w-full cursor-pointer bg-[#C8BFA8] py-2 font-mono-tech text-[10px] text-[#2A0D12] transition-colors hover:bg-[#EDE6DA]"
+                  className="w-full cursor-pointer bg-[#D4A27F] py-2 font-mono-tech text-[10px] text-[#07070A] transition-colors hover:bg-[#E8E6E1]"
                 >
                   {siteConfig.contact.form.submitLabel}
                 </button>

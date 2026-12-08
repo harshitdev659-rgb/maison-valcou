@@ -66,21 +66,18 @@ export function WatchHands({
 
   return (
     <group position={[0, 0, 0.1 + explodeZ]}>
-      {/* Dauphine Hour Hand */}
       <group ref={hourRef}>
-        <mesh geometry={hourGeo} castShadow>
-          <meshStandardMaterial color="#EDE6DA" metalness={0.95} roughness={0.14} />
+        <mesh geometry={hourGeo}>
+          <meshStandardMaterial color="#E8E6E1" metalness={0.95} roughness={0.14} />
         </mesh>
       </group>
 
-      {/* Dauphine Minute Hand */}
       <group ref={minuteRef} position={[0, 0, 0.018]}>
-        <mesh geometry={minuteGeo} castShadow>
-          <meshStandardMaterial color="#EDE6DA" metalness={0.95} roughness={0.14} />
+        <mesh geometry={minuteGeo}>
+          <meshStandardMaterial color="#E8E6E1" metalness={0.95} roughness={0.14} />
         </mesh>
       </group>
 
-      {/* Optional 24h GMT Hand */}
       {archetype === 'gmt' && (
         <group ref={gmtRef} position={[0, 0, 0.028]}>
           <mesh position={[0, 0.34, 0]}>
@@ -89,27 +86,22 @@ export function WatchHands({
           </mesh>
           <mesh position={[0, 0.72, 0]} rotation={[0, 0, Math.PI / 4]}>
             <boxGeometry args={[0.068, 0.068, 0.012]} />
-            <meshStandardMaterial color="#D9552B" metalness={0.7} roughness={0.22} />
+            <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.18} />
           </mesh>
         </group>
       )}
 
-      {/* Needle Second Hand with Ember Tip */}
+      {/* Rose Gold Second Hand */}
       <group ref={secondRef} position={[0, 0, 0.038]}>
         <mesh position={[0, 0.24, 0]}>
-          <boxGeometry args={[0.01, 0.74, 0.008]} />
-          <meshStandardMaterial color="#C8BFA8" metalness={0.96} roughness={0.14} />
-        </mesh>
-        <mesh position={[0, 0.68, 0]}>
-          <boxGeometry args={[0.014, 0.16, 0.009]} />
-          <meshStandardMaterial color="#D9552B" metalness={0.45} roughness={0.22} />
+          <boxGeometry args={[0.01, 0.88, 0.008]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.95} roughness={0.15} />
         </mesh>
       </group>
 
-      {/* Center Pinion Cap */}
       <mesh position={[0, 0, 0.046]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.042, 0.042, 0.03, 24]} />
-        <meshStandardMaterial color={accentColor} metalness={0.96} roughness={0.16} />
+        <cylinderGeometry args={[0.042, 0.042, 0.03, 20]} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
       </mesh>
     </group>
   );

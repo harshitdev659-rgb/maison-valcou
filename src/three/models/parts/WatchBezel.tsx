@@ -21,7 +21,6 @@ export function WatchBezel({
 }: WatchBezelProps) {
   const gmtTicks = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
 
-  // Sloped stepped luxury bezel profile
   const bezelGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(1.01, -0.02),
@@ -31,25 +30,25 @@ export function WatchBezel({
       new THREE.Vector2(1.02, 0.095),
       new THREE.Vector2(1.01, 0.02),
     ];
-    const geo = new THREE.LatheGeometry(pts, 96);
+    const geo = new THREE.LatheGeometry(pts, 48);
     geo.rotateX(Math.PI / 2);
     return geo;
   }, []);
 
   return (
     <group position={[0, 0, 0.17 + explodeZ]}>
-      <mesh geometry={bezelGeo} castShadow receiveShadow>
+      <mesh geometry={bezelGeo}>
         <meshStandardMaterial
-          color={archetype === 'gmt' ? '#2A0D12' : caseColor}
-          metalness={archetype === 'gmt' ? 0.72 : metalness}
-          roughness={archetype === 'gmt' ? 0.24 : roughness * 0.7}
+          color={archetype === 'gmt' ? '#0E1B3D' : caseColor}
+          metalness={archetype === 'gmt' ? 0.75 : metalness}
+          roughness={archetype === 'gmt' ? 0.22 : roughness * 0.7}
         />
       </mesh>
 
       {archetype !== 'gmt' && (
         <mesh position={[0, 0, 0.02]}>
-          <torusGeometry args={[1.01, 0.022, 16, 72]} />
-          <meshStandardMaterial color={accentColor} metalness={0.96} roughness={0.14} />
+          <torusGeometry args={[1.01, 0.022, 12, 48]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.14} />
         </mesh>
       )}
 
@@ -66,7 +65,7 @@ export function WatchBezel({
             >
               <boxGeometry args={[isMajor ? 0.026 : 0.012, isMajor ? 0.07 : 0.035, 0.01]} />
               <meshStandardMaterial
-                color={tick === 0 ? '#D9552B' : accentColor}
+                color={tick === 0 ? '#D4A27F' : accentColor}
                 metalness={0.92}
                 roughness={0.2}
               />

@@ -6,7 +6,7 @@ interface Label3DProps {
   spec: string;
   anchor: [number, number, number];
   plateOffset: [number, number, number];
-  active?: boolean;
+  visible: boolean;
 }
 
 export function Label3D({
@@ -15,8 +15,10 @@ export function Label3D({
   spec,
   anchor,
   plateOffset,
-  active = false,
+  visible,
 }: Label3DProps) {
+  if (!visible) return null;
+
   const platePos: [number, number, number] = [
     anchor[0] + plateOffset[0],
     anchor[1] + plateOffset[1],
@@ -25,45 +27,39 @@ export function Label3D({
 
   return (
     <group>
-      <Line
-        points={[anchor, platePos]}
-        color={active ? '#D9552B' : '#C8BFA8'}
-        lineWidth={1}
-        transparent
-        opacity={active ? 0.95 : 0.45}
-      />
+      <Line points={[anchor, platePos]} color="#D4A27F" lineWidth={1.25} />
 
-      {/* Anchor dot */}
       <mesh position={anchor}>
-        <sphereGeometry args={[0.025, 12, 12]} />
-        <meshBasicMaterial color={active ? '#D9552B' : '#C8BFA8'} />
+        <sphereGeometry args={[0.032, 12, 12]} />
+        <meshBasicMaterial color="#D4A27F" />
       </mesh>
 
-      {/* Floating 3D Label Plate */}
       <group position={platePos}>
         <mesh>
-          <boxGeometry args={[1.65, 0.42, 0.02]} />
-          <meshStandardMaterial
-            color="#2A0D12"
-            metalness={0.35}
-            roughness={0.35}
-            transparent
-            opacity={0.9}
-          />
+          <boxGeometry args={[1.95, 0.48, 0.02]} />
+          <meshStandardMaterial color="#0E1B3D" metalness={0.35} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.24, 0.012]}>
+          <boxGeometry args={[1.95, 0.012, 0.006]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.9} roughness={0.2} />
         </mesh>
         <Text
-          position={[-0.74, 0.065, 0.015]}
-          fontSize={0.078}
-          color={active ? '#D9552B' : '#C8BFA8'}
+          position={[-0.86, 0.08, 0.018]}
+          font="/fonts/sans.woff"
+          sdfGlyphSize={64}
+          fontSize={0.095}
+          color="#D4A27F"
           anchorX="left"
           anchorY="middle"
         >
           {`${index} · ${title.toUpperCase()}`}
         </Text>
         <Text
-          position={[-0.74, -0.075, 0.015]}
-          fontSize={0.064}
-          color="#9C8A82"
+          position={[-0.86, -0.09, 0.018]}
+          font="/fonts/sans.woff"
+          sdfGlyphSize={64}
+          fontSize={0.08}
+          color="#E8E6E1"
           anchorX="left"
           anchorY="middle"
         >

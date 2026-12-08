@@ -11,15 +11,15 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 function StaticFallback() {
   return (
-    <div className="min-h-screen bg-[#2A0D12] px-6 py-16 text-[#EDE6DA] md:px-12">
+    <div className="min-h-screen bg-[#07070A] px-6 py-16 text-[#E8E6E1] md:px-12">
       <div className="mx-auto max-w-3xl space-y-10">
         <header>
-          <p className="font-mono-tech text-[10px] text-[#C8BFA8]">{siteConfig.brand.name}</p>
+          <p className="font-mono-tech text-[10px] text-[#D4A27F]">{siteConfig.brand.name}</p>
           <h1 className="mt-2 font-editorial text-5xl">{siteConfig.hero.headline}</h1>
         </header>
         <section>
-          <h2 className="font-mono-tech text-xs text-[#D9552B]">{siteConfig.exploded.title}</h2>
-          <ul className="mt-4 space-y-2 text-sm text-[#C8BFA8]">
+          <h2 className="font-mono-tech text-xs text-[#D4A27F]">{siteConfig.exploded.title}</h2>
+          <ul className="mt-4 space-y-2 text-sm text-[#8A93A6]">
             {siteConfig.exploded.callouts.map((c) => (
               <li key={c.index}>
                 {c.index} · {c.part} ({c.spec})
@@ -87,7 +87,7 @@ export function App() {
   }
 
   return (
-    <div className="relative bg-[#2A0D12] text-[#EDE6DA]">
+    <div className="relative bg-[#07070A] text-[#E8E6E1]">
       <Loader ready={ready || isCinematic} />
 
       <ScrollRig
@@ -122,9 +122,9 @@ export function App() {
       {/* Minimal ?cinematic Reels caption overlay */}
       {isCinematic && (
         <div className="pointer-events-none fixed inset-x-0 bottom-10 z-30 flex flex-col items-center px-6 text-center">
-          <p className="font-mono-tech text-[10px] tracking-[0.22em] text-[#C8BFA8]">{caption}</p>
+          <p className="font-mono-tech text-[10px] tracking-[0.22em] text-[#D4A27F]">{caption}</p>
           {paused && (
-            <p className="mt-2 font-mono-tech text-[9px] text-[#EDE6DA]/65">
+            <p className="mt-2 font-mono-tech text-[9px] text-[#E8E6E1]/65">
               {siteConfig.cinematic.pausedHint}
             </p>
           )}

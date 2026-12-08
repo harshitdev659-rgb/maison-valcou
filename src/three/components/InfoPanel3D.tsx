@@ -27,41 +27,39 @@ export function InfoPanel3D({
     if (!groupRef.current) return;
     const p = scrollProgressRef.current;
     const inView = p >= activeRange[0] && p <= activeRange[1];
-    const targetScale = inView ? 1 : 0.01;
-    const targetRotX = inView ? rotation[0] : rotation[0] - 0.55;
+    const targetScale = inView ? 1 : 0.001;
+    const targetRotX = inView ? rotation[0] : rotation[0] - 0.45;
 
-    const damp = Math.min(1, delta * 5.5);
-    groupRef.current.scale.x = THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, damp);
-    groupRef.current.scale.y = THREE.MathUtils.lerp(groupRef.current.scale.y, targetScale, damp);
-    groupRef.current.scale.z = THREE.MathUtils.lerp(groupRef.current.scale.z, targetScale, damp);
+    const damp = Math.min(1, delta * 6);
+    groupRef.current.scale.setScalar(
+      THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, damp)
+    );
     groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, damp);
   });
 
   return (
     <group ref={groupRef} position={position} rotation={rotation}>
-      {/* Slim Smoked Glass / Oxblood Plate */}
       <mesh>
-        <boxGeometry args={[width, height, 0.035]} />
+        <boxGeometry args={[width, height, 0.032]} />
         <meshPhysicalMaterial
-          color="#2A0D12"
-          metalness={0.25}
+          color="#0B1122"
+          metalness={0.35}
           roughness={0.18}
           transparent
-          opacity={0.86}
-          clearcoat={0.8}
+          opacity={0.9}
+          clearcoat={0.7}
         />
       </mesh>
-      {/* Top & Bottom Champagne Trim */}
-      <mesh position={[0, height / 2, 0.02]}>
-        <boxGeometry args={[width, 0.012, 0.01]} />
-        <meshStandardMaterial color="#C8BFA8" metalness={0.92} roughness={0.2} />
+      <mesh position={[0, height / 2, 0.018]}>
+        <boxGeometry args={[width, 0.014, 0.008]} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
       </mesh>
-      <mesh position={[0, -height / 2, 0.02]}>
-        <boxGeometry args={[width, 0.012, 0.01]} />
-        <meshStandardMaterial color="#C8BFA8" metalness={0.92} roughness={0.2} />
+      <mesh position={[0, -height / 2, 0.018]}>
+        <boxGeometry args={[width, 0.014, 0.008]} />
+        <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
       </mesh>
 
-      <group position={[0, 0, 0.028]}>{children}</group>
+      <group position={[0, 0, 0.024]}>{children}</group>
     </group>
   );
 }

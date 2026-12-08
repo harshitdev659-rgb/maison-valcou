@@ -14,8 +14,8 @@ interface Button3DProps {
 export function Button3D({
   label,
   position = [0, 0, 0],
-  width = 1.65,
-  height = 0.42,
+  width = 1.75,
+  height = 0.44,
   onClick,
 }: Button3DProps) {
   const groupRef = useRef<THREE.Group>(null);
@@ -56,28 +56,32 @@ export function Button3D({
           onClick();
         }}
       >
-        {/* Main metallic plate */}
-        <mesh castShadow>
-          <boxGeometry args={[width, height, 0.06]} />
+        <mesh>
+          <boxGeometry args={[width, height, 0.05]} />
           <meshStandardMaterial
-            color={hovered ? '#C8BFA8' : '#4A1620'}
+            color={hovered ? '#D4A27F' : '#0E1B3D'}
             metalness={hovered ? 0.85 : 0.45}
-            roughness={hovered ? 0.2 : 0.4}
-            emissive={hovered ? '#C8BFA8' : '#000000'}
-            emissiveIntensity={hovered ? 0.18 : 0}
+            roughness={hovered ? 0.2 : 0.35}
           />
         </mesh>
 
-        {/* Champagne hairline rim */}
-        <mesh position={[0, 0, 0.032]}>
-          <ringGeometry args={[0, 0, 4]} />
+        {/* Rose-gold top & bottom hairlines */}
+        <mesh position={[0, height / 2, 0.026]}>
+          <boxGeometry args={[width, 0.012, 0.008]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, -height / 2, 0.026]}>
+          <boxGeometry args={[width, 0.012, 0.008]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} />
         </mesh>
 
         <Text
-          position={[0, 0, 0.036]}
+          position={[0, 0, 0.032]}
+          font="/fonts/sans.woff"
+          sdfGlyphSize={64}
           fontSize={0.11}
           letterSpacing={0.14}
-          color={hovered ? '#2A0D12' : '#EDE6DA'}
+          color={hovered ? '#07070A' : '#E8E6E1'}
           anchorX="center"
           anchorY="middle"
         >

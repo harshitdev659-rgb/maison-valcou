@@ -17,11 +17,11 @@ interface CameraKeyframe {
 }
 
 const KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.35, 6.0], look: [0, 1.1, 0] },           // Hero Set
-  { t: 0.25, pos: [16.8, 1.95, -4.8], look: [14.0, 1.3, -10] },   // Exploded View Set
-  { t: 0.55, pos: [28.0, 2.0, -14.6], look: [28.0, 1.15, -22] },  // Collection Gallery
-  { t: 0.82, pos: [14.0, 1.75, -27.2], look: [14.0, 1.25, -34] }, // Contact Desk
-  { t: 1.0, pos: [0, 2.5, -32.0], look: [0, 1.6, -44] },          // Footer Wide Shot
+  { t: 0.0, pos: [0, 1.35, 6.2], look: [0, 1.1, 0] },            // Hero Set
+  { t: 0.25, pos: [16.8, 1.95, -4.6], look: [14.0, 1.3, -10] },   // Exploded View Set
+  { t: 0.55, pos: [28.0, 1.85, -13.6], look: [28.0, 0.85, -22] }, // Collection Gallery
+  { t: 0.82, pos: [14.0, 1.75, -27.0], look: [14.0, 1.25, -34] }, // Contact Desk
+  { t: 1.0, pos: [0, 2.5, -32.0], look: [0, 1.6, -44] },           // Footer Wide Shot
 ];
 
 function smoothstep(t: number): number {

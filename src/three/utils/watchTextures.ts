@@ -1,10 +1,18 @@
 import * as THREE from 'three';
 
+const dialCache = new Map<string, THREE.CanvasTexture>();
+let cachedSunrayBump: THREE.CanvasTexture | null = null;
+let cachedLeatherBump: THREE.CanvasTexture | null = null;
+
 export function createDialTexture(
   dialColor: string,
   accentColor: string,
   isSkeleton: boolean
 ): THREE.CanvasTexture {
+  const key = `${dialColor}_${accentColor}_${isSkeleton}`;
+  const existing = dialCache.get(key);
+  if (existing) return existing;
+
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -13,30 +21,27 @@ export function createDialTexture(
   const cx = size / 2;
   const cy = size / 2;
 
-  // Sunray radial gradient
   const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.5);
   grad.addColorStop(0, dialColor);
-  grad.addColorStop(1, '#140508');
+  grad.addColorStop(1, '#070A14');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Fine radial sunray lines
   ctx.save();
   ctx.translate(cx, cy);
-  for (let i = 0; i < 360; i++) {
-    ctx.rotate((Math.PI * 2) / 360);
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)';
+  for (let i = 0; i < 240; i++) {
+    ctx.rotate((Math.PI * 2) / 240);
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(40, 0);
+    ctx.moveTo(36, 0);
     ctx.lineTo(size * 0.49, 0);
     ctx.stroke();
   }
   ctx.restore();
 
-  // Outer railway minute track
   ctx.strokeStyle = accentColor;
-  ctx.globalAlpha = 0.65;
+  ctx.globalAlpha = 0.72;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
@@ -58,31 +63,32 @@ export function createDialTexture(
     ctx.stroke();
   }
 
-  // Brand typography on dial (for solid & GMT dials)
   if (!isSkeleton) {
-    ctx.globalAlpha = 0.92;
+    ctx.globalAlpha = 0.96;
     ctx.fillStyle = accentColor;
     ctx.textAlign = 'center';
-    ctx.font = '600 30px "Bodoni Moda", Georgia, serif';
+    ctx.font = '600 32px "Bodoni Moda", Georgia, serif';
     ctx.fillText('MAISON VALCOU', cx, cy - size * 0.16);
 
-    ctx.globalAlpha = 0.68;
-    ctx.font = '500 18px "IBM Plex Mono", monospace';
+    ctx.globalAlpha = 0.75;
+    ctx.font = '500 18px "Instrument Sans", sans-serif';
     ctx.fillText('GENEVA', cx, cy + size * 0.2);
 
-    ctx.globalAlpha = 0.45;
-    ctx.font = '400 14px "IBM Plex Mono", monospace';
+    ctx.globalAlpha = 0.5;
+    ctx.font = '400 14px "Instrument Sans", sans-serif';
     ctx.fillText('SWISS MADE', cx, cy + size * 0.36);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
+  dialCache.set(key, tex);
   return tex;
 }
 
 export function createSunrayBumpTexture(): THREE.CanvasTexture {
-  const size = 512;
+  if (cachedSunrayBump) return cachedSunrayBump;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -94,21 +100,22 @@ export function createSunrayBumpTexture(): THREE.CanvasTexture {
   ctx.fillRect(0, 0, size, size);
 
   ctx.translate(cx, cy);
-  for (let i = 0; i < 240; i++) {
-    ctx.rotate((Math.PI * 2) / 240);
+  for (let i = 0; i < 180; i++) {
+    ctx.rotate((Math.PI * 2) / 180);
     ctx.strokeStyle = i % 2 === 0 ? '#989898' : '#686868';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(20, 0);
+    ctx.moveTo(16, 0);
     ctx.lineTo(size * 0.49, 0);
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  return tex;
+  cachedSunrayBump = new THREE.CanvasTexture(canvas);
+  return cachedSunrayBump;
 }
 
 export function createLeatherBumpTexture(): THREE.CanvasTexture {
+  if (cachedLeatherBump) return cachedLeatherBump;
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -118,7 +125,6 @@ export function createLeatherBumpTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#707070';
   ctx.fillRect(0, 0, size, size);
 
-  // Pebbled grain
   for (let y = 0; y < size; y += 8) {
     for (let x = 0; x < size; x += 8) {
       const shade = 100 + Math.floor(Math.sin(x * 0.7 + y * 1.3) * 35);
@@ -129,20 +135,20 @@ export function createLeatherBumpTexture(): THREE.CanvasTexture {
     }
   }
 
-  // Subtle perimeter stitching lines
-  ctx.strokeStyle = '#d4d4d4';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = '#e0e0e0';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([7, 5]);
   ctx.beginPath();
-  ctx.moveTo(22, 0);
-  ctx.lineTo(22, size);
-  ctx.moveTo(size - 22, 0);
-  ctx.lineTo(size - 22, size);
+  ctx.moveTo(20, 0);
+  ctx.lineTo(20, size);
+  ctx.moveTo(size - 20, 0);
+  ctx.lineTo(size - 20, size);
   ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 2);
+  cachedLeatherBump = tex;
   return tex;
 }

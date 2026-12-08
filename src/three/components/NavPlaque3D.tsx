@@ -5,7 +5,6 @@ import { siteConfig } from '../../data/siteConfig';
 import { scrollToProgress } from '../rig/navigation';
 
 interface NavPlaque3DProps {
-  scrollProgressRef: React.MutableRefObject<number>;
   hidden: boolean;
   isPortrait: boolean;
 }
@@ -25,21 +24,20 @@ export function NavPlaque3D({ hidden, isPortrait }: NavPlaque3DProps) {
 
   const halfW = size.width / 2;
   const halfH = size.height / 2;
-  const plaqueW = isPortrait ? 76 : 96;
-  const gap = isPortrait ? 82 : 106;
-  const startX = isPortrait ? -halfW + 58 : halfW - 380;
+  const plaqueW = isPortrait ? 76 : 102;
+  const gap = isPortrait ? 82 : 112;
+  const startX = isPortrait ? -halfW + 58 : halfW - 400;
   const topY = halfH - 34;
 
   return (
     <Hud renderPriority={2}>
       <OrthographicCamera makeDefault position={[0, 0, 10]} />
-      <ambientLight intensity={1.1} />
+      <ambientLight intensity={1.2} />
       <directionalLight position={[0, 4, 6]} intensity={1.4} />
 
-      {/* Brand Plaque top-left on desktop */}
       {!isPortrait && (
         <group
-          position={[-halfW + 125, topY, 0]}
+          position={[-halfW + 48, topY, 0]}
           onClick={() => scrollToProgress(0)}
           onPointerOver={() => {
             document.body.style.cursor = 'pointer';
@@ -48,13 +46,19 @@ export function NavPlaque3D({ hidden, isPortrait }: NavPlaque3DProps) {
             document.body.style.cursor = 'auto';
           }}
         >
-          <Text fontSize={18} color="#EDE6DA" anchorX="left" anchorY="middle">
+          <Text
+            font="/fonts/serif.woff"
+            sdfGlyphSize={64}
+            fontSize={20}
+            color="#E8E6E1"
+            anchorX="left"
+            anchorY="middle"
+          >
             {siteConfig.brand.name}
           </Text>
         </group>
       )}
 
-      {/* 3D Navigation Plaques */}
       {NAV_ITEMS.map((item, idx) => {
         const isHov = hoveredIdx === idx;
         return (
@@ -78,16 +82,18 @@ export function NavPlaque3D({ hidden, isPortrait }: NavPlaque3DProps) {
             <mesh position={[0, 0, isHov ? 4 : 0]}>
               <boxGeometry args={[plaqueW, 26, 4]} />
               <meshStandardMaterial
-                color={isHov ? '#C8BFA8' : '#4A1620'}
+                color={isHov ? '#D4A27F' : '#0E1B3D'}
                 metalness={0.65}
                 roughness={0.28}
               />
             </mesh>
             <Text
               position={[0, 0, isHov ? 8 : 4]}
+              font="/fonts/sans.woff"
+              sdfGlyphSize={64}
               fontSize={isPortrait ? 9 : 10}
               letterSpacing={0.12}
-              color={isHov ? '#2A0D12' : '#EDE6DA'}
+              color={isHov ? '#07070A' : '#E8E6E1'}
               anchorX="center"
               anchorY="middle"
             >
