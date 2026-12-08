@@ -57,6 +57,13 @@ export function App() {
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
   const [inspecting, setInspecting] = useState(false);
+  const [exploded, setExploded] = useState(false);
+  const [formReady, setFormReady] = useState(false);
+
+  // Contact form state
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
 
   const scrollProgressRef = useRef(0);
   const heroExplodeRef = useRef(0);
@@ -65,6 +72,18 @@ export function App() {
   useEffect(() => {
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!inspecting) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInspecting(false);
+        setExploded(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspecting]);
 
   useEffect(() => {
     if (!isCinematic) return;
@@ -87,6 +106,12 @@ export function App() {
     return <StaticFallback />;
   }
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    setSubmitted(true);
+  };
+
   return (
     <div className="relative bg-[#07070A] text-[#E8E6E1]">
       <Loader ready={ready || isCinematic} />
@@ -108,7 +133,9 @@ export function App() {
           activeVariantIdx={activeVariantIdx}
           preferredModelName={preferredModelName}
           inspecting={inspecting}
+          exploded={exploded}
           onSetInspecting={setInspecting}
+          onFormReadyChange={setFormReady}
           onSelectModel={setActiveModelIdx}
           onSelectVariant={setActiveVariantIdx}
           onInquireModel={setPreferredModelName}
@@ -122,6 +149,112 @@ export function App() {
 
       {/* Scroll Track (4 stops ending at Contact) */}
       {!isCinematic && <div id="atelier-scroll-track" className="h-[420vh] w-full" aria-hidden="true" />}
+
+      {/* Fixed viewport-centered Anatomy 360 Inspect Controls (never clipped offscreen) */}
+      {inspecting && !isCinematic && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-8 z-30 flex justify-center px-4">
+          <div className="pointer-events-auto flex items-center gap-3 border border-[#D4A27F]/45 bg-[#07070A]/92 px-4 py-2.5 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setExploded((v) => !v)}
+              className="cursor-pointer whitespace-nowrap bg-[#0E1B3D] px-4 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+            >
+              {exploded ? 'Assemble' : 'Explode'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setInspecting(false);
+                setExploded(false);
+              }}
+              className="cursor-pointer whitespace-nowrap border border-[#8A93A6]/45 px-4 py-1.5 font-mono-tech text-[10px] text-[#8A93A6] transition-colors hover:border-[#D4A27F] hover:text-[#E8E6E1]"
+            >
+              Close (Esc)
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Fixed viewport-centered Contact Form Overlay (prevents Drei <Html transform> focus-scroll jump) */}
+      {formReady && !isCinematic && !inspecting && (
+        <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-6 pt-10">
+          <div className="pointer-events-auto w-full max-w-[360px] border border-[#D4A27F]/35 bg-[#07070A]/92 p-6 text-[#E8E6E1] backdrop-blur-md">
+            {submitted ? (
+              <div>
+                <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+                  {siteConfig.contact.form.successTitle}
+                </p>
+                <p className="mt-2 font-editorial text-2xl">Thank you, {name}.</p>
+                <p className="mt-2 text-xs text-[#8A93A6]">
+                  {preferredModelName} — {siteConfig.contact.form.successBody}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setName('');
+                    setEmail('');
+                  }}
+                  className="mt-4 cursor-pointer font-mono-tech text-[10px] text-[#D4A27F] underline"
+                >
+                  {siteConfig.contact.form.resetLabel}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                    {siteConfig.contact.form.nameLabel}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={siteConfig.contact.form.namePlaceholder}
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-transparent py-1.5 text-sm text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                    {siteConfig.contact.form.emailLabel}
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={siteConfig.contact.form.emailPlaceholder}
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-transparent py-1.5 text-sm text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono-tech text-[9px] text-[#8A93A6]">
+                    {siteConfig.contact.form.modelLabel}
+                  </label>
+                  <select
+                    value={preferredModelName}
+                    onChange={(e) => setPreferredModelName(e.target.value)}
+                    className="mt-1 w-full border-b border-[#D4A27F]/40 bg-[#0E1B3D] px-2 py-1.5 text-sm text-[#E8E6E1] focus:border-[#D4A27F] focus:outline-none"
+                  >
+                    {siteConfig.watches.map((w) => (
+                      <option key={w.id} value={w.name}>
+                        {w.name} ({w.reference})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full cursor-pointer bg-[#D4A27F] py-2.5 font-mono-tech text-[10px] text-[#07070A] transition-colors hover:bg-[#E8E6E1]"
+                >
+                  {siteConfig.contact.form.submitLabel}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {isCinematic && (
         <div className="pointer-events-none fixed inset-x-0 bottom-10 z-30 flex flex-col items-center px-6 text-center">

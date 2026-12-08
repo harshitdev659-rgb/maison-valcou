@@ -42,19 +42,19 @@ export function HeroSet({
 
   return (
     <group ref={rootRef} position={[0, 1.15, 0]}>
-      {/* Bright Platinum Brand Title placed cleanly ABOVE the watch so no letter is covered */}
+      {/* Bright Platinum Brand Title placed cleanly below nav & ABOVE the watch */}
       <Text3DTitle
         text="MAISON VALCOU"
-        position={[isPortrait ? 0 : 1.55, isPortrait ? 2.2 : 1.98, 0.1]}
-        size={isPortrait ? 0.24 : 0.32}
+        position={[isPortrait ? 0 : 1.55, isPortrait ? 2.15 : 1.52, 0.1]}
+        size={isPortrait ? 0.24 : 0.3}
         color="#E8E6E1"
       />
 
       {/* Hero Watch in slight 3/4 front view, fully inside frame with clear margins */}
       <group
-        position={[isPortrait ? 0 : 1.55, isPortrait ? 0.55 : -0.1, 0]}
+        position={[isPortrait ? 0 : 1.55, isPortrait ? 0.82 : -0.32, 0]}
         rotation={[0.06, -0.26, 0]}
-        scale={isPortrait ? 0.68 : 0.92}
+        scale={isPortrait ? 0.6 : 0.86}
       >
         <ProceduralWatch
           model={heroModel}
@@ -81,7 +81,7 @@ export function HeroSet({
 
       {/* Editorial Headline & 3D Button placed cleanly on the LEFT on desktop */}
       {!isCinematic && (
-        <group position={[isPortrait ? 0 : -2.85, isPortrait ? -1.85 : 0.05, 0.2]}>
+        <group position={[isPortrait ? 0 : -2.85, isPortrait ? -1.98 : 0.05, 0.2]}>
           <Text
             position={[0, 0.56, 0]}
             font="/fonts/sans.woff"

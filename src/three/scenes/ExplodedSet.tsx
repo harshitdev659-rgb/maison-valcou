@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html, OrbitControls, Text } from '@react-three/drei';
+import { OrbitControls, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
@@ -10,6 +10,7 @@ interface ExplodedSetProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   inspecting: boolean;
+  exploded: boolean;
   onSetInspecting: (val: boolean) => void;
   lowPowerMode: boolean;
   reducedMotion: boolean;
@@ -23,19 +24,19 @@ interface PartHotspot {
   plateOffset: [number, number, number];
 }
 
-// Outer rim/layer anchors so no dot ever covers the dial brand text
 const HOTSPOTS: PartHotspot[] = [
-  { index: 0, anchor: [0.85, 0.55, 1.35], plateOffset: [0.85, 0.4, 0.7] },
-  { index: 1, anchor: [0.72, -0.35, 0.72], plateOffset: [0.95, -0.15, 0.75] },
-  { index: 2, anchor: [-0.82, 0.42, 0.35], plateOffset: [-1.1, 0.45, 0.8] },
-  { index: 3, anchor: [-0.75, -0.45, -0.35], plateOffset: [-1.15, -0.35, 0.9] },
-  { index: 4, anchor: [0.95, 0.0, -0.85], plateOffset: [0.95, -0.45, 0.95] },
+  { index: 0, anchor: [0.85, 0.55, 1.35], plateOffset: [0.75, 0.35, 0.7] },
+  { index: 1, anchor: [0.72, -0.35, 0.72], plateOffset: [0.85, -0.15, 0.75] },
+  { index: 2, anchor: [-0.82, 0.42, 0.35], plateOffset: [-1.0, 0.4, 0.8] },
+  { index: 3, anchor: [-0.75, -0.45, -0.35], plateOffset: [-1.05, -0.35, 0.9] },
+  { index: 4, anchor: [0.95, 0.0, -0.85], plateOffset: [0.85, -0.45, 0.95] },
 ];
 
 export function ExplodedSet({
   scrollProgressRef,
   mouseRef,
   inspecting,
+  exploded,
   onSetInspecting,
   lowPowerMode,
   reducedMotion,
@@ -45,7 +46,6 @@ export function ExplodedSet({
   const rootRef = useRef<THREE.Group>(null);
   const explodeRef = useRef(0);
   const dotRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const [exploded, setExploded] = useState(false);
   const [hoveredPart, setHoveredPart] = useState<number | null>(null);
   const [cinematicPart, setCinematicPart] = useState<number>(0);
 
@@ -53,19 +53,11 @@ export function ExplodedSet({
   const watchVariant = watchModel.variants[0];
   const hotspots = useMemo(() => HOTSPOTS, []);
 
-  // Esc key exits 360 inspect mode
   useEffect(() => {
-    if (!inspecting) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onSetInspecting(false);
-        setExploded(false);
-        setHoveredPart(null);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [inspecting, onSetInspecting]);
+    if (!inspecting) {
+      setHoveredPart(null);
+    }
+  }, [inspecting, exploded]);
 
   useFrame((state, delta) => {
     const p = scrollProgressRef.current;
@@ -75,7 +67,6 @@ export function ExplodedSet({
     }
     if (!isVisible) return;
 
-    // Default state is ASSEMBLED (0); explodes only when toggled in inspect mode or in ?cinematic
     const targetExplode = isCinematic ? (p > 0.18 && p < 0.42 ? 1 : 0) : inspecting && exploded ? 1 : 0;
     explodeRef.current = THREE.MathUtils.lerp(
       explodeRef.current,
@@ -112,7 +103,6 @@ export function ExplodedSet({
       position={[14, 1.25, -10]}
       onPointerMissed={() => setHoveredPart(null)}
     >
-      {/* OrbitControls active ONLY during 360-degree inspect mode */}
       {inspecting && (
         <OrbitControls
           target={[14, 1.25, -10]}
@@ -124,14 +114,14 @@ export function ExplodedSet({
         />
       )}
 
-      {/* Moved down so MOVEMENT ANATOMY is never clipped by the top nav bar */}
+      {/* Clean left separation on desktop; compact centered header on 9:16 */}
       {!inspecting && (
-        <group position={[isPortrait ? 0 : -2.65, isPortrait ? 1.85 : 0.25, 0.1]}>
+        <group position={[isPortrait ? 0 : -2.95, isPortrait ? 2.05 : 0.2, 0.1]}>
           <Text
-            position={[0, 0.42, 0]}
+            position={[0, 0.4, 0]}
             font="/fonts/sans.woff"
             sdfGlyphSize={64}
-            fontSize={0.1}
+            fontSize={isPortrait ? 0.09 : 0.1}
             letterSpacing={0.18}
             color="#D4A27F"
             anchorX={isPortrait ? 'center' : 'left'}
@@ -142,7 +132,7 @@ export function ExplodedSet({
             position={[0, 0.08, 0]}
             font="/fonts/serif.woff"
             sdfGlyphSize={64}
-            fontSize={isPortrait ? 0.24 : 0.34}
+            fontSize={isPortrait ? 0.2 : 0.28}
             color="#E8E6E1"
             anchorX={isPortrait ? 'center' : 'left'}
           >
@@ -150,11 +140,11 @@ export function ExplodedSet({
           </Text>
           {!isCinematic && (
             <Text
-              position={[0, -0.34, 0]}
+              position={[0, -0.32, 0]}
               font="/fonts/sans.woff"
               sdfGlyphSize={64}
-              fontSize={0.095}
-              letterSpacing={0.12}
+              fontSize={isPortrait ? 0.08 : 0.09}
+              letterSpacing={0.11}
               color="#8A93A6"
               anchorX={isPortrait ? 'center' : 'left'}
             >
@@ -164,10 +154,9 @@ export function ExplodedSet({
         </group>
       )}
 
-      {/* Assembled Watch by default — click to enter 360-degree inspect mode */}
       <group
-        position={[isPortrait ? 0 : inspecting ? 0 : 1.15, 0, 0]}
-        scale={isPortrait ? 0.78 : 0.96}
+        position={[isPortrait ? 0 : inspecting ? 0 : 1.55, isPortrait ? 0.15 : 0, 0]}
+        scale={isPortrait ? 0.68 : 0.92}
         onClick={(e) => {
           if (isCinematic || inspecting) return;
           e.stopPropagation();
@@ -194,7 +183,6 @@ export function ExplodedSet({
           isCinematic={isCinematic || inspecting}
         />
 
-        {/* Pulsing Rose-Gold Dots & Hover-Only Labels when Exploded */}
         {hotspots.map((spot, idx) => {
           const callout = callouts[idx];
           const isActive = showLabels && activePart === idx;
@@ -235,42 +223,13 @@ export function ExplodedSet({
                 title={callout.part}
                 spec={callout.spec}
                 anchor={spot.anchor}
-                plateOffset={isPortrait ? [0, 0.55, 0.4] : spot.plateOffset}
+                plateOffset={isPortrait ? [-spot.anchor[0], 0.55, 0.55] : spot.plateOffset}
                 visible={isActive}
               />
             </group>
           );
         })}
       </group>
-
-      {/* Inspect Mode Overlay Controls (Explode / Assemble & Close) */}
-      {inspecting && (
-        <Html center position={[0, -2.15, 0]} className="pointer-events-auto">
-          <div className="flex items-center gap-3 border border-[#D4A27F]/40 bg-[#07070A]/90 px-4 py-2 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => {
-                setExploded((v) => !v);
-                setHoveredPart(null);
-              }}
-              className="cursor-pointer bg-[#0E1B3D] px-3 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
-            >
-              {exploded ? 'Assemble' : 'Explode'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onSetInspecting(false);
-                setExploded(false);
-                setHoveredPart(null);
-              }}
-              className="cursor-pointer border border-[#8A93A6]/40 px-3 py-1.5 font-mono-tech text-[10px] text-[#8A93A6] transition-colors hover:border-[#D4A27F] hover:text-[#E8E6E1]"
-            >
-              Close (Esc)
-            </button>
-          </div>
-        </Html>
-      )}
     </group>
   );
 }

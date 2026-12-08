@@ -49,7 +49,9 @@ interface AtelierSceneProps {
   activeVariantIdx: number;
   preferredModelName: string;
   inspecting: boolean;
+  exploded: boolean;
   onSetInspecting: (val: boolean) => void;
+  onFormReadyChange: (ready: boolean) => void;
   onSelectModel: (idx: number) => void;
   onSelectVariant: (idx: number) => void;
   onInquireModel: (name: string) => void;
@@ -67,9 +69,10 @@ export function AtelierScene({
   handSweepRef,
   activeModelIdx,
   activeVariantIdx,
-  preferredModelName,
   inspecting,
+  exploded,
   onSetInspecting,
+  onFormReadyChange,
   onSelectModel,
   onSelectVariant,
   onInquireModel,
@@ -134,6 +137,7 @@ export function AtelierScene({
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
             inspecting={inspecting}
+            exploded={exploded}
             onSetInspecting={onSetInspecting}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
@@ -156,8 +160,7 @@ export function AtelierScene({
 
           <ContactSet
             scrollProgressRef={scrollProgressRef}
-            preferredModelName={preferredModelName}
-            isCinematic={isCinematic}
+            onFormReadyChange={onFormReadyChange}
           />
 
           <Preload all />

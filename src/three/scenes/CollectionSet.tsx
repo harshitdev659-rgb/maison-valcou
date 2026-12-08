@@ -181,13 +181,13 @@ export function CollectionSet({
         );
       })}
 
-      {/* Info & Variant Panel placed cleanly below pedestals */}
+      {/* Info & Variant Panel placed cleanly below pedestals with clear gap */}
       {!isCinematic && (
         <InfoPanel3D
-          position={[0, -1.85, 1.55]}
-          rotation={[-0.1, 0, 0]}
+          position={[0, -2.22, 1.55]}
+          rotation={[-0.08, 0, 0]}
           width={4.2}
-          height={1.12}
+          height={1.1}
           activeRange={[0.45, 0.76]}
           scrollProgressRef={scrollProgressRef}
         >
