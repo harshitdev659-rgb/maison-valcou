@@ -10,7 +10,6 @@ import { HeroSet } from './HeroSet';
 import { ExplodedSet } from './ExplodedSet';
 import { CollectionSet } from './CollectionSet';
 import { ContactSet } from './ContactSet';
-import { FooterSet } from './FooterSet';
 
 declare global {
   interface Window {
@@ -49,6 +48,8 @@ interface AtelierSceneProps {
   activeModelIdx: number;
   activeVariantIdx: number;
   preferredModelName: string;
+  inspecting: boolean;
+  onSetInspecting: (val: boolean) => void;
   onSelectModel: (idx: number) => void;
   onSelectVariant: (idx: number) => void;
   onInquireModel: (name: string) => void;
@@ -67,6 +68,8 @@ export function AtelierScene({
   activeModelIdx,
   activeVariantIdx,
   preferredModelName,
+  inspecting,
+  onSetInspecting,
   onSelectModel,
   onSelectVariant,
   onInquireModel,
@@ -89,7 +92,7 @@ export function AtelierScene({
       <Canvas
         frameloop={tabHidden ? 'never' : 'always'}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 1.35, 6.0], fov: 38, near: 0.1, far: 80 }}
+        camera={{ position: [0, 1.25, 6.2], fov: 38, near: 0.1, far: 70 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <Suspense fallback={null}>
@@ -107,9 +110,14 @@ export function AtelierScene({
             isPortrait={isPortrait}
             isCinematic={isCinematic}
             reducedMotion={reducedMotion}
+            inspecting={inspecting}
           />
 
-          <NavPlaque3D hidden={isCinematic} isPortrait={isPortrait} />
+          <NavPlaque3D
+            scrollProgressRef={scrollProgressRef}
+            hidden={isCinematic || inspecting}
+            isPortrait={isPortrait}
+          />
 
           <HeroSet
             scrollProgressRef={scrollProgressRef}
@@ -125,6 +133,8 @@ export function AtelierScene({
           <ExplodedSet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            inspecting={inspecting}
+            onSetInspecting={onSetInspecting}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
@@ -149,8 +159,6 @@ export function AtelierScene({
             preferredModelName={preferredModelName}
             isCinematic={isCinematic}
           />
-
-          <FooterSet scrollProgressRef={scrollProgressRef} isCinematic={isCinematic} />
 
           <Preload all />
         </Suspense>

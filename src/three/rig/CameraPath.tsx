@@ -8,6 +8,7 @@ interface CameraPathProps {
   isPortrait: boolean;
   isCinematic: boolean;
   reducedMotion: boolean;
+  inspecting: boolean;
 }
 
 interface CameraKeyframe {
@@ -16,12 +17,12 @@ interface CameraKeyframe {
   look: [number, number, number];
 }
 
+// 4 clean stops ending at Contact (t = 1.0) so scrolling never jumps past Contact
 const KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.35, 6.2], look: [0, 1.1, 0] },            // Hero Set
-  { t: 0.25, pos: [16.8, 1.95, -4.6], look: [14.0, 1.3, -10] },   // Exploded View Set
-  { t: 0.55, pos: [28.0, 1.85, -13.6], look: [28.0, 0.85, -22] }, // Collection Gallery
-  { t: 0.82, pos: [14.0, 1.75, -27.0], look: [14.0, 1.25, -34] }, // Contact Desk
-  { t: 1.0, pos: [0, 2.5, -32.0], look: [0, 1.6, -44] },           // Footer Wide Shot
+  { t: 0.0, pos: [0, 1.25, 6.2], look: [0, 1.05, 0] },            // Hero Set
+  { t: 0.28, pos: [14.0, 1.45, -4.6], look: [14.0, 1.25, -10] },   // Anatomy Set (front-facing assembled)
+  { t: 0.6, pos: [28.0, 1.9, -13.4], look: [28.0, 0.8, -22] },     // Collection Gallery
+  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },   // Contact (Final Stop)
 ];
 
 function smoothstep(t: number): number {
@@ -35,17 +36,20 @@ export function CameraPath({
   isPortrait,
   isCinematic,
   reducedMotion,
+  inspecting,
 }: CameraPathProps) {
   const { camera } = useThree();
-  const smoothLook = useRef(new THREE.Vector3(0, 1.1, 0));
+  const smoothLook = useRef(new THREE.Vector3(0, 1.05, 0));
   const targetPos = useRef(new THREE.Vector3());
   const targetLook = useRef(new THREE.Vector3());
   const pullDir = useRef(new THREE.Vector3());
 
   useFrame((state, delta) => {
+    // Yield camera control to OrbitControls while 360-degree Anatomy inspect mode is active
+    if (inspecting) return;
+
     const t = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
 
-    // Find bracketing keyframes so pos & look are ALWAYS 100% synchronized
     let k0 = KEYFRAMES[0];
     let k1 = KEYFRAMES[KEYFRAMES.length - 1];
     for (let i = 0; i < KEYFRAMES.length - 1; i++) {
@@ -70,19 +74,17 @@ export function CameraPath({
       THREE.MathUtils.lerp(k0.look[2], k1.look[2], alpha)
     );
 
-    // On 9:16 portrait, pull camera back along the actual view direction
     if (isPortrait) {
       pullDir.current.copy(targetPos.current).sub(targetLook.current).normalize();
       targetPos.current.addScaledVector(pullDir.current, 3.0);
     }
 
-    // Subtle handheld camera breathing + mouse parallax
     if (!reducedMotion) {
       const time = state.clock.elapsedTime;
-      const swayX = Math.sin(time * 0.45) * 0.04;
-      const swayY = Math.cos(time * 0.38) * 0.03;
-      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.15;
-      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.09;
+      const swayX = Math.sin(time * 0.45) * 0.035;
+      const swayY = Math.cos(time * 0.38) * 0.025;
+      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.14;
+      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.08;
 
       targetPos.current.x += swayX + mouseOffsetX;
       targetPos.current.y += swayY + mouseOffsetY;

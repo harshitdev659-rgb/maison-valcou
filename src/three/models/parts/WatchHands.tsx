@@ -38,8 +38,8 @@ export function WatchHands({
   const secondRef = useRef<THREE.Group>(null);
   const gmtRef = useRef<THREE.Group>(null);
 
-  const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.075), []);
-  const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.056), []);
+  const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.082), []);
+  const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.062), []);
 
   useFrame(() => {
     const now = new Date();
@@ -66,20 +66,30 @@ export function WatchHands({
 
   return (
     <group position={[0, 0, 0.1 + explodeZ]}>
+      {/* Bright Platinum Hour Hand with subtle Lume Strip */}
       <group ref={hourRef}>
         <mesh geometry={hourGeo}>
-          <meshStandardMaterial color="#E8E6E1" metalness={0.95} roughness={0.14} />
+          <meshStandardMaterial color="#E8E6E1" metalness={0.85} roughness={0.14} emissive="#E8E6E1" emissiveIntensity={0.08} />
+        </mesh>
+        <mesh position={[0, 0.24, 0.019]}>
+          <boxGeometry args={[0.016, 0.34, 0.004]} />
+          <meshBasicMaterial color="#F2F4F8" />
         </mesh>
       </group>
 
-      <group ref={minuteRef} position={[0, 0, 0.018]}>
+      {/* Bright Platinum Minute Hand with subtle Lume Strip */}
+      <group ref={minuteRef} position={[0, 0, 0.02]}>
         <mesh geometry={minuteGeo}>
-          <meshStandardMaterial color="#E8E6E1" metalness={0.95} roughness={0.14} />
+          <meshStandardMaterial color="#E8E6E1" metalness={0.85} roughness={0.14} emissive="#E8E6E1" emissiveIntensity={0.08} />
+        </mesh>
+        <mesh position={[0, 0.36, 0.019]}>
+          <boxGeometry args={[0.012, 0.52, 0.004]} />
+          <meshBasicMaterial color="#F2F4F8" />
         </mesh>
       </group>
 
       {archetype === 'gmt' && (
-        <group ref={gmtRef} position={[0, 0, 0.028]}>
+        <group ref={gmtRef} position={[0, 0, 0.032]}>
           <mesh position={[0, 0.34, 0]}>
             <boxGeometry args={[0.016, 0.7, 0.01]} />
             <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />
@@ -91,16 +101,16 @@ export function WatchHands({
         </group>
       )}
 
-      {/* Rose Gold Second Hand */}
-      <group ref={secondRef} position={[0, 0, 0.038]}>
+      {/* Bright Rose Gold Second Hand */}
+      <group ref={secondRef} position={[0, 0, 0.042]}>
         <mesh position={[0, 0.24, 0]}>
-          <boxGeometry args={[0.01, 0.88, 0.008]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.95} roughness={0.15} />
+          <boxGeometry args={[0.011, 0.88, 0.008]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.15} emissive="#D4A27F" emissiveIntensity={0.12} />
         </mesh>
       </group>
 
-      <mesh position={[0, 0, 0.046]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.042, 0.042, 0.03, 20]} />
+      <mesh position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.044, 0.044, 0.03, 20]} />
         <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
       </mesh>
     </group>

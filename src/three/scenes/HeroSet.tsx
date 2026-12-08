@@ -42,18 +42,19 @@ export function HeroSet({
 
   return (
     <group ref={rootRef} position={[0, 1.15, 0]}>
-      {/* Crisp Serif Brand Title behind Hero Watch */}
+      {/* Bright Platinum Brand Title placed cleanly ABOVE the watch so no letter is covered */}
       <Text3DTitle
         text="MAISON VALCOU"
-        position={[isPortrait ? 0 : 1.65, isPortrait ? 2.15 : 1.15, -1.6]}
-        size={isPortrait ? 0.24 : 0.46}
-        color="#182B5E"
+        position={[isPortrait ? 0 : 1.55, isPortrait ? 2.2 : 1.98, 0.1]}
+        size={isPortrait ? 0.24 : 0.32}
+        color="#E8E6E1"
       />
 
-      {/* Hero Watch positioned cleanly on the right on desktop, upper-center on 9:16 */}
+      {/* Hero Watch in slight 3/4 front view, fully inside frame with clear margins */}
       <group
-        position={[isPortrait ? 0 : 1.68, isPortrait ? 0.92 : 0.05, 0]}
-        scale={isPortrait ? 0.72 : 1.02}
+        position={[isPortrait ? 0 : 1.55, isPortrait ? 0.55 : -0.1, 0]}
+        rotation={[0.06, -0.26, 0]}
+        scale={isPortrait ? 0.68 : 0.92}
       >
         <ProceduralWatch
           model={heroModel}
@@ -69,18 +70,18 @@ export function HeroSet({
 
       {/* Baked-once subtle contact shadow */}
       <ContactShadows
-        position={[isPortrait ? 0 : 1.68, -2.5, 0]}
+        position={[isPortrait ? 0 : 1.55, -2.55, 0]}
         frames={1}
-        opacity={0.45}
-        scale={6}
-        blur={2.2}
+        opacity={0.42}
+        scale={5.5}
+        blur={2.4}
         far={4}
         color="#030408"
       />
 
       {/* Editorial Headline & 3D Button placed cleanly on the LEFT on desktop */}
       {!isCinematic && (
-        <group position={[isPortrait ? 0 : -2.95, isPortrait ? -1.78 : 0.05, 0.25]}>
+        <group position={[isPortrait ? 0 : -2.85, isPortrait ? -1.85 : 0.05, 0.2]}>
           <Text
             position={[0, 0.56, 0]}
             font="/fonts/sans.woff"
@@ -98,7 +99,7 @@ export function HeroSet({
             position={[0, 0.16, 0]}
             font="/fonts/serif.woff"
             sdfGlyphSize={64}
-            fontSize={isPortrait ? 0.32 : 0.38}
+            fontSize={isPortrait ? 0.3 : 0.38}
             color="#E8E6E1"
             anchorX={isPortrait ? 'center' : 'left'}
             anchorY="middle"

@@ -71,30 +71,30 @@ export function useCinematicMode() {
         stateRef.current.handSweepOffset = (1 - k) * Math.PI * 1.2;
         stateRef.current.modelIndex = 0;
         nextCaption = siteConfig.cinematic.captions.hook;
-      } else if (t < 5.0) {
-        // 2.0 - 5.0s: Hero hold + glide toward Exploded View
-        const k = easeInOut((t - 2.0) / 3.0);
-        stateRef.current.scrollProgress = k * 0.25;
+      } else if (t < 5.5) {
+        // 2.0 - 5.5s: Hero -> Anatomy
+        const k = easeInOut((t - 2.0) / 3.5);
+        stateRef.current.scrollProgress = k * 0.28;
         stateRef.current.heroExplode = 0;
         stateRef.current.handSweepOffset = 0;
         stateRef.current.modelIndex = 0;
         nextCaption = siteConfig.cinematic.captions.hero;
-      } else if (t < 10.5) {
-        // 5.0 - 10.5s: Exploded View Set
-        const k = easeInOut((t - 5.0) / 5.5);
-        stateRef.current.scrollProgress = 0.25 + (k > 0.7 ? ((k - 0.7) / 0.3) * 0.22 : 0);
+      } else if (t < 11.5) {
+        // 5.5 - 11.5s: Exploded View (auto-cycles parts)
+        const k = easeInOut((t - 5.5) / 6.0);
+        stateRef.current.scrollProgress = 0.28 + (k > 0.75 ? ((k - 0.75) / 0.25) * 0.25 : 0);
         stateRef.current.heroExplode = 0;
         nextCaption = siteConfig.cinematic.captions.exploded;
-      } else if (t < 16.5) {
-        // 10.5 - 16.5s: Collection Gallery Fly-By (all 3 pedestals)
-        const k = easeInOut((t - 10.5) / 6.0);
-        stateRef.current.scrollProgress = 0.47 + k * 0.23;
-        stateRef.current.modelIndex = t < 12.5 ? 0 : t < 14.5 ? 1 : 2;
+      } else if (t < 17.5) {
+        // 11.5 - 17.5s: Collection Gallery
+        const k = easeInOut((t - 11.5) / 6.0);
+        stateRef.current.scrollProgress = 0.53 + k * 0.14;
+        stateRef.current.modelIndex = t < 13.5 ? 0 : t < 15.5 ? 1 : 2;
         nextCaption = siteConfig.cinematic.captions.collection;
       } else if (t < 19.5) {
-        // 16.5 - 19.5s: Contact -> Footer wide shot
-        const k = easeInOut((t - 16.5) / 3.0);
-        stateRef.current.scrollProgress = 0.7 + k * 0.3;
+        // 17.5 - 19.5s: Contact stop
+        const k = easeInOut((t - 17.5) / 2.0);
+        stateRef.current.scrollProgress = 0.67 + k * 0.33;
         nextCaption = siteConfig.cinematic.captions.hook;
       } else {
         // 19.5 - 22.0s: Return cleanly to Hero for seamless loop

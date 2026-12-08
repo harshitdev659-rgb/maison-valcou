@@ -22,9 +22,9 @@ interface CollectionSetProps {
 }
 
 const PEDESTAL_POSITIONS: [number, number, number][] = [
-  [-2.6, 0.25, 0.3],
-  [0, 0.25, -0.2],
-  [2.6, 0.25, 0.3],
+  [-2.65, 0.25, 0.25],
+  [0, 0.25, -0.15],
+  [2.65, 0.25, 0.25],
 ];
 
 export function CollectionSet({
@@ -48,7 +48,7 @@ export function CollectionSet({
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 0.55) < 0.24;
+    const isVisible = Math.abs(p - 0.6) < 0.28;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
@@ -57,8 +57,8 @@ export function CollectionSet({
     watchRefs.current.forEach((grp, idx) => {
       if (!grp) return;
       const isSelected = idx === activeModelIdx;
-      const targetScale = isSelected ? 0.66 : 0.5;
-      const targetRotY = isSelected ? 0 : idx === 0 ? 0.32 : -0.32;
+      const targetScale = isSelected ? 0.62 : 0.48;
+      const targetRotY = isSelected ? 0 : idx === 0 ? 0.3 : -0.3;
       const damp = Math.min(1, delta * 5);
 
       grp.scale.setScalar(THREE.MathUtils.lerp(grp.scale.x, targetScale, damp));
@@ -67,9 +67,9 @@ export function CollectionSet({
   });
 
   return (
-    <group ref={rootRef} position={[28, 1.25, -22]}>
+    <group ref={rootRef} position={[28, 1.15, -22]}>
       <Text
-        position={[0, 2.35, -0.5]}
+        position={[0, 2.25, -0.5]}
         font="/fonts/sans.woff"
         sdfGlyphSize={64}
         fontSize={0.11}
@@ -80,7 +80,7 @@ export function CollectionSet({
         {siteConfig.collection.eyebrow.toUpperCase()}
       </Text>
 
-      {/* 3 Midnight Sapphire Pedestals with Rose Gold Rims */}
+      {/* 3 Boutique Pedestals with Closed-Loop Watches & Front-Face Plaques */}
       {siteConfig.watches.map((watch, idx) => {
         const isSelected = idx === activeModelIdx;
         const pos = PEDESTAL_POSITIONS[idx];
@@ -88,8 +88,9 @@ export function CollectionSet({
 
         return (
           <group key={watch.id} position={pos}>
+            {/* Midnight Sapphire Pedestal */}
             <mesh
-              position={[0, -1.55, 0]}
+              position={[0, -1.35, 0]}
               onClick={() => {
                 onSelectModel(idx);
                 onSelectVariant(0);
@@ -101,16 +102,13 @@ export function CollectionSet({
                 document.body.style.cursor = 'auto';
               }}
             >
-              <cylinderGeometry args={[0.68, 0.78, 1.45, 28]} />
-              <meshStandardMaterial
-                color={isSelected ? '#0E1B3D' : '#090E1C'}
-                metalness={0.45}
-                roughness={0.35}
-              />
+              <cylinderGeometry args={[0.7, 0.78, 1.35, 28]} />
+              <meshStandardMaterial color="#0E1B3D" metalness={0.42} roughness={0.38} />
             </mesh>
 
-            <mesh position={[0, -0.81, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.68, 0.015, 10, 36]} />
+            {/* Rose Gold / Slate Top Rim */}
+            <mesh position={[0, -0.67, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.7, 0.015, 10, 36]} />
               <meshStandardMaterial
                 color={isSelected ? '#D4A27F' : '#8A93A6'}
                 metalness={0.92}
@@ -118,11 +116,12 @@ export function CollectionSet({
               />
             </mesh>
 
+            {/* Watch standing upright with closed boutique strap loop resting cleanly above pedestal */}
             <group
               ref={(el) => {
                 watchRefs.current[idx] = el;
               }}
-              position={[0, 0.76, 0]}
+              position={[0, 0.45, 0]}
               onClick={() => {
                 onSelectModel(idx);
                 onSelectVariant(0);
@@ -136,45 +135,74 @@ export function CollectionSet({
                 lowPowerMode={lowPowerMode}
                 reducedMotion={reducedMotion}
                 isCinematic={isCinematic}
+                closedLoop
               />
             </group>
 
-            <Text
-              position={[0, -0.78, 0.78]}
-              font="/fonts/serif.woff"
-              sdfGlyphSize={64}
-              fontSize={0.14}
-              color={isSelected ? '#E8E6E1' : '#8A93A6'}
-              anchorX="center"
-            >
-              {watch.name}
-            </Text>
+            {/* High-Contrast Plaque on the FRONT FACE of the pedestal */}
+            <group position={[0, -1.08, 0.72]}>
+              <mesh>
+                <boxGeometry args={[1.18, 0.36, 0.025]} />
+                <meshStandardMaterial color="#07070A" metalness={0.35} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 0.18, 0.014]}>
+                <boxGeometry args={[1.18, 0.01, 0.008]} />
+                <meshStandardMaterial
+                  color={isSelected ? '#D4A27F' : '#8A93A6'}
+                  metalness={0.9}
+                  roughness={0.2}
+                />
+              </mesh>
+              <Text
+                position={[0, 0.055, 0.018]}
+                font="/fonts/serif.woff"
+                sdfGlyphSize={64}
+                fontSize={0.115}
+                color="#E8E6E1"
+                anchorX="center"
+                anchorY="middle"
+              >
+                {watch.name}
+              </Text>
+              <Text
+                position={[0, -0.08, 0.018]}
+                font="/fonts/sans.woff"
+                sdfGlyphSize={64}
+                fontSize={0.075}
+                letterSpacing={0.12}
+                color="#D4A27F"
+                anchorX="center"
+                anchorY="middle"
+              >
+                {watch.reference}
+              </Text>
+            </group>
           </group>
         );
       })}
 
-      {/* Floating 3D Info & Variant Panel placed cleanly below pedestals */}
+      {/* Info & Variant Panel placed cleanly below pedestals */}
       {!isCinematic && (
         <InfoPanel3D
-          position={[0, -1.62, 1.45]}
-          rotation={[-0.14, 0, 0]}
+          position={[0, -1.85, 1.55]}
+          rotation={[-0.1, 0, 0]}
           width={4.2}
-          height={1.18}
-          activeRange={[0.42, 0.68]}
+          height={1.12}
+          activeRange={[0.45, 0.76]}
           scrollProgressRef={scrollProgressRef}
         >
           <Text
-            position={[-1.85, 0.34, 0]}
+            position={[-1.85, 0.32, 0]}
             font="/fonts/serif.woff"
             sdfGlyphSize={64}
-            fontSize={0.18}
+            fontSize={0.17}
             color="#E8E6E1"
             anchorX="left"
           >
             {`${activeModel.name} — ${activeModel.price}`}
           </Text>
           <Text
-            position={[-1.85, 0.1, 0]}
+            position={[-1.85, 0.08, 0]}
             font="/fonts/sans.woff"
             sdfGlyphSize={64}
             fontSize={0.085}
@@ -199,7 +227,7 @@ export function CollectionSet({
             return (
               <mesh
                 key={v.id}
-                position={[-1.72 + vIdx * 0.28, -0.38, 0.04]}
+                position={[-1.72 + vIdx * 0.28, -0.37, 0.04]}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectVariant(vIdx);
@@ -230,7 +258,7 @@ export function CollectionSet({
             height={0.38}
             onClick={() => {
               onInquireModel(activeModel.name);
-              scrollToProgress(0.82);
+              scrollToProgress(1.0);
             }}
           />
         </InfoPanel3D>

@@ -56,6 +56,7 @@ export function App() {
   const [activeModelIdx, setActiveModelIdx] = useState(0);
   const [activeVariantIdx, setActiveVariantIdx] = useState(0);
   const [preferredModelName, setPreferredModelName] = useState(siteConfig.watches[0].name);
+  const [inspecting, setInspecting] = useState(false);
 
   const scrollProgressRef = useRef(0);
   const heroExplodeRef = useRef(0);
@@ -93,6 +94,7 @@ export function App() {
       <ScrollRig
         scrollProgressRef={scrollProgressRef}
         disabled={isCinematic}
+        inspecting={inspecting}
         reducedMotion={prefersReducedMotion}
       />
 
@@ -105,6 +107,8 @@ export function App() {
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
           preferredModelName={preferredModelName}
+          inspecting={inspecting}
+          onSetInspecting={setInspecting}
           onSelectModel={setActiveModelIdx}
           onSelectVariant={setActiveVariantIdx}
           onInquireModel={setPreferredModelName}
@@ -116,10 +120,9 @@ export function App() {
         />
       </ErrorBoundary>
 
-      {/* Scroll Track driving the 3D Atelier camera flight (disabled in ?cinematic) */}
-      {!isCinematic && <div id="atelier-scroll-track" className="h-[520vh] w-full" aria-hidden="true" />}
+      {/* Scroll Track (4 stops ending at Contact) */}
+      {!isCinematic && <div id="atelier-scroll-track" className="h-[420vh] w-full" aria-hidden="true" />}
 
-      {/* Minimal ?cinematic Reels caption overlay */}
       {isCinematic && (
         <div className="pointer-events-none fixed inset-x-0 bottom-10 z-30 flex flex-col items-center px-6 text-center">
           <p className="font-mono-tech text-[10px] tracking-[0.22em] text-[#D4A27F]">{caption}</p>

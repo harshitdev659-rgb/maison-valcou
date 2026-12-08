@@ -10,6 +10,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    overscroll-behavior: none;
+    scrollbar-width: thin;
+    scrollbar-color: #1a2440 #07070a;
   }
 
   body {
@@ -17,6 +20,20 @@
     background-color: var(--color-obsidian);
     color: var(--color-platinum);
     overflow-x: clip;
+    overscroll-behavior: none;
+  }
+
+  html::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: #07070a;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: #1a2440;
+    border-radius: 3px;
   }
 
   ::selection {

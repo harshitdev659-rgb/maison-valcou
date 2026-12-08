@@ -20,6 +20,7 @@ interface ProceduralWatchProps {
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
+  closedLoop?: boolean;
 }
 
 export function ProceduralWatch({
@@ -31,6 +32,7 @@ export function ProceduralWatch({
   lowPowerMode,
   reducedMotion,
   isCinematic,
+  closedLoop = false,
 }: ProceduralWatchProps) {
   const rootRef = useRef<THREE.Group>(null);
   const crystalRef = useRef<THREE.Group>(null);
@@ -74,7 +76,11 @@ export function ProceduralWatch({
       </group>
 
       <group ref={backRef}>
-        <WatchStrap strapColor={variant.strapColor} strapType={variant.strapType} />
+        <WatchStrap
+          strapColor={variant.strapColor}
+          strapType={variant.strapType}
+          closedLoop={closedLoop}
+        />
       </group>
 
       <group ref={movementRef}>

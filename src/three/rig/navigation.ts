@@ -1,4 +1,4 @@
-export const SET_SNAP_POINTS = [0, 0.25, 0.55, 0.82, 1.0];
+export const SET_SNAP_POINTS = [0, 0.28, 0.6, 1.0];
 
 export function scrollToProgress(progress: number) {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
