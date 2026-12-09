@@ -14,8 +14,10 @@ export const siteConfig: SiteConfig = {
     ],
   },
   hero: {
+    eyebrow: 'Geneva · Caliber MV-09',
     headline: 'Measured Light.',
-    ctaLabel: 'Explore Collection',
+    subtitle: 'Hand-finished mechanical horology sculpted in rose gold, sapphire, and obsidian.',
+    ctaLabel: 'Explore the collection',
   },
   anatomy: {
     eyebrow: 'Movement Anatomy',
@@ -59,8 +61,8 @@ export const siteConfig: SiteConfig = {
         label: 'Case Back',
         description: 'Transparent sapphire exhibition back revealing moving gears, balance wheel, and ruby bearings.',
         anchor: [0, 0, -0.24],
-        cameraPos: [0.35, 0.12, -3.55],
-        targetPos: [0, 0, -0.14],
+        cameraPos: [0.55, 0.08, -3.75],
+        targetPos: [0.1, 0, -0.14],
       },
     ],
   },
@@ -80,6 +82,11 @@ export const siteConfig: SiteConfig = {
       powerReserve: '72 Hours',
       price: 'CHF 18,400',
       description: 'Stepped-bezel dress architecture with silvered sunray or midnight sapphire dial.',
+      theme: {
+        giantWord: 'SLIM',
+        bgColor: '#0A1530',
+        accentColor: '#D4A27F',
+      },
       variants: [
         {
           id: 'sapphire-rosegold',
@@ -126,6 +133,11 @@ export const siteConfig: SiteConfig = {
       powerReserve: '68 Hours',
       price: 'CHF 46,800',
       description: 'Open-worked movement bridges exposing the oscillating balance wheel and gear train.',
+      theme: {
+        giantWord: 'SKELETON',
+        bgColor: '#0B2B26',
+        accentColor: '#E8E6E1',
+      },
       variants: [
         {
           id: 'platinum-skeleton',
@@ -172,6 +184,11 @@ export const siteConfig: SiteConfig = {
       powerReserve: '70 Hours',
       price: 'CHF 33,600',
       description: 'Bidirectional 24-hour bezel and independent local hour hand for dual-time travel.',
+      theme: {
+        giantWord: 'MERIDIAN',
+        bgColor: '#171920',
+        accentColor: '#D9552B',
+      },
       variants: [
         {
           id: 'gmt-platinum-sapphire',

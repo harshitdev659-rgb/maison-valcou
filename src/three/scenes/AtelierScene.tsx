@@ -25,11 +25,13 @@ function SceneTelemetry({ onSectionChange }: { onSectionChange: (idx: number) =>
     frames.current += 1;
     accTime.current += delta;
     if (accTime.current >= 0.5) {
-      window.__PERF_STATS__ = {
+      const stats = {
         fps: Math.round(frames.current / accTime.current),
         drawCalls: gl.info.render.calls,
         triangles: gl.info.render.triangles,
       };
+      window.__PERF_STATS__ = stats;
+      document.body.dataset.perf = `${stats.fps}|${stats.drawCalls}|${stats.triangles}`;
       frames.current = 0;
       accTime.current = 0;
     }
@@ -49,15 +51,14 @@ interface AtelierSceneProps {
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
+  onHoverPart: (id: string | null) => void;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onSectionChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
-  onSelectModel: (idx: number) => void;
   lowPowerMode: boolean;
   onLowPowerDetected: () => void;
   reducedMotion: boolean;
   isPortrait: boolean;
-  isCompact: boolean;
   isCinematic: boolean;
   nightMode: boolean;
 }
@@ -71,15 +72,14 @@ export function AtelierScene({
   inspectTarget,
   selectedHotspotId,
   onEnterInspect,
+  onHoverPart,
   onInspectWatch,
   onSectionChange,
   onFormReadyChange,
-  onSelectModel,
   lowPowerMode,
   onLowPowerDetected,
   reducedMotion,
   isPortrait,
-  isCompact,
   isCinematic,
   nightMode,
 }: AtelierSceneProps) {
@@ -96,7 +96,7 @@ export function AtelierScene({
     <div className="fixed inset-0 z-10">
       <Canvas
         frameloop={tabHidden ? 'never' : 'always'}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 1.2, 6.6], fov: 38, near: 0.1, far: 70 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
@@ -105,7 +105,11 @@ export function AtelierScene({
           <PerformanceMonitor onDecline={onLowPowerDetected} />
           <SceneTelemetry onSectionChange={onSectionChange} />
 
-          <Fog />
+          <Fog
+            scrollProgressRef={scrollProgressRef}
+            activeModelIdx={activeModelIdx}
+            inspecting={inspecting}
+          />
           <Floor />
           <Lights
             lowPowerMode={lowPowerMode}
@@ -143,6 +147,7 @@ export function AtelierScene({
             customVariantOverride={customVariantOverride}
             selectedHotspotId={selectedHotspotId}
             onEnterInspect={onEnterInspect}
+            onHoverPart={onHoverPart}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
@@ -154,7 +159,6 @@ export function AtelierScene({
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             customVariantOverride={customVariantOverride}
-            onSelectModel={onSelectModel}
             onInspectWatch={onInspectWatch}
             inspecting={inspecting}
             scrollProgressRef={scrollProgressRef}
@@ -162,7 +166,7 @@ export function AtelierScene({
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
-            isCompact={isCompact}
+            isPortrait={isPortrait}
             nightMode={nightMode}
           />
 

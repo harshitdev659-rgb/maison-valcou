@@ -48,8 +48,8 @@ export function ScrollRig({
         ? undefined
         : {
             snapTo: SET_SNAP_POINTS,
-            duration: { min: 0.25, max: 0.55 },
-            delay: 0.25,
+            duration: { min: 0.55, max: 0.9 },
+            delay: 0.2,
             ease: 'power2.inOut',
           },
       onUpdate: (self) => {

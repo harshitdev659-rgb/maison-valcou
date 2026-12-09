@@ -34,7 +34,6 @@ interface CollectionOverlayProps {
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onOpenCompare: () => void;
   onOpenInquire: (modelIdx: number) => void;
-  isCompact: boolean;
 }
 
 export function CollectionOverlay({
@@ -48,7 +47,6 @@ export function CollectionOverlay({
   onInspectWatch,
   onOpenCompare,
   onOpenInquire,
-  isCompact,
 }: CollectionOverlayProps) {
   const touchStartX = useRef<number | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
@@ -60,6 +58,13 @@ export function CollectionOverlay({
   const activeVariant = customVariantOverride
     ? { ...baseVariant, ...customVariantOverride }
     : baseVariant;
+  const accent = activeModel.theme.accentColor;
+
+  const switchModel = (nextIdx: number) => {
+    onSelectModel(nextIdx);
+    onSelectVariant(0);
+    onChangeCustomVariant(null);
+  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -71,13 +76,9 @@ export function CollectionOverlay({
     touchStartX.current = null;
     if (Math.abs(dx) < 35) return;
     if (dx < 0) {
-      onSelectModel((activeModelIdx + 1) % siteConfig.watches.length);
-      onSelectVariant(0);
-      onChangeCustomVariant(null);
+      switchModel((activeModelIdx + 1) % siteConfig.watches.length);
     } else {
-      onSelectModel((activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length);
-      onSelectVariant(0);
-      onChangeCustomVariant(null);
+      switchModel((activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length);
     }
   };
 
@@ -88,88 +89,61 @@ export function CollectionOverlay({
       onTouchEnd={handleTouchEnd}
       className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 md:px-10 md:pb-5 md:pt-22"
     >
-      {/* Top Heading + Compare Button */}
+      {/* Top Heading + Arrows + Compare */}
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-        <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+        <p className="font-mono-tech text-[10px]" style={{ color: accent }}>
           {siteConfig.collection.eyebrow}
         </p>
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenCompare}
-            className="cursor-pointer whitespace-nowrap border border-[#D4A27F]/45 bg-[#07070A]/80 px-3 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+            className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3.5 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-all hover:border-[#D4A27F] hover:text-[#D4A27F]"
           >
             Compare All 3
           </button>
-          {isCompact && (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                aria-label="Previous watch"
-                onClick={() => {
-                  onSelectModel(
-                    (activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length
-                  );
-                  onSelectVariant(0);
-                  onChangeCustomVariant(null);
-                }}
-                className="cursor-pointer border border-[#D4A27F]/45 bg-[#07070A]/80 p-1.5 text-[#E8E6E1]"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next watch"
-                onClick={() => {
-                  onSelectModel((activeModelIdx + 1) % siteConfig.watches.length);
-                  onSelectVariant(0);
-                  onChangeCustomVariant(null);
-                }}
-                className="cursor-pointer border border-[#D4A27F]/45 bg-[#07070A]/80 p-1.5 text-[#E8E6E1]"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            aria-label="Previous watch"
+            onClick={() =>
+              switchModel((activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length)
+            }
+            className="cursor-pointer rounded-full border border-white/25 bg-[#07070A]/80 p-1.5 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next watch"
+            onClick={() => switchModel((activeModelIdx + 1) % siteConfig.watches.length)}
+            className="cursor-pointer rounded-full border border-white/25 bg-[#07070A]/80 p-1.5 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      {/* Bottom: Symmetrical 3-Column Labels + Optional Configurator + Details Panel */}
+      {/* Bottom: Theme Model Pills + Configurator + Details Panel */}
       <div className="mx-auto w-full max-w-5xl space-y-2.5">
-        {!isCompact && (
-          <div className="pointer-events-auto grid grid-cols-3 gap-4 text-center">
-            {siteConfig.watches.map((watch, idx) => {
-              const selected = idx === activeModelIdx;
-              return (
-                <button
-                  key={watch.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectModel(idx);
-                    onSelectVariant(0);
-                    onChangeCustomVariant(null);
-                  }}
-                  className="cursor-pointer py-1 transition-opacity"
-                >
-                  <span
-                    className={`block font-editorial text-lg lg:text-xl ${
-                      selected ? 'text-[#E8E6E1]' : 'text-[#8A93A6] hover:text-[#E8E6E1]'
-                    }`}
-                  >
-                    {watch.name}
-                  </span>
-                  <span
-                    className={`mt-0.5 block font-mono-tech text-[10px] ${
-                      selected ? 'text-[#D4A27F]' : 'text-[#8A93A6]/80'
-                    }`}
-                  >
-                    {watch.price}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="pointer-events-auto flex flex-wrap justify-center gap-2 md:gap-4">
+          {siteConfig.watches.map((watch, idx) => {
+            const selected = idx === activeModelIdx;
+            return (
+              <button
+                key={watch.id}
+                type="button"
+                onClick={() => switchModel(idx)}
+                className={`cursor-pointer rounded-full border px-4 py-1.5 font-mono-tech text-[10px] transition-all ${
+                  selected
+                    ? 'border-[#D4A27F] bg-[#07070A]/90 text-[#E8E6E1]'
+                    : 'border-white/15 bg-[#07070A]/55 text-[#8A93A6] hover:border-white/35 hover:text-[#E8E6E1]'
+                }`}
+              >
+                {watch.name} · {watch.price}
+              </button>
+            );
+          })}
+        </div>
 
         {/* Instant-Preview Configurator Drawer */}
         {configOpen && (
@@ -266,14 +240,14 @@ export function CollectionOverlay({
           </div>
         )}
 
-        {/* Active Watch Details, Swatches & Actions */}
+        {/* Active Watch Details, Swatches & Magnetic Pill Actions */}
         <div className="pointer-events-auto flex flex-col justify-between gap-3.5 overflow-hidden border border-[#D4A27F]/30 bg-[#07070A]/90 px-4 py-3.5 backdrop-blur-md md:flex-row md:items-center md:px-5 md:py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h3 className="font-editorial text-xl text-[#E8E6E1] md:text-2xl">
                 {activeModel.name}
               </h3>
-              <span className="font-mono-tech text-[11px] text-[#D4A27F]">
+              <span className="font-mono-tech text-[11px]" style={{ color: accent }}>
                 {activeModel.price}
               </span>
             </div>
@@ -283,7 +257,6 @@ export function CollectionOverlay({
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:gap-5">
-            {/* Finish Swatches */}
             <div className="flex items-center gap-2.5">
               {activeModel.variants.map((v, vIdx) => {
                 const isSelected = !customVariantOverride && vIdx === activeVariantIdx;
@@ -315,7 +288,7 @@ export function CollectionOverlay({
               <button
                 type="button"
                 onClick={() => setConfigOpen((v) => !v)}
-                className={`ml-1 flex cursor-pointer items-center gap-1.5 whitespace-nowrap border px-2.5 py-1.5 font-mono-tech text-[10px] transition-colors ${
+                className={`ml-1 flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 font-mono-tech text-[10px] transition-all ${
                   configOpen || customVariantOverride
                     ? 'border-[#D4A27F] bg-[#D4A27F]/15 text-[#D4A27F]'
                     : 'border-white/20 text-[#8A93A6] hover:border-[#D4A27F] hover:text-[#E8E6E1]'
@@ -330,14 +303,14 @@ export function CollectionOverlay({
               <button
                 type="button"
                 onClick={() => onInspectWatch(activeModelIdx, activeVariantIdx)}
-                className="cursor-pointer whitespace-nowrap border border-[#D4A27F]/60 bg-transparent px-3.5 py-2 font-mono-tech text-[10px] text-[#D4A27F] transition-colors duration-200 hover:border-[#D4A27F] hover:bg-[#D4A27F]/15"
+                className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#D4A27F] transition-all duration-200 hover:scale-[1.02] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_16px_rgba(212,162,127,0.3)]"
               >
                 Inspect 360°
               </button>
               <button
                 type="button"
                 onClick={() => onOpenInquire(activeModelIdx)}
-                className="cursor-pointer whitespace-nowrap border border-[#D4A27F] bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors duration-200 hover:bg-[#D4A27F] hover:text-[#07070A]"
+                className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F] bg-transparent px-5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-all duration-200 hover:scale-[1.02] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_18px_rgba(212,162,127,0.4)]"
               >
                 {siteConfig.collection.ctaLabel}
               </button>

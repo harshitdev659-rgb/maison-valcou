@@ -13,6 +13,7 @@ interface AnatomySetProps {
   customVariantOverride?: Partial<import('../../types/watch').WatchVariant> | null;
   selectedHotspotId: string | null;
   onEnterInspect: () => void;
+  onHoverPart: (id: string | null) => void;
   lowPowerMode: boolean;
   reducedMotion: boolean;
   isCinematic: boolean;
@@ -29,6 +30,7 @@ export function AnatomySet({
   customVariantOverride,
   selectedHotspotId,
   onEnterInspect,
+  onHoverPart,
   lowPowerMode,
   reducedMotion,
   isCinematic,
@@ -36,6 +38,7 @@ export function AnatomySet({
   nightMode,
 }: AnatomySetProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const deckRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const flyingRef = useRef(false);
   const wasInspecting = useRef(false);
@@ -53,13 +56,14 @@ export function AnatomySet({
     : baseVariant;
   const hotspots = siteConfig.anatomy.hotspots;
 
-  // Position camera cleanly on inspect entry (from any section) and fly smoothly to hotspots
+  // Position camera cleanly on inspect entry and fly smoothly to hotspots
   useEffect(() => {
     if (!inspecting) {
       flyingRef.current = false;
       wasInspecting.current = false;
       return;
     }
+    onHoverPart(null);
 
     const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.6 : 5.2);
     if (!wasInspecting.current) {
@@ -88,7 +92,7 @@ export function AnatomySet({
       desiredTarget.current.copy(ANATOMY_ORIGIN);
     }
     flyingRef.current = true;
-  }, [camera, hotspots, inspecting, isPortrait, selectedHotspotId]);
+  }, [camera, hotspots, inspecting, isPortrait, onHoverPart, selectedHotspotId]);
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
@@ -97,6 +101,27 @@ export function AnatomySet({
       rootRef.current.visible = isVisible;
     }
     if (!isVisible) return;
+
+    // Stacked-deck perspective tilt & slide transition when entering/leaving Anatomy
+    if (deckRef.current && !inspecting && !reducedMotion) {
+      const offset = (p - 1 / 3) / 0.25;
+      const absOff = Math.min(1, Math.abs(offset));
+      deckRef.current.rotation.x = THREE.MathUtils.lerp(
+        deckRef.current.rotation.x,
+        offset * 0.42,
+        Math.min(1, delta * 5)
+      );
+      deckRef.current.position.y = THREE.MathUtils.lerp(
+        deckRef.current.position.y,
+        offset * 1.15,
+        Math.min(1, delta * 5)
+      );
+      deckRef.current.scale.setScalar(1 - absOff * 0.14);
+    } else if (deckRef.current) {
+      deckRef.current.rotation.x = 0;
+      deckRef.current.position.y = 0;
+      deckRef.current.scale.setScalar(1);
+    }
 
     // Smooth camera glide to selected part or full-watch inspect view
     if (inspecting && flyingRef.current && controlsRef.current) {
@@ -128,36 +153,61 @@ export function AnatomySet({
         />
       )}
 
-      {/* Whole assembled watch; click to enter 360° inspect view */}
-      <group
-        position={[inspecting || isPortrait ? 0 : 0.72, isPortrait && !inspecting ? -0.22 : 0, 0]}
-        rotation={[0.04, inspecting ? 0 : 0.18, 0]}
-        scale={inspecting ? (isPortrait ? 0.64 : 0.78) : isPortrait ? 0.45 : 0.62}
-        onClick={(e) => {
-          if (isCinematic || inspecting) return;
-          e.stopPropagation();
-          onEnterInspect();
-        }}
-        onPointerOver={() => {
-          if (!isCinematic && !inspecting) {
-            document.body.style.cursor = 'pointer';
-          }
-        }}
-        onPointerOut={() => {
-          if (!inspecting) {
-            document.body.style.cursor = 'auto';
-          }
-        }}
-      >
-        <ProceduralWatch
-          model={watchModel}
-          variant={watchVariant}
-          mouseRef={mouseRef}
-          lowPowerMode={lowPowerMode}
-          reducedMotion={reducedMotion}
-          isCinematic={isCinematic || inspecting}
-          nightMode={nightMode}
-        />
+      <group ref={deckRef}>
+        <group
+          position={[inspecting || isPortrait ? 0 : 0.72, isPortrait && !inspecting ? -0.22 : 0, 0]}
+          rotation={[0.04, inspecting ? 0 : 0.18, 0]}
+          scale={inspecting ? (isPortrait ? 0.64 : 0.78) : isPortrait ? 0.45 : 0.62}
+          onClick={(e) => {
+            if (isCinematic || inspecting) return;
+            e.stopPropagation();
+            onEnterInspect();
+          }}
+          onPointerOver={() => {
+            if (!isCinematic && !inspecting) {
+              document.body.style.cursor = 'pointer';
+            }
+          }}
+          onPointerOut={() => {
+            if (!inspecting) {
+              document.body.style.cursor = 'auto';
+              onHoverPart(null);
+            }
+          }}
+        >
+          <ProceduralWatch
+            model={watchModel}
+            variant={watchVariant}
+            mouseRef={mouseRef}
+            lowPowerMode={lowPowerMode}
+            reducedMotion={reducedMotion}
+            isCinematic={isCinematic || inspecting}
+            nightMode={nightMode}
+          />
+
+          {/* Invisible hover hit-zones for hover-only Anatomy labels (zero visible dots) */}
+          {!inspecting &&
+            !isCinematic &&
+            hotspots.map((spot) => (
+              <mesh
+                key={spot.id}
+                position={spot.anchor}
+                visible={false}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  document.body.style.cursor = 'pointer';
+                  onHoverPart(spot.id);
+                }}
+                onPointerOut={(e) => {
+                  e.stopPropagation();
+                  onHoverPart(null);
+                }}
+              >
+                <sphereGeometry args={[0.38, 8, 8]} />
+                <meshBasicMaterial transparent opacity={0} />
+              </mesh>
+            ))}
+        </group>
       </group>
     </group>
   );

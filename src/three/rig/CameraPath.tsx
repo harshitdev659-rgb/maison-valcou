@@ -90,7 +90,7 @@ export function CameraPath({
       targetPos.current.y += swayY + mouseOffsetY;
     }
 
-    const damp = reducedMotion ? 1 : Math.min(1, delta * 5.2);
+    const damp = reducedMotion ? 1 : Math.min(1, delta * 3.8);
     camera.position.lerp(targetPos.current, damp);
     smoothLook.current.lerp(targetLook.current, damp);
     camera.lookAt(smoothLook.current);

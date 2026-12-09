@@ -59,6 +59,7 @@ export function App() {
     variantIdx: number;
   } | null>(null);
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
+  const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
   const [nightMode, setNightMode] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -169,15 +170,14 @@ export function App() {
           inspectTarget={inspectTarget}
           selectedHotspotId={selectedHotspotId}
           onEnterInspect={() => openInspect(0, 0)}
+          onHoverPart={setHoveredPartId}
           onInspectWatch={openInspect}
           onSectionChange={setActiveSection}
           onFormReadyChange={setFormReady}
-          onSelectModel={setActiveModelIdx}
           lowPowerMode={lowPowerMode}
           onLowPowerDetected={() => setLowFpsDetected(true)}
           reducedMotion={prefersReducedMotion}
           isPortrait={isPortrait}
-          isCompact={isCompact}
           isCinematic={isCinematic}
           nightMode={nightMode}
         />
@@ -191,6 +191,7 @@ export function App() {
             visible={activeSection === 1}
             inspectTarget={inspectTarget}
             selectedHotspotId={selectedHotspotId}
+            hoveredPartId={hoveredPartId}
             onEnterInspect={() => openInspect(0, 0)}
             onExitInspect={exitInspect}
             onSelectHotspot={setSelectedHotspotId}
@@ -206,7 +207,6 @@ export function App() {
             onInspectWatch={openInspect}
             onOpenCompare={() => setCompareOpen(true)}
             onOpenInquire={(idx) => setInquireModalIdx(idx)}
-            isCompact={isCompact}
           />
         </>
       )}

@@ -4,6 +4,8 @@ import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
+import { GiantWord3D } from '../components/GiantWord3D';
+import { WatchPlatform } from '../components/WatchPlatform';
 
 interface HeroSetProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -29,22 +31,54 @@ export function HeroSet({
   nightMode,
 }: HeroSetProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const watchGroupRef = useRef<THREE.Group>(null);
+  const wordWrapRef = useRef<THREE.Group>(null);
   const heroModel = siteConfig.watches[0];
   const heroVariant = heroModel.variants[0];
 
-  useFrame(() => {
+  useFrame((state) => {
+    const p = scrollProgressRef.current;
+    const isVisible = p < 0.25 && !inspecting;
     if (rootRef.current) {
-      rootRef.current.visible = scrollProgressRef.current < 0.25 && !inspecting;
+      rootRef.current.visible = isVisible;
+    }
+    if (!isVisible) return;
+
+    // Intro assembly & scroll-driven 120-degree Y rotation + depth parallax
+    const introT = reducedMotion ? 1 : Math.min(1, state.clock.elapsedTime / 1.35);
+    const introEase = 1 - Math.pow(1 - introT, 3);
+    const heroProgress = THREE.MathUtils.clamp(p / 0.25, 0, 1);
+
+    if (watchGroupRef.current) {
+      const baseScale = isPortrait ? 0.54 : 0.72;
+      watchGroupRef.current.scale.setScalar(baseScale * (0.88 + 0.12 * introEase));
+      watchGroupRef.current.position.y = 0.22 - (1 - introEase) * 0.25;
+      watchGroupRef.current.rotation.y = -0.15 + heroProgress * ((120 * Math.PI) / 180);
+    }
+
+    if (wordWrapRef.current) {
+      wordWrapRef.current.position.y = heroProgress * 0.55;
     }
   });
 
   return (
     <group ref={rootRef} position={[0, 1.15, 0]}>
-      {/* Whole watch fitted cleanly inside screen, slight 3/4 front view; click to inspect 360° */}
+      {/* Giant extruded 3D wordmark behind the centered watch */}
+      <group ref={wordWrapRef}>
+        <GiantWord3D
+          word="VALCOU"
+          color={nightMode ? '#8A93A6' : '#E8E6E1'}
+          position={[0, isPortrait ? 0.65 : 0.42, -1.75]}
+          size={isPortrait ? 0.76 : 1.55}
+        />
+      </group>
+
+      {/* Centered large watch in FRONT of "VALCOU" so lower case/strap overlaps letters */}
       <group
-        position={[isPortrait ? 0 : 1.45, isPortrait ? 0.45 : 0.04, 0]}
-        rotation={[0.06, -0.24, 0]}
-        scale={isPortrait ? 0.52 : 0.64}
+        ref={watchGroupRef}
+        position={[0, 0.22, 0.25]}
+        rotation={[0.04, -0.15, 0]}
+        scale={isPortrait ? 0.54 : 0.72}
         onClick={(e) => {
           if (isCinematic || inspecting) return;
           e.stopPropagation();
@@ -72,10 +106,17 @@ export function HeroSet({
         />
       </group>
 
+      {/* Glossy dark circular platform with thin engraved rose-gold lines */}
+      <WatchPlatform
+        position={[0, isPortrait ? -1.65 : -1.95, 0.25]}
+        accentColor="#D4A27F"
+        radius={isPortrait ? 1.25 : 1.65}
+      />
+
       <ContactShadows
-        position={[isPortrait ? 0 : 1.45, -2.55, 0]}
+        position={[0, -2.05, 0.25]}
         frames={1}
-        opacity={0.42}
+        opacity={0.45}
         scale={5.5}
         blur={2.4}
         far={4}

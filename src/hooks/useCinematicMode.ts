@@ -68,26 +68,26 @@ export function useCinematicMode() {
       let nextCaption = siteConfig.cinematic.captions.hook;
 
       if (t < 4.5) {
-        // 0 - 4.5s: Hero opening light sweep
+        // 0 - 4.5s: Hero giant wordmark + light sweep + 120° watch parallax
         const k = easeInOut(t / 4.5);
-        stateRef.current.scrollProgress = k * 0.28;
+        stateRef.current.scrollProgress = k * 0.24;
         stateRef.current.modelIndex = 0;
-        nextCaption = t < 2.2 ? siteConfig.cinematic.captions.hook : siteConfig.cinematic.captions.hero;
-      } else if (t < 10.0) {
-        // 4.5 - 10.0s: Anatomy -> Collection glide
-        const k = easeInOut((t - 4.5) / 5.5);
-        stateRef.current.scrollProgress = 0.28 + k * 0.32;
+        nextCaption = t < 2.0 ? siteConfig.cinematic.captions.hook : siteConfig.cinematic.captions.hero;
+      } else if (t < 8.5) {
+        // 4.5 - 8.5s: Stacked-deck tilted transition through Anatomy -> Collection
+        const k = easeInOut((t - 4.5) / 4.0);
+        stateRef.current.scrollProgress = 0.24 + k * (2 / 3 - 0.24);
         stateRef.current.modelIndex = 0;
         nextCaption = siteConfig.cinematic.captions.anatomy;
-      } else if (t < 16.0) {
-        // 10.0 - 16.0s: Collection showcase across 3 models
-        stateRef.current.scrollProgress = 0.6;
-        stateRef.current.modelIndex = t < 12.0 ? 0 : t < 14.0 ? 1 : 2;
+      } else if (t < 17.5) {
+        // 8.5 - 17.5s: Collection turntable across all 3 themes (SLIM, SKELETON, MERIDIAN)
+        stateRef.current.scrollProgress = 2 / 3;
+        stateRef.current.modelIndex = t < 11.5 ? 0 : t < 14.5 ? 1 : 2;
         nextCaption = siteConfig.cinematic.captions.collection;
       } else {
-        // 16.0 - 20.0s: Contact -> smooth return to Hero
-        const k = easeInOut((t - 16.0) / 4.0);
-        stateRef.current.scrollProgress = k < 0.5 ? 0.6 + k * 0.8 : 1.0 - (k - 0.5) * 2.0;
+        // 17.5 - 20.0s: Smooth loopable return to Hero
+        const k = easeInOut((t - 17.5) / 2.5);
+        stateRef.current.scrollProgress = (2 / 3) * (1 - k);
         stateRef.current.modelIndex = 0;
         nextCaption = siteConfig.cinematic.captions.hook;
       }

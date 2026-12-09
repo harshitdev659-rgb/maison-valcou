@@ -5,6 +5,7 @@ interface AnatomyOverlayProps {
   visible: boolean;
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
+  hoveredPartId: string | null;
   onEnterInspect: () => void;
   onExitInspect: () => void;
   onSelectHotspot: (id: string | null) => void;
@@ -14,6 +15,7 @@ export function AnatomyOverlay({
   visible,
   inspectTarget,
   selectedHotspotId,
+  hoveredPartId,
   onEnterInspect,
   onExitInspect,
   onSelectHotspot,
@@ -26,6 +28,7 @@ export function AnatomyOverlay({
   const variant =
     model.variants[inspectTarget?.variantIdx ?? 0] ?? model.variants[0];
   const activeHotspot = siteConfig.anatomy.hotspots.find((h) => h.id === selectedHotspotId);
+  const hoveredHotspot = siteConfig.anatomy.hotspots.find((h) => h.id === hoveredPartId);
 
   return (
     <section
@@ -43,13 +46,13 @@ export function AnatomyOverlay({
               {siteConfig.anatomy.title}
             </h2>
             <p className="mt-3 font-mono-tech text-[10px] text-[#8A93A6]">
-              {siteConfig.anatomy.hint}
+              Hover a part for details · {siteConfig.anatomy.hint}
             </p>
             <div className="mt-5">
               <button
                 type="button"
                 onClick={onEnterInspect}
-                className="cursor-pointer border border-[#D4A27F] bg-[#07070A]/75 px-5 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+                className="cursor-pointer rounded-full border border-[#D4A27F] bg-[#07070A]/75 px-6 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_22px_rgba(212,162,127,0.4)]"
               >
                 Inspect 360°
               </button>
@@ -72,7 +75,7 @@ export function AnatomyOverlay({
               type="button"
               onClick={onExitInspect}
               aria-label="Close 360 view"
-              className="flex cursor-pointer items-center gap-2 border border-[#D4A27F] bg-[#07070A]/90 px-3.5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-all hover:bg-[#D4A27F] hover:text-[#07070A]"
             >
               <X className="h-3.5 w-3.5" />
               <span>Esc</span>
@@ -80,6 +83,18 @@ export function AnatomyOverlay({
           </div>
         )}
       </div>
+
+      {/* Hover-Only Anatomy Label (outside 360° mode, zero dots) */}
+      {!inspecting && hoveredHotspot && (
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="w-full max-w-xs border-l-2 border-[#D4A27F] bg-[#07070A]/88 px-4 py-3 backdrop-blur-md">
+            <p className="font-mono-tech text-[10px] text-[#D4A27F]">{hoveredHotspot.label}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#E8E6E1]">
+              {hoveredHotspot.description}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Left-Side Text Menu & Active Part Description in 360° View */}
       {inspecting && (

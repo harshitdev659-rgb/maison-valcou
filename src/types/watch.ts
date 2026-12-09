@@ -12,6 +12,12 @@ export interface WatchVariant {
   strapType: 'leather' | 'bracelet';
 }
 
+export interface WatchTheme {
+  giantWord: string;
+  bgColor: string;
+  accentColor: string;
+}
+
 export interface WatchModel {
   id: string;
   name: string;
@@ -22,6 +28,7 @@ export interface WatchModel {
   powerReserve: string;
   price: string;
   description: string;
+  theme: WatchTheme;
   variants: WatchVariant[];
 }
 
@@ -43,7 +50,9 @@ export interface SiteConfig {
     links: { label: string; href: string }[];
   };
   hero: {
+    eyebrow: string;
     headline: string;
+    subtitle: string;
     ctaLabel: string;
   };
   anatomy: {
