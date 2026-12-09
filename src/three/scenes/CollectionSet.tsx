@@ -55,7 +55,7 @@ export function CollectionSet({
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 2 / 3) < 0.25 && !inspecting;
+    const isVisible = Math.abs(p - 2 / 3) < 0.3 && !inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
@@ -105,8 +105,8 @@ export function CollectionSet({
         <GiantWord3D
           word={activeModel.theme.giantWord}
           color={nightMode ? '#8A93A6' : activeModel.theme.accentColor}
-          position={[0, isPortrait ? 0.65 : 0.45, -1.75]}
-          size={isPortrait ? 0.62 : 1.35}
+          position={[0, isPortrait ? 0.82 : 0.45, -1.75]}
+          size={isPortrait ? 0.34 : 1.02}
           revealDelay={0}
         />
 

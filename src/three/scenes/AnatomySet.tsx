@@ -96,7 +96,7 @@ export function AnatomySet({
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 1 / 3) < 0.25 || inspecting;
+    const isVisible = Math.abs(p - 1 / 3) < 0.29 || inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }

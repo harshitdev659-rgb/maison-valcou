@@ -8,32 +8,37 @@ interface WatchStrapProps {
   strapType: 'leather' | 'bracelet';
 }
 
-const STRAP_WIDTH = 0.86;
+const STRAP_WIDTH = 0.84;
 const STRAP_Z = -0.06;
-const HOLE_POSITIONS: [number, number, number][] = [
-  [0, 1.72, -0.14],
-  [0, 1.88, -0.19],
-  [0, 2.04, -0.26],
-  [0, 2.2, -0.35],
-  [0, 2.34, -0.45],
-];
 
-// Smooth spline-extruded curved strap attached cleanly into the lugs at y = ±1.12
+// After rotateY(Math.PI / 2): newX = oldZ, newY = oldY, newZ = -oldX.
+// So oldX > 0 curves gently backward (-Z), and dir * oldY extends up (+Y) or down (-Y).
 function createSplineStrapGeometry(dir: 1 | -1) {
+  const outer = [
+    new THREE.Vector2(-0.055, 0),
+    new THREE.Vector2(0.06, 0.45 * dir),
+    new THREE.Vector2(0.24, 0.92 * dir),
+    new THREE.Vector2(0.56, 1.32 * dir),
+  ];
+  const inner = [
+    new THREE.Vector2(0.66, 1.26 * dir),
+    new THREE.Vector2(0.35, 0.87 * dir),
+    new THREE.Vector2(0.17, 0.41 * dir),
+    new THREE.Vector2(0.055, 0),
+  ];
+
   const shape = new THREE.Shape();
-  shape.moveTo(0, 0.052);
-  shape.bezierCurveTo(0.32 * dir, 0.04, 0.68 * dir, -0.04, 0.98 * dir, -0.22);
-  shape.bezierCurveTo(1.18 * dir, -0.35, 1.3 * dir, -0.52, 1.36 * dir, -0.72);
-  shape.lineTo(1.26 * dir, -0.76);
-  shape.bezierCurveTo(1.2 * dir, -0.58, 1.09 * dir, -0.42, 0.9 * dir, -0.3);
-  shape.bezierCurveTo(0.62 * dir, -0.13, 0.28 * dir, -0.05, 0, -0.055);
+  shape.moveTo(outer[0].x, outer[0].y);
+  shape.bezierCurveTo(outer[1].x, outer[1].y, outer[2].x, outer[2].y, outer[3].x, outer[3].y);
+  shape.lineTo(inner[0].x, inner[0].y);
+  shape.bezierCurveTo(inner[1].x, inner[1].y, inner[2].x, inner[2].y, inner[3].x, inner[3].y);
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: STRAP_WIDTH,
     bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.014,
+    bevelThickness: 0.016,
+    bevelSize: 0.012,
     bevelSegments: 3,
     curveSegments: 24,
   });
@@ -49,21 +54,36 @@ export function WatchStrap({ strapColor, buckleColor, strapType }: WatchStrapPro
   const botStrapGeo = useMemo(() => createSplineStrapGeometry(-1), []);
   const isBracelet = strapType === 'bracelet';
 
-  const braceletLinks = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
+  // Exact centerline curve matching createSplineStrapGeometry (relative to lug y = ±1.12, z = -0.06)
+  const holePoints = useMemo(() => {
+    const curve = new THREE.CubicBezierCurve3(
       new THREE.Vector3(0, 1.12, STRAP_Z),
-      new THREE.Vector3(0, 1.5, -0.1),
-      new THREE.Vector3(0, 1.88, -0.22),
-      new THREE.Vector3(0, 2.22, -0.42),
-      new THREE.Vector3(0, 2.48, -0.72),
-    ]);
-    const count = 7;
+      new THREE.Vector3(0, 1.55, -0.17),
+      new THREE.Vector3(0, 2.01, -0.36),
+      new THREE.Vector3(0, 2.41, -0.67)
+    );
+    return [0.42, 0.54, 0.66, 0.78, 0.9].map((t) => {
+      const pt = curve.getPoint(t);
+      const tan = curve.getTangent(t);
+      const rotX = Math.atan2(tan.y, -tan.z);
+      return { pos: [pt.x, pt.y, pt.z] as [number, number, number], rotX };
+    });
+  }, []);
+
+  const braceletLinks = useMemo(() => {
+    const curve = new THREE.CubicBezierCurve3(
+      new THREE.Vector3(0, 1.12, STRAP_Z),
+      new THREE.Vector3(0, 1.55, -0.17),
+      new THREE.Vector3(0, 2.01, -0.36),
+      new THREE.Vector3(0, 2.41, -0.67)
+    );
+    const count = 8;
     return Array.from({ length: count }, (_, i) => {
       const t = (i + 0.4) / count;
       const pt = curve.getPoint(t);
-      const tangent = curve.getTangent(t);
-      const angle = Math.atan2(tangent.z, tangent.y);
-      return { y: pt.y, z: pt.z, rotX: -angle, width: 0.78 - t * 0.08 };
+      const tan = curve.getTangent(t);
+      const rotX = Math.atan2(-tan.z, tan.y);
+      return { y: pt.y, z: pt.z, rotX, width: 0.78 - t * 0.08 };
     });
   }, []);
 
@@ -96,7 +116,7 @@ export function WatchStrap({ strapColor, buckleColor, strapType }: WatchStrapPro
 
   return (
     <group>
-      {/* Top & Bottom Spline-Extruded Curved Leather Straps */}
+      {/* Top & Bottom Spline-Extruded Curved Leather Straps joined cleanly to lugs */}
       <mesh geometry={topStrapGeo} position={[0, 1.12, STRAP_Z]}>
         <meshStandardMaterial
           map={leatherColor}
@@ -116,17 +136,17 @@ export function WatchStrap({ strapColor, buckleColor, strapType }: WatchStrapPro
         />
       </mesh>
 
-      {/* 5 Punched Sizing Holes on Top Strap */}
-      {HOLE_POSITIONS.map(([hx, hy, hz]) => (
-        <mesh key={hy} position={[hx, hy, hz]} rotation={[Math.PI / 2 - 0.35, 0, 0]}>
-          <cylinderGeometry args={[0.026, 0.026, 0.13, 14]} />
+      {/* 5 Punched Sizing Holes seated directly on the Top Curved Strap */}
+      {holePoints.map((h, idx) => (
+        <mesh key={idx} position={h.pos} rotation={[h.rotX, 0, 0]}>
+          <cylinderGeometry args={[0.026, 0.026, 0.135, 14]} />
           <meshStandardMaterial color="#050609" roughness={0.9} metalness={0.05} />
         </mesh>
       ))}
 
-      {/* Stitched Keeper Loop */}
-      <mesh position={[0, -2.14, -0.32]} rotation={[-0.45, 0, 0]}>
-        <boxGeometry args={[STRAP_WIDTH + 0.04, 0.14, 0.14]} />
+      {/* Stitched Keeper Loop seated flush on Bottom Curved Strap */}
+      <mesh position={[0, -2.06, -0.37]} rotation={[-0.56, 0, 0]}>
+        <boxGeometry args={[STRAP_WIDTH + 0.04, 0.13, 0.145]} />
         <meshStandardMaterial
           map={leatherColor}
           bumpMap={leatherBump}
@@ -136,21 +156,21 @@ export function WatchStrap({ strapColor, buckleColor, strapType }: WatchStrapPro
         />
       </mesh>
 
-      {/* Engraved Pin Buckle at end of bottom curved strap */}
-      <group position={[0, -2.44, -0.78]} rotation={[-1.08, 0, 0]}>
+      {/* Engraved Pin Buckle joined cleanly at end of Bottom Curved Strap */}
+      <group position={[0, -2.41, -0.67]} rotation={[-0.78, 0, 0]}>
         <mesh position={[-STRAP_WIDTH / 2 - 0.02, -0.05, 0]}>
-          <boxGeometry args={[0.045, 0.18, 0.135]} />
+          <boxGeometry args={[0.045, 0.18, 0.14]} />
           <meshStandardMaterial color={buckleColor} metalness={0.94} roughness={0.18} />
         </mesh>
         <mesh position={[STRAP_WIDTH / 2 + 0.02, -0.05, 0]}>
-          <boxGeometry args={[0.045, 0.18, 0.135]} />
+          <boxGeometry args={[0.045, 0.18, 0.14]} />
           <meshStandardMaterial color={buckleColor} metalness={0.94} roughness={0.18} />
         </mesh>
         <mesh position={[0, -0.13, 0]}>
-          <boxGeometry args={[STRAP_WIDTH + 0.085, 0.04, 0.135]} />
+          <boxGeometry args={[STRAP_WIDTH + 0.085, 0.04, 0.14]} />
           <meshStandardMaterial color={buckleColor} metalness={0.94} roughness={0.18} />
         </mesh>
-        <mesh position={[0, -0.05, 0.068]}>
+        <mesh position={[0, -0.05, 0.07]}>
           <boxGeometry args={[0.032, 0.17, 0.024]} />
           <meshStandardMaterial color={buckleColor} metalness={0.95} roughness={0.16} />
         </mesh>

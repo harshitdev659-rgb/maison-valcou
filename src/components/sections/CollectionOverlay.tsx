@@ -17,10 +17,10 @@ const METAL_OPTIONS = [
 ];
 
 const STRAP_OPTIONS = [
-  { label: 'Midnight Calfskin', color: '#121622' },
-  { label: 'Obsidian Calfskin', color: '#0B0D14' },
-  { label: 'Slate Calfskin', color: '#4E5668' },
-  { label: 'Espresso Leather', color: '#2B1B14' },
+  { label: 'Midnight Calfskin', color: '#121622', strapType: 'leather' as const },
+  { label: 'Obsidian Calfskin', color: '#0B0D14', strapType: 'leather' as const },
+  { label: 'Slate Calfskin', color: '#4E5668', strapType: 'leather' as const },
+  { label: 'Brushed Bracelet', color: '#8D95A5', strapType: 'bracelet' as const },
 ];
 
 interface CollectionOverlayProps {
@@ -147,7 +147,7 @@ export function CollectionOverlay({
 
         {/* Instant-Preview Configurator Drawer */}
         {configOpen && (
-          <div className="pointer-events-auto grid grid-cols-1 gap-3 border border-[#D4A27F]/35 bg-[#07070A]/94 p-3.5 backdrop-blur-md md:grid-cols-3">
+          <div className="pointer-events-auto grid max-h-36 grid-cols-1 gap-3 overflow-y-auto border border-[#D4A27F]/35 bg-[#07070A]/94 p-3.5 backdrop-blur-md md:max-h-none md:grid-cols-3">
             <div>
               <p className="font-mono-tech text-[9px] text-[#D4A27F]">Dial</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -219,7 +219,7 @@ export function CollectionOverlay({
                       onChangeCustomVariant({
                         ...customVariantOverride,
                         strapColor: s.color,
-                        strapType: 'leather',
+                        strapType: s.strapType,
                       })
                     }
                     className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono-tech text-[9px] ${

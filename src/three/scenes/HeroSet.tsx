@@ -68,8 +68,8 @@ export function HeroSet({
         <GiantWord3D
           word="VALCOU"
           color={nightMode ? '#8A93A6' : '#E8E6E1'}
-          position={[0, isPortrait ? 0.65 : 0.42, -1.75]}
-          size={isPortrait ? 0.76 : 1.55}
+          position={[0, isPortrait ? 0.85 : 0.42, -1.75]}
+          size={isPortrait ? 0.46 : 1.38}
         />
       </group>
 
