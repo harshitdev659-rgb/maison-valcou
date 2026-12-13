@@ -46,10 +46,11 @@ export function ScrollRig({
             closest = SET_SNAP_POINTS[i];
           }
         }
-        if (minDist > 0.008 && minDist < 0.14) {
+        const inHeroRotationZone = closest === 0 && progress > 0.01 && progress < 0.16;
+        if (!inHeroRotationZone && minDist > 0.008 && minDist < 0.06) {
           lenis.scrollTo(closest * maxScroll, { duration: 0.75 });
         }
-      }, 240);
+      }, 380);
     });
 
     const cancelSnap = () => window.clearTimeout(snapTimer);
