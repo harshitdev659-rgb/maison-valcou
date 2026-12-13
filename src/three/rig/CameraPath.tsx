@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { easing } from 'maath';
 import * as THREE from 'three';
 
 interface CameraPathProps {
@@ -45,7 +46,7 @@ export function CameraPath({
   const pullDir = useRef(new THREE.Vector3());
 
   useFrame((state, delta) => {
-    // Yield camera control to OrbitControls while 360-degree Anatomy inspect mode is active
+    // Yield camera control to OrbitControls while 360-degree inspect mode is active
     if (inspecting) return;
 
     const t = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -90,9 +91,10 @@ export function CameraPath({
       targetPos.current.y += swayY + mouseOffsetY;
     }
 
-    const damp = reducedMotion ? 1 : Math.min(1, delta * 3.8);
-    camera.position.lerp(targetPos.current, damp);
-    smoothLook.current.lerp(targetLook.current, damp);
+    // Damped camera motion via maath (smooth, framerate-independent)
+    const dampTime = reducedMotion ? 0.01 : 0.22;
+    easing.damp3(camera.position, targetPos.current, dampTime, delta);
+    easing.damp3(smoothLook.current, targetLook.current, dampTime, delta);
     camera.lookAt(smoothLook.current);
   });
 

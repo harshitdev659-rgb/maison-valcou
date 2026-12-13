@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { createBrushedMetalTexture, createCasebackTexture } from '../../utils/watchTextures';
 
@@ -7,6 +7,8 @@ interface WatchCaseProps {
   metalness: number;
   roughness: number;
 }
+
+const SCREW_COUNT = 6;
 
 function createFlowingLugGeometry() {
   const shape = new THREE.Shape();
@@ -21,14 +23,20 @@ function createFlowingLugGeometry() {
     bevelEnabled: true,
     bevelThickness: 0.025,
     bevelSize: 0.02,
-    bevelSegments: 3,
-    curveSegments: 16,
+    bevelSegments: 2,
+    curveSegments: 10,
   });
   geo.translate(0, 0, -0.1);
   return geo;
 }
 
-export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
+export const WatchCase = memo(function WatchCase({
+  caseColor,
+  metalness,
+  roughness,
+}: WatchCaseProps) {
+  const screwsRef = useRef<THREE.InstancedMesh>(null);
+
   const caseGeo = useMemo(() => {
     const pts = [
       new THREE.Vector2(1.02, -0.17),
@@ -38,7 +46,7 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
       new THREE.Vector2(1.17, 0.14),
       new THREE.Vector2(1.04, 0.17),
     ];
-    const geo = new THREE.LatheGeometry(pts, 96);
+    const geo = new THREE.LatheGeometry(pts, 48);
     geo.rotateX(Math.PI / 2);
     return geo;
   }, []);
@@ -46,7 +54,6 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
   const lugGeo = useMemo(() => createFlowingLugGeometry(), []);
   const brushedMetal = useMemo(() => createBrushedMetalTexture(), []);
   const casebackEngraving = useMemo(() => createCasebackTexture(), []);
-  const casebackScrews = useMemo(() => Array.from({ length: 6 }, (_, i) => i), []);
 
   const lugConfigs = useMemo(
     () => [
@@ -57,6 +64,19 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
     ],
     []
   );
+
+  useLayoutEffect(() => {
+    if (!screwsRef.current) return;
+    const dummy = new THREE.Object3D();
+    for (let idx = 0; idx < SCREW_COUNT; idx++) {
+      const a = (idx / SCREW_COUNT) * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * 0.96, Math.sin(a) * 0.96, -0.184);
+      dummy.rotation.set(Math.PI / 2, 0, 0);
+      dummy.updateMatrix();
+      screwsRef.current.setMatrixAt(idx, dummy.matrix);
+    }
+    screwsRef.current.instanceMatrix.needsUpdate = true;
+  }, []);
 
   return (
     <group>
@@ -71,7 +91,7 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
       </mesh>
 
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[1.03, 1.03, 0.34, 48, 1, true]} />
+        <cylinderGeometry args={[1.03, 1.03, 0.34, 40, 1, true]} />
         <meshStandardMaterial color="#0D152B" metalness={0.65} roughness={0.32} side={THREE.BackSide} />
       </mesh>
 
@@ -94,17 +114,17 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
       ))}
 
       <mesh position={[0, 1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
+        <cylinderGeometry args={[0.025, 0.025, 0.92, 10]} />
         <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
       </mesh>
       <mesh position={[0, -1.38, -0.08]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.025, 0.025, 0.92, 12]} />
+        <cylinderGeometry args={[0.025, 0.025, 0.92, 10]} />
         <meshStandardMaterial color={caseColor} metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Transparent Sapphire Exhibition Case Back Ring, Engravings, Screws & Glass */}
+      {/* Transparent Sapphire Exhibition Case Back Ring, Engravings, Instanced Screws & Glass */}
       <mesh position={[0, 0, -0.18]}>
-        <ringGeometry args={[0.84, 1.08, 96]} />
+        <ringGeometry args={[0.84, 1.08, 48]} />
         <meshStandardMaterial
           color={caseColor}
           metalness={metalness}
@@ -114,25 +134,16 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
           side={THREE.DoubleSide}
         />
       </mesh>
-      {casebackScrews.map((idx) => {
-        const a = (idx / 6) * Math.PI * 2;
-        return (
-          <mesh
-            key={idx}
-            position={[Math.cos(a) * 0.96, Math.sin(a) * 0.96, -0.184]}
-            rotation={[Math.PI / 2, 0, 0]}
-          >
-            <cylinderGeometry args={[0.025, 0.025, 0.012, 12]} />
-            <meshStandardMaterial color="#8A93A6" metalness={0.94} roughness={0.2} />
-          </mesh>
-        );
-      })}
+      <instancedMesh ref={screwsRef} args={[undefined, undefined, SCREW_COUNT]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.012, 10]} />
+        <meshStandardMaterial color="#8A93A6" metalness={0.94} roughness={0.2} />
+      </instancedMesh>
       <mesh position={[0, 0, -0.19]}>
         <ringGeometry args={[0.8, 0.85, 48]} />
         <meshStandardMaterial color="#D4A27F" metalness={0.92} roughness={0.2} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0, -0.185]}>
-        <circleGeometry args={[0.8, 40]} />
+        <circleGeometry args={[0.8, 36]} />
         <meshPhysicalMaterial
           color="#E8E6E1"
           transparent
@@ -145,4 +156,4 @@ export function WatchCase({ caseColor, metalness, roughness }: WatchCaseProps) {
       </mesh>
     </group>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
@@ -29,8 +29,15 @@ function createDauphineHandGeometry(length: number, width: number) {
 const TEN_TEN_HOUR = -((10 + 10 / 60) / 12) * Math.PI * 2;
 const TEN_TEN_MINUTE = -(10 / 60) * Math.PI * 2;
 const GMT_EIGHTEEN = -(18 / 24) * Math.PI * 2;
+const LOCAL_TZ_OFFSET_MS = new Date().getTimezoneOffset() * 60_000;
+const MS_PER_DAY = 86_400_000;
+const TWO_PI = Math.PI * 2;
 
-export function WatchHands({ archetype, accentColor, nightMode = false }: WatchHandsProps) {
+export const WatchHands = memo(function WatchHands({
+  archetype,
+  accentColor,
+  nightMode = false,
+}: WatchHandsProps) {
   const hourRef = useRef<THREE.Group>(null);
   const minuteRef = useRef<THREE.Group>(null);
   const gmtRef = useRef<THREE.Group>(null);
@@ -38,18 +45,19 @@ export function WatchHands({ archetype, accentColor, nightMode = false }: WatchH
   const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.084), []);
   const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.064), []);
 
-  // Live visitor local time (smooth sweeping seconds + accurate hour, minute, and 24h GMT hands)
+  // Zero-allocation real-time visitor clock math inside useFrame
   useFrame(() => {
-    const now = new Date();
-    const s = now.getSeconds() + now.getMilliseconds() / 1000;
-    const m = now.getMinutes() + s / 60;
-    const h24 = now.getHours() + m / 60;
-    const h12 = (now.getHours() % 12) + m / 60;
+    const localMs = (Date.now() - LOCAL_TZ_OFFSET_MS) % MS_PER_DAY;
+    const totalSec = localMs * 0.001;
+    const s = totalSec % 60;
+    const m = (totalSec / 60) % 60;
+    const h24 = (totalSec / 3600) % 24;
+    const h12 = h24 % 12;
 
-    if (secondRef.current) secondRef.current.rotation.z = -(s / 60) * Math.PI * 2;
-    if (minuteRef.current) minuteRef.current.rotation.z = -(m / 60) * Math.PI * 2;
-    if (hourRef.current) hourRef.current.rotation.z = -(h12 / 12) * Math.PI * 2;
-    if (gmtRef.current) gmtRef.current.rotation.z = -(h24 / 24) * Math.PI * 2;
+    if (secondRef.current) secondRef.current.rotation.z = -(s / 60) * TWO_PI;
+    if (minuteRef.current) minuteRef.current.rotation.z = -(m / 60) * TWO_PI;
+    if (hourRef.current) hourRef.current.rotation.z = -(h12 / 12) * TWO_PI;
+    if (gmtRef.current) gmtRef.current.rotation.z = -(h24 / 24) * TWO_PI;
   });
 
   const lumeColor = nightMode ? '#7CE8C8' : '#F8FAFC';
@@ -129,9 +137,9 @@ export function WatchHands({ archetype, accentColor, nightMode = false }: WatchH
       </group>
 
       <mesh position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.044, 0.044, 0.03, 20]} />
+        <cylinderGeometry args={[0.044, 0.044, 0.03, 18]} />
         <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
       </mesh>
     </group>
   );
-}
+});

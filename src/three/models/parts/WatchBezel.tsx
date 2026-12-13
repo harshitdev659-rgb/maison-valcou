@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
 
@@ -11,7 +11,9 @@ interface WatchBezelProps {
   explodeZ?: number;
 }
 
-export function WatchBezel({
+const GMT_TICKS = 24;
+
+export const WatchBezel = memo(function WatchBezel({
   archetype,
   caseColor,
   accentColor,
@@ -19,7 +21,7 @@ export function WatchBezel({
   roughness,
   explodeZ = 0,
 }: WatchBezelProps) {
-  const gmtTicks = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
+  const ticksRef = useRef<THREE.InstancedMesh>(null);
 
   const bezelGeo = useMemo(() => {
     const pts = [
@@ -30,10 +32,26 @@ export function WatchBezel({
       new THREE.Vector2(1.02, 0.095),
       new THREE.Vector2(1.01, 0.02),
     ];
-    const geo = new THREE.LatheGeometry(pts, 96);
+    const geo = new THREE.LatheGeometry(pts, 48);
     geo.rotateX(Math.PI / 2);
     return geo;
   }, []);
+
+  useLayoutEffect(() => {
+    if (archetype !== 'gmt' || !ticksRef.current) return;
+    const dummy = new THREE.Object3D();
+    for (let tick = 0; tick < GMT_TICKS; tick++) {
+      const angle = (tick / GMT_TICKS) * Math.PI * 2;
+      const r = 1.09;
+      const isMajor = tick % 2 === 0;
+      dummy.position.set(Math.sin(angle) * r, Math.cos(angle) * r, 0.098);
+      dummy.rotation.set(0, 0, -angle);
+      dummy.scale.set(isMajor ? 2.1 : 1, isMajor ? 2 : 1, 1);
+      dummy.updateMatrix();
+      ticksRef.current.setMatrixAt(tick, dummy.matrix);
+    }
+    ticksRef.current.instanceMatrix.needsUpdate = true;
+  }, [archetype]);
 
   return (
     <group position={[0, 0, 0.17 + explodeZ]}>
@@ -47,31 +65,17 @@ export function WatchBezel({
 
       {archetype !== 'gmt' && (
         <mesh position={[0, 0, 0.02]}>
-          <torusGeometry args={[1.01, 0.022, 16, 96]} />
+          <torusGeometry args={[1.01, 0.022, 12, 48]} />
           <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.14} />
         </mesh>
       )}
 
-      {archetype === 'gmt' &&
-        gmtTicks.map((tick) => {
-          const angle = (tick / 24) * Math.PI * 2;
-          const r = 1.09;
-          const isMajor = tick % 2 === 0;
-          return (
-            <mesh
-              key={tick}
-              position={[Math.sin(angle) * r, Math.cos(angle) * r, 0.098]}
-              rotation={[0, 0, -angle]}
-            >
-              <boxGeometry args={[isMajor ? 0.026 : 0.012, isMajor ? 0.07 : 0.035, 0.01]} />
-              <meshStandardMaterial
-                color={tick === 0 ? '#D4A27F' : accentColor}
-                metalness={0.92}
-                roughness={0.2}
-              />
-            </mesh>
-          );
-        })}
+      {archetype === 'gmt' && (
+        <instancedMesh ref={ticksRef} args={[undefined, undefined, GMT_TICKS]}>
+          <boxGeometry args={[0.012, 0.035, 0.01]} />
+          <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />
+        </instancedMesh>
+      )}
     </group>
   );
-}
+});

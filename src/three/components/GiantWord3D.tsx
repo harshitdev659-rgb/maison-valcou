@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Center, Text3D } from '@react-three/drei';
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ interface GiantWord3DProps {
   parallaxY?: number;
 }
 
-export function GiantWord3D({
+export const GiantWord3D = memo(function GiantWord3D({
   word,
   color,
   position = [0, 0.25, -1.85],
@@ -38,7 +38,6 @@ export function GiantWord3D({
     const t = Math.min(1, elapsed / 0.85);
     const eased = 1 - Math.pow(1 - t, 3);
 
-    // Masked upward rise reveal + scroll parallax
     groupRef.current.position.y = position[1] - (1 - eased) * 1.15 + parallaxY;
     groupRef.current.scale.y = Math.max(0.01, eased);
   });
@@ -49,12 +48,12 @@ export function GiantWord3D({
         <Text3D
           font="/fonts/display.typeface.json"
           size={size}
-          height={0.28}
-          curveSegments={10}
+          height={0.26}
+          curveSegments={4}
           bevelEnabled
-          bevelThickness={0.035}
-          bevelSize={0.022}
-          bevelSegments={4}
+          bevelThickness={0.032}
+          bevelSize={0.02}
+          bevelSegments={2}
           letterSpacing={0.06}
         >
           {word}
@@ -69,4 +68,4 @@ export function GiantWord3D({
       </Center>
     </group>
   );
-}
+});

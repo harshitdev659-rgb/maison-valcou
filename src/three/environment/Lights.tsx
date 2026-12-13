@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
@@ -11,7 +11,7 @@ interface LightsProps {
   inspecting: boolean;
 }
 
-export function Lights({
+export const Lights = memo(function Lights({
   lowPowerMode,
   nightMode,
   mouseRef,
@@ -86,7 +86,7 @@ export function Lights({
       <pointLight position={[28, 5, -16]} intensity={20 * dim} distance={24} color="#E8E6E1" />
       <pointLight position={[14, 4.5, -28]} intensity={14 * dim} distance={18} color="#D4A27F" />
 
-      <Environment resolution={lowPowerMode ? 128 : 256}>
+      <Environment resolution={lowPowerMode ? 64 : 128} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 0.8]}>
           <Lightformer
             form="rect"
@@ -113,4 +113,4 @@ export function Lights({
       </Environment>
     </>
   );
-}
+});

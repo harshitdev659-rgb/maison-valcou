@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
 import { createDialTexture, createSunrayBumpTexture } from '../../utils/watchTextures';
@@ -10,7 +10,7 @@ interface WatchDialProps {
   nightMode?: boolean;
 }
 
-export function WatchDial({
+export const WatchDial = memo(function WatchDial({
   archetype,
   dialColor,
   accentColor,
@@ -26,7 +26,7 @@ export function WatchDial({
 
   const sunrayBump = useMemo(() => createSunrayBumpTexture(), []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!instancedRef.current) return;
     const dummy = new THREE.Object3D();
     for (let i = 1; i < 12; i++) {
@@ -80,7 +80,7 @@ export function WatchDial({
         />
       </mesh>
 
-      {/* Instanced 1..11 Baton Indices (glow softly in Night Mode) */}
+      {/* Instanced 1..11 Baton Indices */}
       <instancedMesh ref={instancedRef} args={[undefined, undefined, 11]}>
         <boxGeometry args={[0.024, 0.1, 0.022]} />
         <meshStandardMaterial
@@ -93,4 +93,4 @@ export function WatchDial({
       </instancedMesh>
     </group>
   );
-}
+});

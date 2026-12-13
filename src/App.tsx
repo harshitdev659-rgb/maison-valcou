@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type Lenis from 'lenis';
 import { siteConfig } from './data/siteConfig';
 import { WatchVariant } from './types/watch';
 import { useCinematicMode } from './hooks/useCinematicMode';
@@ -75,33 +76,13 @@ export function App() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  const rawScrollRef = useRef(0);
   const scrollProgressRef = useRef(0);
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     setReady(true);
   }, []);
-
-  // Track active section cleanly from scrollProgressRef without per-frame React re-renders
-  useEffect(() => {
-    let raf = 0;
-    let lastSection = -1;
-    const checkSection = () => {
-      const p = scrollProgressRef.current;
-      const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
-      if (next !== lastSection) {
-        lastSection = next;
-        setActiveSection(next);
-      }
-      if (isCinematic) {
-        const c = cinematicRef.current;
-        scrollProgressRef.current = c.scrollProgress;
-        setActiveModelIdx((prev) => (prev !== c.modelIndex ? c.modelIndex : prev));
-      }
-      raf = requestAnimationFrame(checkSection);
-    };
-    raf = requestAnimationFrame(checkSection);
-    return () => cancelAnimationFrame(raf);
-  }, [cinematicRef, isCinematic]);
 
   useEffect(() => {
     if (!inspecting) return;
@@ -154,7 +135,8 @@ export function App() {
       />
 
       <ScrollRig
-        scrollProgressRef={scrollProgressRef}
+        rawScrollRef={rawScrollRef}
+        lenisRef={lenisRef}
         disabled={isCinematic}
         inspecting={inspecting || compareOpen || inquireModalIdx !== null}
         reducedMotion={prefersReducedMotion}
@@ -162,7 +144,10 @@ export function App() {
 
       <ErrorBoundary fallback={<StaticFallback />}>
         <AtelierScene
+          rawScrollRef={rawScrollRef}
           scrollProgressRef={scrollProgressRef}
+          lenisRef={lenisRef}
+          cinematicRef={cinematicRef}
           mouseRef={mouseRef}
           activeModelIdx={activeModelIdx}
           activeVariantIdx={activeVariantIdx}
@@ -173,6 +158,7 @@ export function App() {
           onHoverPart={setHoveredPartId}
           onInspectWatch={openInspect}
           onSectionChange={setActiveSection}
+          onCinematicModelChange={setActiveModelIdx}
           onFormReadyChange={setFormReady}
           lowPowerMode={lowPowerMode}
           onLowPowerDetected={() => setLowFpsDetected(true)}

@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { easing } from 'maath';
 import * as THREE from 'three';
 import { WatchModel, WatchVariant } from '../../types/watch';
 import { WatchCase } from './parts/WatchCase';
@@ -21,7 +22,7 @@ interface ProceduralWatchProps {
   nightMode?: boolean;
 }
 
-export function ProceduralWatch({
+export const ProceduralWatch = memo(function ProceduralWatch({
   model,
   variant,
   mouseRef,
@@ -34,18 +35,8 @@ export function ProceduralWatch({
 
   useFrame((_, delta) => {
     if (rootRef.current && !reducedMotion && !isCinematic) {
-      const targetRotY = mouseRef.current.x * 0.25;
-      const targetRotX = -mouseRef.current.y * 0.18;
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(
-        rootRef.current.rotation.y,
-        targetRotY,
-        Math.min(1, delta * 5)
-      );
-      rootRef.current.rotation.x = THREE.MathUtils.lerp(
-        rootRef.current.rotation.x,
-        targetRotX,
-        Math.min(1, delta * 5)
-      );
+      easing.damp(rootRef.current.rotation, 'y', mouseRef.current.x * 0.25, 0.18, delta);
+      easing.damp(rootRef.current.rotation, 'x', -mouseRef.current.y * 0.18, 0.18, delta);
     }
   });
 
@@ -96,4 +87,4 @@ export function ProceduralWatch({
       <WatchCrystal lowPowerMode={lowPowerMode} />
     </group>
   );
-}
+});

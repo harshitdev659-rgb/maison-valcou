@@ -1,6 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { AdaptiveDpr, PerformanceMonitor, Preload } from '@react-three/drei';
+import type Lenis from 'lenis';
+import { easing } from 'maath';
+import type { CinematicTimelineState } from '../../hooks/useCinematicMode';
+import { ShaderWarmup } from '../utils/ShaderWarmup';
 import { Fog } from '../environment/Fog';
 import { Floor } from '../environment/Floor';
 import { Lights } from '../environment/Lights';
@@ -16,11 +20,51 @@ declare global {
   }
 }
 
-function SceneTelemetry({ onSectionChange }: { onSectionChange: (idx: number) => void }) {
+interface SceneSyncProps {
+  rawScrollRef: React.MutableRefObject<number>;
+  scrollProgressRef: React.MutableRefObject<number>;
+  lenisRef: React.MutableRefObject<Lenis | null>;
+  isCinematic: boolean;
+  cinematicRef: React.MutableRefObject<CinematicTimelineState>;
+  onSectionChange: (idx: number) => void;
+  onCinematicModelChange: (idx: number) => void;
+}
+
+function SceneTelemetryAndSync({
+  rawScrollRef,
+  scrollProgressRef,
+  lenisRef,
+  isCinematic,
+  cinematicRef,
+  onSectionChange,
+  onCinematicModelChange,
+}: SceneSyncProps) {
   const frames = useRef(0);
   const accTime = useRef(0);
+  const lastSection = useRef(-1);
+  const lastCinematicModel = useRef(-1);
 
   useFrame(({ gl }, delta) => {
+    // Sync Lenis directly with R3F's render loop and damp scroll with maath
+    if (isCinematic) {
+      const c = cinematicRef.current;
+      easing.damp(scrollProgressRef, 'current', c.scrollProgress, 0.14, delta);
+      if (c.modelIndex !== lastCinematicModel.current) {
+        lastCinematicModel.current = c.modelIndex;
+        onCinematicModelChange(c.modelIndex);
+      }
+    } else {
+      lenisRef.current?.raf(performance.now());
+      easing.damp(scrollProgressRef, 'current', rawScrollRef.current, 0.12, delta);
+    }
+
+    const p = scrollProgressRef.current;
+    const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
+    if (next !== lastSection.current) {
+      lastSection.current = next;
+      onSectionChange(next);
+    }
+
     if (delta > 0.25) return;
     frames.current += 1;
     accTime.current += delta;
@@ -37,13 +81,14 @@ function SceneTelemetry({ onSectionChange }: { onSectionChange: (idx: number) =>
     }
   });
 
-  // Unused prop guard handled by parent; keep clean
-  void onSectionChange;
   return null;
 }
 
 interface AtelierSceneProps {
+  rawScrollRef: React.MutableRefObject<number>;
   scrollProgressRef: React.MutableRefObject<number>;
+  lenisRef: React.MutableRefObject<Lenis | null>;
+  cinematicRef: React.MutableRefObject<CinematicTimelineState>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
   activeModelIdx: number;
   activeVariantIdx: number;
@@ -54,6 +99,7 @@ interface AtelierSceneProps {
   onHoverPart: (id: string | null) => void;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onSectionChange: (idx: number) => void;
+  onCinematicModelChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
   lowPowerMode: boolean;
   onLowPowerDetected: () => void;
@@ -64,7 +110,10 @@ interface AtelierSceneProps {
 }
 
 export function AtelierScene({
+  rawScrollRef,
   scrollProgressRef,
+  lenisRef,
+  cinematicRef,
   mouseRef,
   activeModelIdx,
   activeVariantIdx,
@@ -75,6 +124,7 @@ export function AtelierScene({
   onHoverPart,
   onInspectWatch,
   onSectionChange,
+  onCinematicModelChange,
   onFormReadyChange,
   lowPowerMode,
   onLowPowerDetected,
@@ -103,7 +153,15 @@ export function AtelierScene({
         <Suspense fallback={null}>
           <AdaptiveDpr pixelated />
           <PerformanceMonitor onDecline={onLowPowerDetected} />
-          <SceneTelemetry onSectionChange={onSectionChange} />
+          <SceneTelemetryAndSync
+            rawScrollRef={rawScrollRef}
+            scrollProgressRef={scrollProgressRef}
+            lenisRef={lenisRef}
+            isCinematic={isCinematic}
+            cinematicRef={cinematicRef}
+            onSectionChange={onSectionChange}
+            onCinematicModelChange={onCinematicModelChange}
+          />
 
           <Fog
             scrollProgressRef={scrollProgressRef}
@@ -175,6 +233,7 @@ export function AtelierScene({
             onFormReadyChange={onFormReadyChange}
           />
 
+          <ShaderWarmup />
           <Preload all />
         </Suspense>
       </Canvas>

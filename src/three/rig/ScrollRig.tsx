@@ -1,71 +1,71 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SET_SNAP_POINTS } from './navigation';
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface ScrollRigProps {
-  scrollProgressRef: React.MutableRefObject<number>;
+  rawScrollRef: React.MutableRefObject<number>;
+  lenisRef: React.MutableRefObject<Lenis | null>;
   disabled: boolean;
   inspecting: boolean;
   reducedMotion: boolean;
 }
 
 export function ScrollRig({
-  scrollProgressRef,
+  rawScrollRef,
+  lenisRef,
   disabled,
   inspecting,
   reducedMotion,
 }: ScrollRigProps) {
-  const lenisRef = useRef<Lenis | null>(null);
-
   useEffect(() => {
     if (disabled) return;
 
     const lenis = new Lenis({
-      duration: reducedMotion ? 0.2 : 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: reducedMotion ? 1 : 0.085,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
 
-    lenis.on('scroll', ScrollTrigger.update);
+    let snapTimer = 0;
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    lenis.on('scroll', () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      rawScrollRef.current = progress;
 
-    const trigger = ScrollTrigger.create({
-      trigger: '#atelier-scroll-track',
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      snap: reducedMotion
-        ? undefined
-        : {
-            snapTo: SET_SNAP_POINTS,
-            duration: { min: 0.55, max: 0.9 },
-            delay: 0.2,
-            ease: 'power2.inOut',
-          },
-      onUpdate: (self) => {
-        scrollProgressRef.current = self.progress;
-      },
+      if (reducedMotion) return;
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(() => {
+        if (lenisRef.current !== lenis) return;
+        let closest = SET_SNAP_POINTS[0];
+        let minDist = Infinity;
+        for (let i = 0; i < SET_SNAP_POINTS.length; i++) {
+          const d = Math.abs(progress - SET_SNAP_POINTS[i]);
+          if (d < minDist) {
+            minDist = d;
+            closest = SET_SNAP_POINTS[i];
+          }
+        }
+        if (minDist > 0.008 && minDist < 0.18) {
+          lenis.scrollTo(closest * maxScroll, { duration: 0.75 });
+        }
+      }, 240);
     });
 
+    const cancelSnap = () => window.clearTimeout(snapTimer);
+    window.addEventListener('wheel', cancelSnap, { passive: true });
+    window.addEventListener('touchstart', cancelSnap, { passive: true });
+
     return () => {
-      trigger.kill();
-      gsap.ticker.remove(tick);
+      window.clearTimeout(snapTimer);
+      window.removeEventListener('wheel', cancelSnap);
+      window.removeEventListener('touchstart', cancelSnap);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [disabled, reducedMotion, scrollProgressRef]);
+  }, [disabled, lenisRef, rawScrollRef, reducedMotion]);
 
-  // Lock page scroll while in Anatomy 360 inspect mode
+  // Lock page scroll while in modal or 360 inspect mode
   useEffect(() => {
     if (inspecting) {
       document.body.style.overflow = 'hidden';
@@ -77,7 +77,7 @@ export function ScrollRig({
     return () => {
       document.body.style.overflow = '';
     };
-  }, [inspecting]);
+  }, [inspecting, lenisRef]);
 
   return null;
 }
