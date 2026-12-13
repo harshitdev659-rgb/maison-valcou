@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { siteConfig } from '../../data/siteConfig';
 import { WatchVariant } from '../../types/watch';
+import { MagneticButton } from '../ui/MagneticButton';
 
 const DIAL_OPTIONS = [
   { label: 'Midnight Sapphire', color: '#0E1B3D' },
@@ -24,7 +25,8 @@ const STRAP_OPTIONS = [
 ];
 
 interface CollectionOverlayProps {
-  visible: boolean;
+  activeSection: number;
+  inspecting: boolean;
   activeModelIdx: number;
   activeVariantIdx: number;
   customVariantOverride: Partial<WatchVariant> | null;
@@ -37,7 +39,8 @@ interface CollectionOverlayProps {
 }
 
 export function CollectionOverlay({
-  visible,
+  activeSection,
+  inspecting,
   activeModelIdx,
   activeVariantIdx,
   customVariantOverride,
@@ -50,6 +53,10 @@ export function CollectionOverlay({
 }: CollectionOverlayProps) {
   const touchStartX = useRef<number | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
+
+  const visible = activeSection === 2 && !inspecting;
+  const leaving = activeSection > 2;
+  const waitingBelow = activeSection < 2;
 
   const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
   const baseVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
@@ -86,23 +93,30 @@ export function CollectionOverlay({
       aria-hidden={!visible}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 transition-opacity duration-300 md:px-10 md:pb-5 md:pt-22 ${
+      style={{
+        perspective: '1200px',
+        transform: leaving
+          ? 'perspective(1200px) translate3d(0, -110px, 0) rotateX(24deg) scale(0.88)'
+          : waitingBelow
+            ? 'perspective(1200px) translate3d(0, 90px, 0) rotateX(-12deg) scale(0.95)'
+            : 'perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
+      }}
+      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:px-10 md:pb-5 md:pt-22 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       {/* Top Heading + Arrows + Compare */}
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-        <p className="font-mono-tech text-[10px]" style={{ color: accent }}>
+        <p className="font-mono-tech text-[10px] transition-colors duration-500" style={{ color: accent }}>
           {siteConfig.collection.eyebrow}
         </p>
         <div className={`flex items-center gap-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
-          <button
-            type="button"
+          <MagneticButton
             onClick={onOpenCompare}
-            className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3.5 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-all hover:border-[#D4A27F] hover:text-[#D4A27F]"
+            className="whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3.5 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_16px_rgba(212,162,127,0.3)]"
           >
             Compare All 3
-          </button>
+          </MagneticButton>
           <button
             type="button"
             aria-label="Previous watch"
@@ -301,20 +315,18 @@ export function CollectionOverlay({
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-              <button
-                type="button"
+              <MagneticButton
                 onClick={() => onInspectWatch(activeModelIdx, activeVariantIdx)}
-                className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#D4A27F] transition-all duration-200 hover:scale-[1.02] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_16px_rgba(212,162,127,0.3)]"
+                className="whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#D4A27F] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_18px_rgba(212,162,127,0.35)]"
               >
                 Inspect 360°
-              </button>
-              <button
-                type="button"
+              </MagneticButton>
+              <MagneticButton
                 onClick={() => onOpenInquire(activeModelIdx)}
-                className="cursor-pointer whitespace-nowrap rounded-full border border-[#D4A27F] bg-transparent px-5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-all duration-200 hover:scale-[1.02] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_18px_rgba(212,162,127,0.4)]"
+                className="whitespace-nowrap rounded-full border border-[#D4A27F] bg-transparent px-5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_22px_rgba(212,162,127,0.45)]"
               >
                 {siteConfig.collection.ctaLabel}
-              </button>
+              </MagneticButton>
             </div>
           </div>
         </div>

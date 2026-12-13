@@ -1,4 +1,5 @@
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
 import { WATCH_SPECS, mm } from '../../../data/watchSpecs';
@@ -10,6 +11,7 @@ interface WatchStrapProps {
   strapColor: string;
   buckleColor: string;
   strapType: 'leather' | 'bracelet';
+  reducedMotion?: boolean;
 }
 
 const STITCHES_PER_BORDER = 28;
@@ -46,8 +48,16 @@ export const WatchStrap = memo(function WatchStrap({
   strapColor,
   buckleColor,
   strapType,
+  reducedMotion = false,
 }: WatchStrapProps) {
+  const swayGroupRef = useRef<THREE.Group>(null);
   const stitchesRef = useRef<THREE.InstancedMesh>(null);
+
+  useFrame((state) => {
+    if (!swayGroupRef.current || reducedMotion) return;
+    // Subtle organic idle pendulum sway keeping spring-bar collars anchored cleanly
+    swayGroupRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.35) * 0.011;
+  });
   const holesRef = useRef<THREE.InstancedMesh>(null);
   const outerLeftLinksRef = useRef<THREE.InstancedMesh>(null);
   const centerLinksRef = useRef<THREE.InstancedMesh>(null);
@@ -214,7 +224,7 @@ export const WatchStrap = memo(function WatchStrap({
   if (isBracelet) {
     const totalLinks = LINK_COUNT_PER_HALF * 2;
     return (
-      <group>
+      <group ref={swayGroupRef}>
         {/* Solid Fitted Curved End-Links seated seamlessly between lugs around both spring bars */}
         {[1, -1].map((sy) => (
           <group key={sy} position={[0, sy * (springY - mm(0.8)), springZ]} rotation={[sy * 0.35, 0, 0]}>
@@ -265,7 +275,7 @@ export const WatchStrap = memo(function WatchStrap({
   }
 
   return (
-    <group>
+    <group ref={swayGroupRef}>
       {/* Spring-Bar Fitted Leather Collars wrapping seamlessly around both spring bars */}
       {[1, -1].map((sy) => (
         <mesh

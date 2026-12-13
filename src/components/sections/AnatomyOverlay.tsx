@@ -1,27 +1,35 @@
-import { X } from 'lucide-react';
+import { Layers, X } from 'lucide-react';
 import { siteConfig } from '../../data/siteConfig';
+import { MagneticButton } from '../ui/MagneticButton';
 
 interface AnatomyOverlayProps {
-  visible: boolean;
+  activeSection: number;
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
   hoveredPartId: string | null;
+  exploded: boolean;
+  onToggleExplode: () => void;
   onEnterInspect: () => void;
   onExitInspect: () => void;
   onSelectHotspot: (id: string | null) => void;
 }
 
 export function AnatomyOverlay({
-  visible,
+  activeSection,
   inspectTarget,
   selectedHotspotId,
   hoveredPartId,
+  exploded,
+  onToggleExplode,
   onEnterInspect,
   onExitInspect,
   onSelectHotspot,
 }: AnatomyOverlayProps) {
   const inspecting = inspectTarget !== null;
+  const visible = activeSection === 1;
   const active = visible || inspecting;
+  const leaving = !inspecting && activeSection > 1;
+  const waitingBelow = !inspecting && activeSection < 1;
 
   const model =
     siteConfig.watches[inspectTarget?.modelIdx ?? 0] ?? siteConfig.watches[0];
@@ -34,7 +42,17 @@ export function AnatomyOverlay({
     <section
       aria-label="Movement Anatomy"
       aria-hidden={!active}
-      className={`pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 transition-opacity duration-300 md:px-14 ${
+      style={{
+        perspective: '1200px',
+        transform: inspecting
+          ? 'translate3d(0, 0, 0) scale(1)'
+          : leaving
+            ? 'perspective(1200px) translate3d(0, -110px, 0) rotateX(24deg) scale(0.88)'
+            : waitingBelow
+              ? 'perspective(1200px) translate3d(0, 90px, 0) rotateX(-12deg) scale(0.95)'
+              : 'perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
+      }}
+      className={`pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:px-14 ${
         active ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -52,17 +70,20 @@ export function AnatomyOverlay({
               Hover a part for details · {siteConfig.anatomy.hint}
             </p>
             <div className="mt-5">
-              <button
-                type="button"
+              <MagneticButton
                 onClick={onEnterInspect}
-                className="cursor-pointer rounded-full border border-[#D4A27F] bg-[#07070A]/75 px-6 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_22px_rgba(212,162,127,0.4)]"
+                className="rounded-full border border-[#D4A27F] bg-[#07070A]/75 px-6 py-2.5 font-mono-tech text-[10px] text-[#E8E6E1] shadow-[0_6px_20px_rgba(0,0,0,0.4)] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_24px_rgba(212,162,127,0.45)]"
               >
                 Inspect 360°
-              </button>
+              </MagneticButton>
             </div>
           </div>
         ) : (
-          <div className={`flex w-full items-start justify-between gap-4 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+          <div
+            className={`flex w-full items-start justify-between gap-4 ${
+              active ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+          >
             <div>
               <p className="font-mono-tech text-[10px] text-[#D4A27F]">
                 {model.reference} · {model.diameter} · {model.price}
@@ -74,20 +95,34 @@ export function AnatomyOverlay({
                 {variant.name} · Drag to rotate · Scroll to zoom
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onExitInspect}
-              aria-label="Close 360 view"
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-all hover:bg-[#D4A27F] hover:text-[#07070A]"
-            >
-              <X className="h-3.5 w-3.5" />
-              <span>Esc</span>
-            </button>
+
+            <div className="flex items-center gap-2.5">
+              <MagneticButton
+                onClick={onToggleExplode}
+                className={`flex items-center gap-1.5 rounded-full border px-4 py-2 font-mono-tech text-[10px] ${
+                  exploded
+                    ? 'border-[#D4A27F] bg-[#D4A27F] text-[#07070A] shadow-[0_0_20px_rgba(212,162,127,0.45)]'
+                    : 'border-[#D4A27F]/70 bg-[#07070A]/90 text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_18px_rgba(212,162,127,0.3)]'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>{exploded ? 'Assemble' : 'Explode'}</span>
+              </MagneticButton>
+
+              <MagneticButton
+                onClick={onExitInspect}
+                ariaLabel="Close 360 view"
+                className="flex items-center gap-2 rounded-full border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_20px_rgba(212,162,127,0.4)]"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>Esc</span>
+              </MagneticButton>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Hover-Only Anatomy Label (outside 360° mode, zero dots) */}
+      {/* Hover-Only Anatomy Label (shown only while hovering a watch part; zero dots) */}
       {!inspecting && hoveredHotspot && (
         <div className="mx-auto w-full max-w-7xl">
           <div className="w-full max-w-xs border-l-2 border-[#D4A27F] bg-[#07070A]/88 px-4 py-3 backdrop-blur-md">
@@ -99,7 +134,7 @@ export function AnatomyOverlay({
         </div>
       )}
 
-      {/* Left-Side Text Menu & Active Part Description in 360° View */}
+      {/* Left-Side Text Menu & Hover-Only / Selected Part Description in 360° View */}
       {inspecting && (
         <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-end gap-4 md:flex-row md:items-end md:justify-between">
           <nav
@@ -134,11 +169,13 @@ export function AnatomyOverlay({
             )}
           </nav>
 
-          {activeHotspot && (
+          {(hoveredHotspot || activeHotspot) && (
             <div className="pointer-events-auto w-full max-w-sm border border-[#D4A27F]/40 bg-[#07070A]/92 px-5 py-4 backdrop-blur-md">
-              <p className="font-mono-tech text-[10px] text-[#D4A27F]">{activeHotspot.label}</p>
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">
+                {(hoveredHotspot ?? activeHotspot)!.label}
+              </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#E8E6E1]">
-                {activeHotspot.description}
+                {(hoveredHotspot ?? activeHotspot)!.description}
               </p>
             </div>
           )}

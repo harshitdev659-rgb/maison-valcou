@@ -61,6 +61,7 @@ export function App() {
   } | null>(null);
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
   const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
+  const [exploded, setExploded] = useState(false);
   const [nightMode, setNightMode] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -90,6 +91,7 @@ export function App() {
       if (e.key === 'Escape') {
         setInspectTarget(null);
         setSelectedHotspotId(null);
+        setExploded(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -99,11 +101,13 @@ export function App() {
   const openInspect = (modelIdx: number, variantIdx: number) => {
     setInspectTarget({ modelIdx, variantIdx });
     setSelectedHotspotId(null);
+    setExploded(false);
   };
 
   const exitInspect = () => {
     setInspectTarget(null);
     setSelectedHotspotId(null);
+    setExploded(false);
   };
 
   const lowPowerMode = isCompact || lowFpsDetected;
@@ -154,6 +158,7 @@ export function App() {
           customVariantOverride={customVariantOverride}
           inspectTarget={inspectTarget}
           selectedHotspotId={selectedHotspotId}
+          exploded={exploded}
           onEnterInspect={() => openInspect(0, 0)}
           onHoverPart={setHoveredPartId}
           onInspectWatch={openInspect}
@@ -172,18 +177,21 @@ export function App() {
       {/* Flat HTML/CSS Overlays for Hero, Anatomy & Collection */}
       {!isCinematic && (
         <>
-          <HeroOverlay visible={activeSection === 0 && !inspecting} />
+          <HeroOverlay activeSection={activeSection} inspecting={inspecting} />
           <AnatomyOverlay
-            visible={activeSection === 1}
+            activeSection={activeSection}
             inspectTarget={inspectTarget}
             selectedHotspotId={selectedHotspotId}
             hoveredPartId={hoveredPartId}
+            exploded={exploded}
+            onToggleExplode={() => setExploded((v) => !v)}
             onEnterInspect={() => openInspect(0, 0)}
             onExitInspect={exitInspect}
             onSelectHotspot={setSelectedHotspotId}
           />
           <CollectionOverlay
-            visible={activeSection === 2 && !inspecting}
+            activeSection={activeSection}
+            inspecting={inspecting}
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             customVariantOverride={customVariantOverride}
@@ -223,10 +231,17 @@ export function App() {
       {/* Scroll Track (400vh = equal 100vh spacing between Home, Anatomy, Collection, Contact) */}
       {!isCinematic && <div id="atelier-scroll-track" className="h-[400vh] w-full" aria-hidden="true" />}
 
-      {/* Flat HTML/CSS Contact Overlay (Final Stop) */}
+      {/* Flat HTML/CSS Contact Overlay (Final Stop with 0.9s stacked-deck entry) */}
       <div
         aria-hidden={!(formReady && !isCinematic && !inspecting)}
-        className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16 transition-opacity duration-300 ${
+        style={{
+          perspective: '1200px',
+          transform:
+            formReady && !isCinematic && !inspecting
+              ? 'perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1)'
+              : 'perspective(1200px) translate3d(0, 90px, 0) rotateX(-12deg) scale(0.95)',
+        }}
+        className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           formReady && !isCinematic && !inspecting ? 'opacity-100' : 'opacity-0'
         }`}
       >

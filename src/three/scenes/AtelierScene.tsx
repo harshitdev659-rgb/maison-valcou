@@ -59,6 +59,10 @@ function SceneTelemetryAndSync({
     }
 
     const p = scrollProgressRef.current;
+    // Fast layer parallax variable for Hero supporting text (zero React state re-render)
+    if (p <= 0.28) {
+      document.documentElement.style.setProperty('--hero-fast', (p / 0.25).toFixed(3));
+    }
     const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
     if (next !== lastSection.current) {
       lastSection.current = next;
@@ -99,6 +103,7 @@ interface AtelierSceneProps {
   customVariantOverride: Partial<import('../../types/watch').WatchVariant> | null;
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   selectedHotspotId: string | null;
+  exploded: boolean;
   onEnterInspect: () => void;
   onHoverPart: (id: string | null) => void;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
@@ -124,6 +129,7 @@ export function AtelierScene({
   customVariantOverride,
   inspectTarget,
   selectedHotspotId,
+  exploded,
   onEnterInspect,
   onHoverPart,
   onInspectWatch,
@@ -152,7 +158,7 @@ export function AtelierScene({
         frameloop={tabHidden ? 'never' : 'always'}
         dpr={[1, 1.5]}
         camera={{ position: [0, 1.2, 6.6], fov: 38, near: 0.1, far: 70 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, powerPreference: 'high-performance', localClippingEnabled: true }}
       >
         <Suspense fallback={null}>
           <AdaptiveDpr pixelated />
@@ -208,6 +214,7 @@ export function AtelierScene({
             inspectTarget={inspectTarget}
             customVariantOverride={customVariantOverride}
             selectedHotspotId={selectedHotspotId}
+            exploded={exploded}
             onEnterInspect={onEnterInspect}
             onHoverPart={onHoverPart}
             lowPowerMode={lowPowerMode}

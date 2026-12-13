@@ -8,6 +8,7 @@ interface WatchHandsProps {
   archetype: WatchArchetype;
   accentColor: string;
   nightMode?: boolean;
+  sweepIntro?: boolean;
 }
 
 // Dress: Tapered faceted Dauphine blade
@@ -85,11 +86,13 @@ export const WatchHands = memo(function WatchHands({
   archetype,
   accentColor,
   nightMode = false,
+  sweepIntro = false,
 }: WatchHandsProps) {
   const hourRef = useRef<THREE.Group>(null);
   const minuteRef = useRef<THREE.Group>(null);
   const gmtRef = useRef<THREE.Group>(null);
   const secondRef = useRef<THREE.Group>(null);
+  const mountTimeRef = useRef<number | null>(null);
 
   const spec = WATCH_SPECS[archetype];
   const dialR = mm(spec.dialRadiusMm);
@@ -116,19 +119,38 @@ export const WatchHands = memo(function WatchHands({
     };
   }, [archetype, dialR]);
 
-  // Zero-allocation real-time visitor clock math inside useFrame
-  useFrame(() => {
+  // Zero-allocation real-time visitor clock with intro sweep and mechanical 1Hz ticking second hand
+  useFrame((state) => {
+    if (mountTimeRef.current === null) {
+      mountTimeRef.current = state.clock.elapsedTime;
+    }
     const localMs = (Date.now() - LOCAL_TZ_OFFSET_MS) % MS_PER_DAY;
     const totalSec = localMs * 0.001;
-    const s = totalSec % 60;
+    const rawS = totalSec % 60;
+    const tickedS = Math.floor(rawS) + Math.pow(rawS - Math.floor(rawS), 10);
     const m = (totalSec / 60) % 60;
     const h24 = (totalSec / 3600) % 24;
     const h12 = h24 % 12;
 
-    if (secondRef.current) secondRef.current.rotation.z = -(s / 60) * TWO_PI;
-    if (minuteRef.current) minuteRef.current.rotation.z = -(m / 60) * TWO_PI;
-    if (hourRef.current) hourRef.current.rotation.z = -(h12 / 12) * TWO_PI;
-    if (gmtRef.current) gmtRef.current.rotation.z = -(h24 / 24) * TWO_PI;
+    const targetSec = -(tickedS / 60) * TWO_PI;
+    const targetMin = -(m / 60) * TWO_PI;
+    const targetHour = -(h12 / 12) * TWO_PI;
+    const targetGmt = -(h24 / 24) * TWO_PI;
+
+    let blend = 1;
+    if (sweepIntro) {
+      const elapsed = state.clock.elapsedTime - mountTimeRef.current;
+      const t = Math.min(1, elapsed / 1.45);
+      blend = 1 - Math.pow(1 - t, 3);
+    }
+
+    if (secondRef.current) secondRef.current.rotation.z = targetSec * blend;
+    if (minuteRef.current)
+      minuteRef.current.rotation.z = TEN_TEN_MINUTE + (targetMin - TEN_TEN_MINUTE) * blend;
+    if (hourRef.current)
+      hourRef.current.rotation.z = TEN_TEN_HOUR + (targetHour - TEN_TEN_HOUR) * blend;
+    if (gmtRef.current)
+      gmtRef.current.rotation.z = GMT_EIGHTEEN + (targetGmt - GMT_EIGHTEEN) * blend;
   });
 
   const lumeColor = nightMode ? '#7CE8C8' : '#E8E6E1';

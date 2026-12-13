@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { easing } from 'maath';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
@@ -12,6 +13,7 @@ interface AnatomySetProps {
   inspectTarget: { modelIdx: number; variantIdx: number } | null;
   customVariantOverride?: Partial<import('../../types/watch').WatchVariant> | null;
   selectedHotspotId: string | null;
+  exploded: boolean;
   onEnterInspect: () => void;
   onHoverPart: (id: string | null) => void;
   lowPowerMode: boolean;
@@ -29,6 +31,7 @@ export function AnatomySet({
   inspectTarget,
   customVariantOverride,
   selectedHotspotId,
+  exploded,
   onEnterInspect,
   onHoverPart,
   lowPowerMode,
@@ -56,7 +59,7 @@ export function AnatomySet({
     : baseVariant;
   const hotspots = siteConfig.anatomy.hotspots;
 
-  // Position camera cleanly on inspect entry and fly smoothly to hotspots
+  // Ease camera smoothly into 360 inspect view & fly to selected parts
   useEffect(() => {
     if (!inspecting) {
       flyingRef.current = false;
@@ -68,7 +71,8 @@ export function AnatomySet({
     const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.6 : 5.2);
     if (!wasInspecting.current) {
       wasInspecting.current = true;
-      camera.position.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.08, fullZ);
+      // Start slightly offset from Anatomy view so camera eases smoothly into Inspect 360°
+      camera.position.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.45, fullZ + 1.8);
       if (controlsRef.current) {
         controlsRef.current.target.copy(ANATOMY_ORIGIN);
         controlsRef.current.update();
@@ -106,16 +110,8 @@ export function AnatomySet({
     if (deckRef.current && !inspecting && !reducedMotion) {
       const offset = (p - 1 / 3) / 0.25;
       const absOff = Math.min(1, Math.abs(offset));
-      deckRef.current.rotation.x = THREE.MathUtils.lerp(
-        deckRef.current.rotation.x,
-        offset * 0.42,
-        Math.min(1, delta * 5)
-      );
-      deckRef.current.position.y = THREE.MathUtils.lerp(
-        deckRef.current.position.y,
-        offset * 1.15,
-        Math.min(1, delta * 5)
-      );
+      easing.damp(deckRef.current.rotation, 'x', offset * 0.42, 0.18, delta);
+      easing.damp(deckRef.current.position, 'y', offset * 1.15, 0.18, delta);
       deckRef.current.scale.setScalar(1 - absOff * 0.14);
     } else if (deckRef.current) {
       deckRef.current.rotation.x = 0;
@@ -123,14 +119,14 @@ export function AnatomySet({
       deckRef.current.scale.setScalar(1);
     }
 
-    // Smooth camera glide to selected part or full-watch inspect view
+    // Damped camera ease-in / hotspot flight via maath
     if (inspecting && flyingRef.current && controlsRef.current) {
-      const damp = Math.min(1, delta * 5.2);
-      camera.position.lerp(desiredCam.current, damp);
-      controlsRef.current.target.lerp(desiredTarget.current, damp);
+      const dampTime = reducedMotion ? 0.01 : 0.22;
+      easing.damp3(camera.position, desiredCam.current, dampTime, delta);
+      easing.damp3(controlsRef.current.target, desiredTarget.current, dampTime, delta);
       controlsRef.current.update();
 
-      if (camera.position.distanceTo(desiredCam.current) < 0.03) {
+      if (camera.position.distanceTo(desiredCam.current) < 0.025) {
         flyingRef.current = false;
       }
     }
@@ -144,7 +140,7 @@ export function AnatomySet({
           target={[14, 1.25, -10]}
           enablePan={false}
           enableDamping
-          dampingFactor={0.08}
+          dampingFactor={0.07}
           minDistance={1.9}
           maxDistance={6.8}
           onStart={() => {
@@ -183,30 +179,9 @@ export function AnatomySet({
             reducedMotion={reducedMotion}
             isCinematic={isCinematic || inspecting}
             nightMode={nightMode}
+            exploded={inspecting && exploded}
+            onHoverPart={!isCinematic ? onHoverPart : undefined}
           />
-
-          {/* Invisible hover hit-zones for hover-only Anatomy labels (zero visible dots) */}
-          {!inspecting &&
-            !isCinematic &&
-            hotspots.map((spot) => (
-              <mesh
-                key={spot.id}
-                position={spot.anchor}
-                visible={false}
-                onPointerOver={(e) => {
-                  e.stopPropagation();
-                  document.body.style.cursor = 'pointer';
-                  onHoverPart(spot.id);
-                }}
-                onPointerOut={(e) => {
-                  e.stopPropagation();
-                  onHoverPart(null);
-                }}
-              >
-                <sphereGeometry args={[0.38, 8, 8]} />
-                <meshBasicMaterial transparent opacity={0} />
-              </mesh>
-            ))}
         </group>
       </group>
     </group>

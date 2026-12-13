@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { easing } from 'maath';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
@@ -30,12 +31,13 @@ export function HeroSet({
   nightMode,
 }: HeroSetProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const deckRef = useRef<THREE.Group>(null);
   const watchGroupRef = useRef<THREE.Group>(null);
   const wordWrapRef = useRef<THREE.Group>(null);
   const heroModel = siteConfig.watches[0];
   const heroVariant = heroModel.variants[0];
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const p = scrollProgressRef.current;
     const isVisible = p < 0.25 && !inspecting;
     if (rootRef.current) {
@@ -43,74 +45,85 @@ export function HeroSet({
     }
     if (!isVisible) return;
 
-    // Intro assembly & scroll-driven 120-degree Y rotation + depth parallax
     const introT = reducedMotion ? 1 : Math.min(1, state.clock.elapsedTime / 1.35);
     const introEase = 1 - Math.pow(1 - introT, 3);
     const heroProgress = THREE.MathUtils.clamp(p / 0.25, 0, 1);
 
+    // Stacked-deck perspective tilt-back & slide up when leaving Hero
+    if (deckRef.current && !reducedMotion) {
+      const leaveT = THREE.MathUtils.clamp((p - 0.08) / 0.17, 0, 1);
+      easing.damp(deckRef.current.rotation, 'x', leaveT * 0.42, 0.18, delta);
+      easing.damp(deckRef.current.position, 'y', leaveT * 1.1, 0.18, delta);
+      deckRef.current.scale.setScalar(1 - leaveT * 0.14);
+    }
+
     if (watchGroupRef.current) {
       const baseScale = isPortrait ? 0.54 : 0.72;
-      watchGroupRef.current.scale.setScalar(baseScale * (0.88 + 0.12 * introEase));
-      watchGroupRef.current.position.y = 0.22 - (1 - introEase) * 0.25;
+      const idleFloat = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.35) * 0.045;
+      watchGroupRef.current.scale.setScalar(baseScale * (0.9 + 0.1 * introEase));
+      watchGroupRef.current.position.y = 0.22 - (1 - introEase) * 0.2 + idleFloat;
       watchGroupRef.current.rotation.y = -0.15 + heroProgress * ((120 * Math.PI) / 180);
     }
 
     if (wordWrapRef.current) {
-      wordWrapRef.current.position.y = heroProgress * 0.55;
+      wordWrapRef.current.position.y = heroProgress * 0.45;
     }
   });
 
   return (
     <group ref={rootRef} position={[0, 1.15, 0]}>
-      {/* Giant extruded 3D wordmark behind the centered watch */}
-      <group ref={wordWrapRef}>
-        <GiantWord3D
-          word="VALCOU"
-          color={nightMode ? '#8A93A6' : '#E8E6E1'}
-          position={[0, isPortrait ? 0.85 : 0.42, -1.75]}
-          size={isPortrait ? 0.46 : 1.38}
+      <group ref={deckRef}>
+        {/* Giant extruded 3D wordmark behind the centered watch */}
+        <group ref={wordWrapRef}>
+          <GiantWord3D
+            word="VALCOU"
+            color={nightMode ? '#8A93A6' : '#E8E6E1'}
+            position={[0, isPortrait ? 0.85 : 0.42, -1.75]}
+            size={isPortrait ? 0.46 : 1.38}
+          />
+        </group>
+
+        {/* Centered large watch in FRONT of "VALCOU" so lower case/strap overlaps letters */}
+        <group
+          ref={watchGroupRef}
+          position={[0, 0.22, 0.25]}
+          rotation={[0.04, -0.15, 0]}
+          scale={isPortrait ? 0.54 : 0.72}
+          onClick={(e) => {
+            if (isCinematic || inspecting) return;
+            e.stopPropagation();
+            onInspectWatch(0, 0);
+          }}
+          onPointerOver={() => {
+            if (!isCinematic && !inspecting) {
+              document.body.style.cursor = 'pointer';
+            }
+          }}
+          onPointerOut={() => {
+            if (!inspecting) {
+              document.body.style.cursor = 'auto';
+            }
+          }}
+        >
+          <ProceduralWatch
+            model={heroModel}
+            variant={heroVariant}
+            mouseRef={mouseRef}
+            lowPowerMode={lowPowerMode}
+            reducedMotion={reducedMotion}
+            isCinematic={isCinematic}
+            nightMode={nightMode}
+            assembleIntro
+          />
+        </group>
+
+        {/* Glossy dark circular platform with thin engraved rose-gold lines */}
+        <WatchPlatform
+          position={[0, isPortrait ? -1.65 : -1.95, 0.25]}
+          accentColor="#D4A27F"
+          radius={isPortrait ? 1.25 : 1.65}
         />
       </group>
-
-      {/* Centered large watch in FRONT of "VALCOU" so lower case/strap overlaps letters */}
-      <group
-        ref={watchGroupRef}
-        position={[0, 0.22, 0.25]}
-        rotation={[0.04, -0.15, 0]}
-        scale={isPortrait ? 0.54 : 0.72}
-        onClick={(e) => {
-          if (isCinematic || inspecting) return;
-          e.stopPropagation();
-          onInspectWatch(0, 0);
-        }}
-        onPointerOver={() => {
-          if (!isCinematic && !inspecting) {
-            document.body.style.cursor = 'pointer';
-          }
-        }}
-        onPointerOut={() => {
-          if (!inspecting) {
-            document.body.style.cursor = 'auto';
-          }
-        }}
-      >
-        <ProceduralWatch
-          model={heroModel}
-          variant={heroVariant}
-          mouseRef={mouseRef}
-          lowPowerMode={lowPowerMode}
-          reducedMotion={reducedMotion}
-          isCinematic={isCinematic}
-          nightMode={nightMode}
-        />
-      </group>
-
-      {/* Glossy dark circular platform with thin engraved rose-gold lines */}
-      <WatchPlatform
-        position={[0, isPortrait ? -1.65 : -1.95, 0.25]}
-        accentColor="#D4A27F"
-        radius={isPortrait ? 1.25 : 1.65}
-      />
     </group>
   );
 }

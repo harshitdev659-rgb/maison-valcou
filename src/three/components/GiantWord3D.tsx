@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Center, Text3D } from '@react-three/drei';
 import * as THREE from 'three';
@@ -29,17 +29,23 @@ export const GiantWord3D = memo(function GiantWord3D({
     startTimeRef.current = null;
   }
 
+  // Horizon clipping plane masks letters as they rise from below
+  const clipPlane = useMemo(
+    () => new THREE.Plane(new THREE.Vector3(0, 1, 0), -(position[1] - size * 0.56)),
+    [position, size]
+  );
+
   useFrame((state) => {
     if (!groupRef.current) return;
     if (startTimeRef.current === null) {
       startTimeRef.current = state.clock.elapsedTime;
     }
     const elapsed = Math.max(0, state.clock.elapsedTime - startTimeRef.current - revealDelay);
-    const t = Math.min(1, elapsed / 0.85);
+    const t = Math.min(1, elapsed / 0.95);
     const eased = 1 - Math.pow(1 - t, 3);
 
-    groupRef.current.position.y = position[1] - (1 - eased) * 1.15 + parallaxY;
-    groupRef.current.scale.y = Math.max(0.01, eased);
+    clipPlane.constant = -(position[1] + parallaxY - size * 0.56);
+    groupRef.current.position.y = position[1] - (1 - eased) * (size * 1.15) + parallaxY;
   });
 
   return (
@@ -63,6 +69,7 @@ export const GiantWord3D = memo(function GiantWord3D({
             roughness={0.24}
             emissive={color}
             emissiveIntensity={0.14}
+            clippingPlanes={[clipPlane]}
           />
         </Text3D>
       </Center>
