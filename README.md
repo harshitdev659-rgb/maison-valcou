@@ -1,25 +1,36 @@
-# Maison Valcou — Haute Horlogerie Genève
+# Maison Valcou — Interactive 3D Horology Showcase
 
-An editorial, WebGL-driven luxury mechanical watch showcase built with **Vite, React, TypeScript, Three.js (`@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`), GSAP + ScrollTrigger, Lenis, and Tailwind CSS**.
+Award-grade luxury timepiece showcase built with React Three Fiber, Three.js, Lenis, TypeScript, and Tailwind CSS.
 
-> Concept demo — fictional horological showcase.
+## Quick Start
 
-## Key Features
-- **Procedural 3D Timepieces**: Built modularly in `src/three/models/parts/` (`WatchCase`, `WatchBezel`, `WatchCrown`, `WatchDial`, `WatchMovement`, `WatchHands`, `WatchCrystal`, `WatchStrap`) with real-time `Date()` hands and mouse-reactive tilt.
-- **Scroll-Choreographed Exploded View**: Smooth axial separation of 6 watch layers synchronized with technical callouts.
-- **3 Hero Models & Curated Variants**: *Valcou Régulateur 38*, *Valcou Squelette 09*, and *Valcou Méridien GMT*, each with 3 case/dial/strap material variants.
-- **Custom GLSL Shader**: Liquid burnished-copper & racing-green alloy study (`src/three/shaders/liquidCopper.glsl.ts`).
-- **Adaptive Performance**: Reflective glass fallback on mobile/low-power devices, clamped DPR, and an automatic `FpsGuard` that steps down effects if frame rate drops.
-- **Instagram 9:16 `?cinematic` Mode**: Append `?cinematic` to the URL to hide UI/cursor/scrollbars and play a 25-second loopable camera & assembly sequence.
-
-## Re-Skinning for Clients
-All brand copy, collections, watch references, variant colors, testimonials, and contact details live in [`src/data/siteConfig.ts`](src/data/siteConfig.ts), and palette/typography tokens live in [`src/styles/tokens.css`](src/styles/tokens.css).
-
-## Commands
 ```bash
 npm install
-npm run dev
-npm run lint
-npm run build
-npm run preview
+npm run dev       # Start local dev server
+npm run lint      # ESLint + strict type rules
+npm run build     # TypeScript check + Vite production bundle
 ```
+
+Append `?cinematic` to the URL (e.g. `https://maison-valcou.vercel.app/?cinematic`) or press **F** on desktop to enter the 22-second automatic 9:16-ready Film Mode tour.
+
+---
+
+## Re-Skinning via `src/data/siteConfig.ts` Only
+
+All brand identity, navigation labels, copy, chapter titles, watch editions, live materials presets, pricing, concierge address, and `?cinematic` captions live in one typed file:
+
+- [`src/data/siteConfig.ts`](src/data/siteConfig.ts)
+
+To re-skin this showcase for another luxury maison or watch line without editing React or Three.js components:
+
+1. **Brand & Atelier Info** — Update `brand.name`, `brand.city`, `contact.atelierAddress`, `contact.atelierHours`, and `footer.note`.
+2. **Hero & Narrative Copy** — Edit `hero.*`, `craftsmanship.*` (macro step titles, descriptions, and camera focus offsets), `anatomy.*`, and `wayfinding.chapters`.
+3. **Timepieces, Finishes & Themes** — Edit any watch inside `watches[]`:
+   - `name`, `reference`, `caliber`, `diameter`, `powerReserve`, `price`, `description`
+   - `archetype` (`'dress' | 'skeleton' | 'gmt'`)
+   - `theme` (`giantWord`, backdrop hex `bgColor`, `accentColor`)
+   - `variants[]` (`caseColor`, `caseMetalness`, `caseRoughness`, `dialColor`, `accentColor`, `strapColor`, `strapType`)
+4. **Colors & Typography** — Update CSS palette tokens in [`src/styles/tokens.css`](src/styles/tokens.css) and `<title>` / Open Graph metadata in [`index.html`](index.html).
+5. **Social Card & Favicon** — Replace [`public/og-preview.png`](public/og-preview.png) (`1200×630`) and [`public/favicon.svg`](public/favicon.svg).
+
+Physical millimeter dimensions (case profile, lug curvature, crystal dome, hands, indices, strap loop, GMT bezel) live cleanly in [`src/data/watchSpecs.ts`](src/data/watchSpecs.ts).

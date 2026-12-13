@@ -8,10 +8,14 @@ export const siteConfig: SiteConfig = {
   nav: {
     links: [
       { label: 'Home', href: '#home' },
+      { label: 'Craft', href: '#craftsmanship' },
       { label: 'Anatomy', href: '#anatomy' },
       { label: 'Collection', href: '#collection' },
       { label: 'Contact', href: '#contact' },
     ],
+  },
+  wayfinding: {
+    chapters: ['Measured Light', 'Craftsmanship', 'Anatomy', 'Collection & Materials', 'Private Viewing'],
   },
   hero: {
     eyebrow: 'Geneva · Caliber MV-09',
@@ -19,10 +23,45 @@ export const siteConfig: SiteConfig = {
     subtitle: 'Hand-finished mechanical horology sculpted in rose gold, sapphire, and obsidian.',
     ctaLabel: 'Explore the collection',
   },
+  craftsmanship: {
+    eyebrow: 'Swiss Finishing · 02',
+    title: 'Crafted at close quarters.',
+    subtitle: 'Every bevel, radial sunray stroke, and hand-stitched curve is finished to catch subtle atelier light.',
+    details: [
+      {
+        id: 'dial',
+        step: '01',
+        label: 'Sunray Dial',
+        title: 'Radial Sunray & Applied Batons',
+        description: 'Multi-pass brushed lacquer dial paired with faceted rose-gold indices and a crisp railway minute track.',
+        cameraOffset: [-0.45, 0.32, 2.35],
+        lookOffset: [0, 0.14, 0.08],
+      },
+      {
+        id: 'crown',
+        step: '02',
+        label: 'Knurled Crown',
+        title: 'Fluted 18k Rose Gold Crown',
+        description: '32-flute knurled profile nested flush against brushed case flanks and curved stepped lugs.',
+        cameraOffset: [2.15, 0.2, 1.55],
+        lookOffset: [0.85, 0.02, 0],
+      },
+      {
+        id: 'stitching',
+        step: '03',
+        label: 'Saddle Stitching',
+        title: 'Tapered Calfskin & Ecru Stitch',
+        description: 'Continuous curved calfskin strap anchored directly to spring bars with hand-waxed saddle seams.',
+        cameraOffset: [1.55, -1.05, 1.65],
+        lookOffset: [0.1, -1.0, -0.35],
+      },
+    ],
+  },
   anatomy: {
     eyebrow: 'Movement Anatomy',
     title: 'Precision, up close.',
-    hint: 'Click the watch to inspect 360°',
+    hintDesktop: 'Hover a part or click to inspect 360°',
+    hintTouch: 'Tap Inspect 360° to explore every layer',
     hotspots: [
       {
         id: 'dial',
@@ -67,8 +106,9 @@ export const siteConfig: SiteConfig = {
     ],
   },
   collection: {
-    eyebrow: 'The Collection',
-    variantLabel: 'Finish',
+    eyebrow: 'Atelier Collection',
+    materialsTitle: 'Live Materials',
+    variantLabel: 'Edition',
     ctaLabel: 'Inquire',
   },
   watches: [
@@ -229,7 +269,9 @@ export const siteConfig: SiteConfig = {
   contact: {
     eyebrow: 'Private Viewing',
     title: 'Request an Appointment',
-    subtitle: 'Private allocations arranged in Geneva or by courier presentation.',
+    subtitle: 'Private allocations arranged in Geneva or by insured courier presentation.',
+    atelierAddress: 'Rue du Rhône 42, 1204 Geneva',
+    atelierHours: 'Mon–Sat · 10:00–18:00 CET',
     form: {
       nameLabel: 'Full Name',
       namePlaceholder: 'Your name',
@@ -238,20 +280,28 @@ export const siteConfig: SiteConfig = {
       modelLabel: 'Reference',
       submitLabel: 'Send Inquiry',
       successTitle: 'Inquiry Received',
-      successBody: 'Our Geneva team will respond within twenty-four hours.',
+      successBody: 'Our Geneva concierge will respond within twenty-four hours.',
       resetLabel: 'New Inquiry',
     },
   },
   footer: {
     note: '© 2026 Maison Valcou · Geneva · Concept website, demo only',
   },
+  notFound: {
+    eyebrow: 'Maison Valcou · Archive',
+    title: 'Salon Not Found',
+    body: 'The requested horological reference or gallery path does not exist in our Geneva atelier.',
+    ctaLabel: 'Return to Atelier',
+  },
   cinematic: {
     captions: {
       hook: 'MAISON VALCOU · GENEVA',
       hero: 'MEASURED LIGHT',
+      craftsmanship: 'FINISHING · DIAL · CROWN · CALFSKIN',
       anatomy: 'PRECISION, UP CLOSE',
       collection: 'THE SLIM · THE SKELETON · THE MERIDIAN GMT',
     },
-    pausedHint: 'Film Mode · Press F to Exit',
+    pausedHint: 'Film Mode · Press F or Click to Exit',
+    touchPausedHint: 'Film Mode · Tap Screen to Exit',
   },
 };

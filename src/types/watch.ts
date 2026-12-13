@@ -41,6 +41,16 @@ export interface InspectHotspot {
   targetPos: [number, number, number];
 }
 
+export interface CraftsmanshipDetail {
+  id: 'dial' | 'crown' | 'stitching';
+  step: string;
+  label: string;
+  title: string;
+  description: string;
+  cameraOffset: [number, number, number];
+  lookOffset: [number, number, number];
+}
+
 export interface SiteConfig {
   brand: {
     name: string;
@@ -49,20 +59,31 @@ export interface SiteConfig {
   nav: {
     links: { label: string; href: string }[];
   };
+  wayfinding: {
+    chapters: string[];
+  };
   hero: {
     eyebrow: string;
     headline: string;
     subtitle: string;
     ctaLabel: string;
   };
+  craftsmanship: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    details: CraftsmanshipDetail[];
+  };
   anatomy: {
     eyebrow: string;
     title: string;
-    hint: string;
+    hintDesktop: string;
+    hintTouch: string;
     hotspots: InspectHotspot[];
   };
   collection: {
     eyebrow: string;
+    materialsTitle: string;
     variantLabel: string;
     ctaLabel: string;
   };
@@ -71,6 +92,8 @@ export interface SiteConfig {
     eyebrow: string;
     title: string;
     subtitle: string;
+    atelierAddress: string;
+    atelierHours: string;
     form: {
       nameLabel: string;
       namePlaceholder: string;
@@ -86,13 +109,21 @@ export interface SiteConfig {
   footer: {
     note: string;
   };
+  notFound: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    ctaLabel: string;
+  };
   cinematic: {
     captions: {
       hook: string;
       hero: string;
+      craftsmanship: string;
       anatomy: string;
       collection: string;
     };
     pausedHint: string;
+    touchPausedHint: string;
   };
 }

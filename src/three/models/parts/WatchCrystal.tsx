@@ -35,14 +35,15 @@ export const WatchCrystal = memo(function WatchCrystal({
       <mesh position={[0, 0, offsetZ]} rotation={[Math.PI / 2, 0, 0]}>
         <sphereGeometry args={[sphereR, 48, 16, 0, Math.PI * 2, 0, thetaLen]} />
         <meshPhysicalMaterial
-          color="#E8E6E1"
+          color="#DCE4F5"
           transparent
-          opacity={0.14}
-          roughness={0.03}
-          metalness={0.08}
-          clearcoat={1}
-          clearcoatRoughness={0.03}
-          reflectivity={0.95}
+          opacity={0.075}
+          roughness={0.055}
+          metalness={0.05}
+          clearcoat={0.9}
+          clearcoatRoughness={0.07}
+          reflectivity={0.82}
+          envMapIntensity={1.1}
           depthWrite={false}
           side={THREE.FrontSide}
         />

@@ -2,10 +2,12 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { easing } from 'maath';
 import * as THREE from 'three';
+import { siteConfig } from '../../data/siteConfig';
 
 interface CameraPathProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
+  craftIndex: number;
   isPortrait: boolean;
   isCinematic: boolean;
   reducedMotion: boolean;
@@ -18,13 +20,15 @@ interface CameraKeyframe {
   look: [number, number, number];
 }
 
-// Smooth camera stops: dwell on Hero during parallax/120° watch turn (0..0.15), then glide to Anatomy/Collection/Contact
-const KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.2, 6.6], look: [0, 1.05, 0] },                // Home Start
-  { t: 0.15, pos: [0, 1.22, 6.35], look: [0, 1.08, 0] },             // Home Parallax End (centered while watch rotates 120°)
-  { t: 1 / 3, pos: [14.0, 1.32, -3.5], look: [14.0, 1.15, -10] },    // Anatomy
-  { t: 2 / 3, pos: [28.0, 1.75, -12.6], look: [28.0, 0.72, -22] },   // Collection
-  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },     // Contact
+const CRAFT_ORIGIN: [number, number, number] = [10, 1.25, -8];
+
+const BASE_KEYFRAMES: CameraKeyframe[] = [
+  { t: 0.0, pos: [0, 1.22, 6.6], look: [0, 1.05, 0] },                // 01 Home Start
+  { t: 0.11, pos: [0, 1.24, 6.3], look: [0, 1.08, 0] },                // 01 Home Crown Sweep End
+  { t: 0.25, pos: [9.55, 1.57, -5.65], look: [10, 1.39, -7.92] },      // 02 Craftsmanship Macro
+  { t: 0.5, pos: [20.0, 1.32, -9.7], look: [20.0, 1.2, -16] },         // 03 Anatomy
+  { t: 0.75, pos: [30.0, 1.72, -14.8], look: [30.0, 0.88, -24] },      // 04 Collection & Materials
+  { t: 1.0, pos: [16.0, 1.5, -27.2], look: [16.0, 1.22, -34] },        // 05 Contact
 ];
 
 function smoothstep(t: number): number {
@@ -35,6 +39,7 @@ function smoothstep(t: number): number {
 export function CameraPath({
   scrollProgressRef,
   mouseRef,
+  craftIndex,
   isPortrait,
   isCinematic,
   reducedMotion,
@@ -47,53 +52,69 @@ export function CameraPath({
   const pullDir = useRef(new THREE.Vector3());
 
   useFrame((state, delta) => {
-    // Yield camera control to OrbitControls while 360-degree inspect mode is active
     if (inspecting) return;
 
     const t = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+    const activeCraft =
+      siteConfig.craftsmanship.details[craftIndex] ?? siteConfig.craftsmanship.details[0];
 
-    let k0 = KEYFRAMES[0];
-    let k1 = KEYFRAMES[KEYFRAMES.length - 1];
-    for (let i = 0; i < KEYFRAMES.length - 1; i++) {
-      if (t >= KEYFRAMES[i].t && t <= KEYFRAMES[i + 1].t) {
-        k0 = KEYFRAMES[i];
-        k1 = KEYFRAMES[i + 1];
+    const craftPos: [number, number, number] = [
+      CRAFT_ORIGIN[0] + activeCraft.cameraOffset[0],
+      CRAFT_ORIGIN[1] + activeCraft.cameraOffset[1],
+      CRAFT_ORIGIN[2] + activeCraft.cameraOffset[2],
+    ];
+    const craftLook: [number, number, number] = [
+      CRAFT_ORIGIN[0] + activeCraft.lookOffset[0],
+      CRAFT_ORIGIN[1] + activeCraft.lookOffset[1],
+      CRAFT_ORIGIN[2] + activeCraft.lookOffset[2],
+    ];
+
+    let k0 = BASE_KEYFRAMES[0];
+    let k1 = BASE_KEYFRAMES[BASE_KEYFRAMES.length - 1];
+    for (let i = 0; i < BASE_KEYFRAMES.length - 1; i++) {
+      if (t >= BASE_KEYFRAMES[i].t && t <= BASE_KEYFRAMES[i + 1].t) {
+        k0 = BASE_KEYFRAMES[i];
+        k1 = BASE_KEYFRAMES[i + 1];
         break;
       }
     }
+
+    const k0Pos = Math.abs(k0.t - 0.25) < 0.01 ? craftPos : k0.pos;
+    const k1Pos = Math.abs(k1.t - 0.25) < 0.01 ? craftPos : k1.pos;
+    const k0Look = Math.abs(k0.t - 0.25) < 0.01 ? craftLook : k0.look;
+    const k1Look = Math.abs(k1.t - 0.25) < 0.01 ? craftLook : k1.look;
 
     const span = Math.max(0.0001, k1.t - k0.t);
     const alpha = smoothstep((t - k0.t) / span);
 
     targetPos.current.set(
-      THREE.MathUtils.lerp(k0.pos[0], k1.pos[0], alpha),
-      THREE.MathUtils.lerp(k0.pos[1], k1.pos[1], alpha),
-      THREE.MathUtils.lerp(k0.pos[2], k1.pos[2], alpha)
+      THREE.MathUtils.lerp(k0Pos[0], k1Pos[0], alpha),
+      THREE.MathUtils.lerp(k0Pos[1], k1Pos[1], alpha),
+      THREE.MathUtils.lerp(k0Pos[2], k1Pos[2], alpha)
     );
     targetLook.current.set(
-      THREE.MathUtils.lerp(k0.look[0], k1.look[0], alpha),
-      THREE.MathUtils.lerp(k0.look[1], k1.look[1], alpha),
-      THREE.MathUtils.lerp(k0.look[2], k1.look[2], alpha)
+      THREE.MathUtils.lerp(k0Look[0], k1Look[0], alpha),
+      THREE.MathUtils.lerp(k0Look[1], k1Look[1], alpha),
+      THREE.MathUtils.lerp(k0Look[2], k1Look[2], alpha)
     );
 
     if (isPortrait) {
       pullDir.current.copy(targetPos.current).sub(targetLook.current).normalize();
-      targetPos.current.addScaledVector(pullDir.current, 3.0);
+      targetPos.current.addScaledVector(pullDir.current, 2.75);
     }
 
     if (!reducedMotion) {
       const time = state.clock.elapsedTime;
-      const swayX = Math.sin(time * 0.45) * 0.035;
-      const swayY = Math.cos(time * 0.38) * 0.025;
-      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.14;
-      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.08;
+      const swayX = Math.sin(time * 0.42) * 0.03;
+      const swayY = Math.cos(time * 0.35) * 0.022;
+      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.12;
+      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.07;
 
       targetPos.current.x += swayX + mouseOffsetX;
       targetPos.current.y += swayY + mouseOffsetY;
     }
 
-    // Damped camera motion via maath (smooth, framerate-independent)
-    const dampTime = reducedMotion ? 0.01 : 0.22;
+    const dampTime = reducedMotion ? 0.01 : 0.24;
     easing.damp3(camera.position, targetPos.current, dampTime, delta);
     easing.damp3(smoothLook.current, targetLook.current, dampTime, delta);
     camera.lookAt(smoothLook.current);

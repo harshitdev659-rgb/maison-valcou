@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
+import { LightCone } from '../components/LightCone';
 
 interface AnatomySetProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -23,7 +24,7 @@ interface AnatomySetProps {
   nightMode: boolean;
 }
 
-const ANATOMY_ORIGIN = new THREE.Vector3(14, 1.25, -10);
+const ANATOMY_ORIGIN = new THREE.Vector3(20, 1.25, -16);
 
 export function AnatomySet({
   scrollProgressRef,
@@ -68,7 +69,7 @@ export function AnatomySet({
     }
     onHoverPart(null);
 
-    const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.6 : 5.2);
+    const fullZ = ANATOMY_ORIGIN.z + (isPortrait ? 6.8 : 5.4);
     if (!wasInspecting.current) {
       wasInspecting.current = true;
       // Start slightly offset from Anatomy view so camera eases smoothly into Inspect 360°
@@ -92,7 +93,7 @@ export function AnatomySet({
         ANATOMY_ORIGIN.z + spot.targetPos[2]
       );
     } else {
-      desiredCam.current.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.08, fullZ);
+      desiredCam.current.set(ANATOMY_ORIGIN.x, ANATOMY_ORIGIN.y + 0.04, fullZ);
       desiredTarget.current.copy(ANATOMY_ORIGIN);
     }
     flyingRef.current = true;
@@ -100,7 +101,7 @@ export function AnatomySet({
 
   useFrame((_, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = Math.abs(p - 1 / 3) < 0.29 || inspecting;
+    const isVisible = (p >= 0.31 && p <= 0.69) || inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
@@ -108,11 +109,11 @@ export function AnatomySet({
 
     // Stacked-deck perspective tilt & slide transition when entering/leaving Anatomy
     if (deckRef.current && !inspecting && !reducedMotion) {
-      const offset = (p - 1 / 3) / 0.25;
+      const offset = (p - 0.5) / 0.2;
       const absOff = Math.min(1, Math.abs(offset));
-      easing.damp(deckRef.current.rotation, 'x', offset * 0.42, 0.18, delta);
-      easing.damp(deckRef.current.position, 'y', offset * 1.15, 0.18, delta);
-      deckRef.current.scale.setScalar(1 - absOff * 0.14);
+      easing.damp(deckRef.current.rotation, 'x', offset * 0.38, 0.18, delta);
+      easing.damp(deckRef.current.position, 'y', offset * 1.0, 0.18, delta);
+      deckRef.current.scale.setScalar(1 - absOff * 0.12);
     } else if (deckRef.current) {
       deckRef.current.rotation.x = 0;
       deckRef.current.position.y = 0;
@@ -133,16 +134,25 @@ export function AnatomySet({
   });
 
   return (
-    <group ref={rootRef} position={[14, 1.25, -10]}>
+    <group ref={rootRef} position={[20, 1.25, -16]}>
+      {!nightMode && !lowPowerMode && !inspecting && (
+        <LightCone
+          position={[isPortrait ? 0 : 0.72, 1.8, 0]}
+          height={5.0}
+          bottomRadius={1.9}
+          color="#D4A27F"
+          opacity={0.07}
+        />
+      )}
       {inspecting && (
         <OrbitControls
           ref={controlsRef}
-          target={[14, 1.25, -10]}
+          target={[20, 1.25, -16]}
           enablePan={false}
           enableDamping
           dampingFactor={0.07}
           minDistance={1.9}
-          maxDistance={6.8}
+          maxDistance={7.0}
           onStart={() => {
             flyingRef.current = false;
           }}
@@ -151,9 +161,9 @@ export function AnatomySet({
 
       <group ref={deckRef}>
         <group
-          position={[inspecting || isPortrait ? 0 : 0.72, isPortrait && !inspecting ? -0.22 : 0, 0]}
+          position={[inspecting || isPortrait ? 0 : 0.72, isPortrait && !inspecting ? -0.1 : 0, 0]}
           rotation={[0.04, inspecting ? 0 : 0.18, 0]}
-          scale={inspecting ? (isPortrait ? 0.64 : 0.78) : isPortrait ? 0.45 : 0.62}
+          scale={inspecting ? (isPortrait ? 0.56 : 0.74) : isPortrait ? 0.45 : 0.64}
           onClick={(e) => {
             if (isCinematic || inspecting) return;
             e.stopPropagation();

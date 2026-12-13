@@ -41,9 +41,9 @@ export const WatchPlatform = memo(function WatchPlatform({
       <mesh>
         <cylinderGeometry args={[radius, radius * 1.04, 0.14, 48]} />
         <meshStandardMaterial
-          color="#0A0E1A"
-          metalness={0.78}
-          roughness={0.14}
+          color="#090C16"
+          metalness={0.62}
+          roughness={0.28}
         />
       </mesh>
 

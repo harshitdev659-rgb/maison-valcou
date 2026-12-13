@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { SET_SNAP_POINTS } from './navigation';
+import { registerScrollHandler, SET_SNAP_POINTS } from './navigation';
 
 interface ScrollRigProps {
   rawScrollRef: React.MutableRefObject<number>;
@@ -18,15 +18,27 @@ export function ScrollRig({
   reducedMotion,
 }: ScrollRigProps) {
   useEffect(() => {
-    if (disabled) return;
+    if (disabled) {
+      registerScrollHandler(null);
+      return;
+    }
 
     const lenis = new Lenis({
-      lerp: reducedMotion ? 1 : 0.085,
+      lerp: reducedMotion ? 1 : 0.09,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
 
     let snapTimer = 0;
+
+    registerScrollHandler((progress: number) => {
+      window.clearTimeout(snapTimer);
+      const clamped = Math.min(1, Math.max(0, progress));
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      lenis.scrollTo(maxScroll * clamped, {
+        duration: reducedMotion ? 0.05 : 0.9,
+      });
+    });
 
     lenis.on('scroll', () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -46,11 +58,11 @@ export function ScrollRig({
             closest = SET_SNAP_POINTS[i];
           }
         }
-        const inHeroRotationZone = closest === 0 && progress > 0.01 && progress < 0.16;
-        if (!inHeroRotationZone && minDist > 0.008 && minDist < 0.06) {
+        const inHeroRotationZone = closest === 0 && progress > 0.01 && progress < 0.13;
+        if (!inHeroRotationZone && minDist > 0.008 && minDist < 0.055) {
           lenis.scrollTo(closest * maxScroll, { duration: 0.75 });
         }
-      }, 380);
+      }, 360);
     });
 
     const cancelSnap = () => window.clearTimeout(snapTimer);
@@ -58,6 +70,7 @@ export function ScrollRig({
     window.addEventListener('touchstart', cancelSnap, { passive: true });
 
     return () => {
+      registerScrollHandler(null);
       window.clearTimeout(snapTimer);
       window.removeEventListener('wheel', cancelSnap);
       window.removeEventListener('touchstart', cancelSnap);

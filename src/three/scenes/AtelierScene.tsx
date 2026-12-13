@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { AdaptiveDpr, PerformanceMonitor, Preload } from '@react-three/drei';
 import type Lenis from 'lenis';
 import { easing } from 'maath';
+import * as THREE from 'three';
 import type { CinematicTimelineState } from '../../hooks/useCinematicMode';
 import { ShaderWarmup } from '../utils/ShaderWarmup';
 import { Fog } from '../environment/Fog';
@@ -10,6 +11,7 @@ import { Floor } from '../environment/Floor';
 import { Lights } from '../environment/Lights';
 import { CameraPath } from '../rig/CameraPath';
 import { HeroSet } from './HeroSet';
+import { CraftsmanshipSet } from './CraftsmanshipSet';
 import { AnatomySet } from './AnatomySet';
 import { CollectionSet } from './CollectionSet';
 import { ContactSet } from './ContactSet';
@@ -28,6 +30,7 @@ interface SceneSyncProps {
   cinematicRef: React.MutableRefObject<CinematicTimelineState>;
   onSectionChange: (idx: number) => void;
   onCinematicModelChange: (idx: number) => void;
+  onCinematicCraftChange: (idx: number) => void;
 }
 
 function SceneTelemetryAndSync({
@@ -38,14 +41,15 @@ function SceneTelemetryAndSync({
   cinematicRef,
   onSectionChange,
   onCinematicModelChange,
+  onCinematicCraftChange,
 }: SceneSyncProps) {
   const frames = useRef(0);
   const accTime = useRef(0);
   const lastSection = useRef(-1);
   const lastCinematicModel = useRef(-1);
+  const lastCinematicCraft = useRef(-1);
 
   useFrame(({ gl }, delta) => {
-    // Sync Lenis directly with R3F's render loop and damp scroll with maath
     if (isCinematic) {
       const c = cinematicRef.current;
       easing.damp(scrollProgressRef, 'current', c.scrollProgress, 0.14, delta);
@@ -53,17 +57,22 @@ function SceneTelemetryAndSync({
         lastCinematicModel.current = c.modelIndex;
         onCinematicModelChange(c.modelIndex);
       }
+      if (c.craftIndex !== lastCinematicCraft.current) {
+        lastCinematicCraft.current = c.craftIndex;
+        onCinematicCraftChange(c.craftIndex);
+      }
     } else {
       lenisRef.current?.raf(performance.now());
       easing.damp(scrollProgressRef, 'current', rawScrollRef.current, 0.12, delta);
     }
 
     const p = scrollProgressRef.current;
-    // Fast layer parallax variable for Hero supporting text (zero React state re-render)
-    if (p <= 0.2) {
-      document.documentElement.style.setProperty('--hero-fast', Math.min(1, p / 0.16).toFixed(3));
+    document.documentElement.style.setProperty('--scroll-progress', Math.max(0.02, p).toFixed(3));
+    if (p <= 0.16) {
+      document.documentElement.style.setProperty('--hero-fast', Math.min(1, p / 0.11).toFixed(3));
     }
-    const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
+
+    const next = p < 0.14 ? 0 : p < 0.375 ? 1 : p < 0.625 ? 2 : p < 0.875 ? 3 : 4;
     if (next !== lastSection.current) {
       lastSection.current = next;
       onSectionChange(next);
@@ -108,7 +117,9 @@ interface AtelierSceneProps {
   onHoverPart: (id: string | null) => void;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   onSectionChange: (idx: number) => void;
+  craftIndex: number;
   onCinematicModelChange: (idx: number) => void;
+  onCinematicCraftChange: (idx: number) => void;
   onFormReadyChange: (ready: boolean) => void;
   lowPowerMode: boolean;
   onLowPowerDetected: () => void;
@@ -134,7 +145,9 @@ export function AtelierScene({
   onHoverPart,
   onInspectWatch,
   onSectionChange,
+  craftIndex,
   onCinematicModelChange,
+  onCinematicCraftChange,
   onFormReadyChange,
   lowPowerMode,
   onLowPowerDetected,
@@ -157,8 +170,14 @@ export function AtelierScene({
       <Canvas
         frameloop={tabHidden ? 'never' : 'always'}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 1.2, 6.6], fov: 38, near: 0.1, far: 70 }}
-        gl={{ antialias: true, powerPreference: 'high-performance', localClippingEnabled: true }}
+        camera={{ position: [0, 1.22, 6.6], fov: 38, near: 0.1, far: 70 }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          localClippingEnabled: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+        }}
       >
         <Suspense fallback={null}>
           <AdaptiveDpr pixelated />
@@ -171,6 +190,7 @@ export function AtelierScene({
             cinematicRef={cinematicRef}
             onSectionChange={onSectionChange}
             onCinematicModelChange={onCinematicModelChange}
+            onCinematicCraftChange={onCinematicCraftChange}
           />
 
           <Fog
@@ -190,6 +210,7 @@ export function AtelierScene({
           <CameraPath
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            craftIndex={craftIndex}
             isPortrait={isPortrait}
             isCinematic={isCinematic}
             reducedMotion={reducedMotion}
@@ -205,6 +226,17 @@ export function AtelierScene({
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
             isPortrait={isPortrait}
+            nightMode={nightMode}
+          />
+
+          <CraftsmanshipSet
+            scrollProgressRef={scrollProgressRef}
+            mouseRef={mouseRef}
+            craftIndex={craftIndex}
+            inspecting={inspecting}
+            lowPowerMode={lowPowerMode}
+            reducedMotion={reducedMotion}
+            isCinematic={isCinematic}
             nightMode={nightMode}
           />
 

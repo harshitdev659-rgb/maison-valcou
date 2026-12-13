@@ -12,9 +12,9 @@ const DIAL_OPTIONS = [
 ];
 
 const METAL_OPTIONS = [
-  { label: '18k Rose Gold', color: '#D4A27F', metalness: 0.94, roughness: 0.16 },
-  { label: 'Platinum', color: '#E8E6E1', metalness: 0.95, roughness: 0.14 },
-  { label: 'Brushed Steel', color: '#8A93A6', metalness: 0.9, roughness: 0.22 },
+  { label: '18k Rose Gold', shortLabel: 'Rose Gold', color: '#D4A27F', metalness: 0.94, roughness: 0.16 },
+  { label: '950 Platinum', shortLabel: 'Platinum', color: '#E8E6E1', metalness: 0.95, roughness: 0.14 },
+  { label: 'Brushed Steel', shortLabel: 'Steel', color: '#8A93A6', metalness: 0.9, roughness: 0.22 },
 ];
 
 const STRAP_OPTIONS = [
@@ -54,9 +54,9 @@ export function CollectionOverlay({
   const touchStartX = useRef<number | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
 
-  const visible = activeSection === 2 && !inspecting;
-  const leaving = activeSection > 2;
-  const waitingBelow = activeSection < 2;
+  const visible = activeSection === 3 && !inspecting;
+  const leaving = activeSection > 3;
+  const waitingBelow = activeSection < 3;
 
   const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
   const baseVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
@@ -101,19 +101,19 @@ export function CollectionOverlay({
             ? 'perspective(1200px) translate3d(0, 90px, 0) rotateX(-12deg) scale(0.95)'
             : 'perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
       }}
-      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:px-10 md:pb-5 md:pt-22 ${
+      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-24 transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:px-10 md:pb-6 md:pt-22 xl:px-20 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       {/* Top Heading + Arrows + Compare */}
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-        <p className="font-mono-tech text-[10px] transition-colors duration-500" style={{ color: accent }}>
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2">
+        <p className="font-mono-tech text-[11px] tracking-[0.2em] transition-colors duration-500" style={{ color: accent }}>
           {siteConfig.collection.eyebrow}
         </p>
         <div className={`flex items-center gap-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           <MagneticButton
             onClick={onOpenCompare}
-            className="whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3.5 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_16px_rgba(212,162,127,0.3)]"
+            className="min-h-[44px] whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_16px_rgba(212,162,127,0.3)] md:min-h-[38px] md:px-4 md:py-1.5"
           >
             Compare All 3
           </MagneticButton>
@@ -123,7 +123,7 @@ export function CollectionOverlay({
             onClick={() =>
               switchModel((activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length)
             }
-            className="cursor-pointer rounded-full border border-white/25 bg-[#07070A]/80 p-1.5 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F] md:min-h-[38px] md:min-w-[38px]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -131,15 +131,15 @@ export function CollectionOverlay({
             type="button"
             aria-label="Next watch"
             onClick={() => switchModel((activeModelIdx + 1) % siteConfig.watches.length)}
-            className="cursor-pointer rounded-full border border-white/25 bg-[#07070A]/80 p-1.5 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F] md:min-h-[38px] md:min-w-[38px]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Bottom: Theme Model Pills + Configurator + Details Panel */}
-      <div className="mx-auto w-full max-w-5xl space-y-2.5">
+      {/* Bottom: Theme Model Pills + Configurator + Details & Live Materials Panel */}
+      <div className="mx-auto w-full max-w-6xl space-y-2.5">
         <div className={`flex flex-wrap justify-center gap-2 md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           {siteConfig.watches.map((watch, idx) => {
             const selected = idx === activeModelIdx;
@@ -148,10 +148,10 @@ export function CollectionOverlay({
                 key={watch.id}
                 type="button"
                 onClick={() => switchModel(idx)}
-                className={`cursor-pointer rounded-full border px-4 py-1.5 font-mono-tech text-[10px] transition-all ${
+                className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 font-mono-tech text-[10px] tracking-[0.12em] transition-all md:min-h-[38px] md:py-1.5 md:text-[11px] ${
                   selected
-                    ? 'border-[#D4A27F] bg-[#07070A]/90 text-[#E8E6E1]'
-                    : 'border-white/15 bg-[#07070A]/55 text-[#8A93A6] hover:border-white/35 hover:text-[#E8E6E1]'
+                    ? 'border-[#D4A27F] bg-[#07070A]/92 text-[#E8E6E1] shadow-[0_0_16px_rgba(212,162,127,0.22)]'
+                    : 'border-white/15 bg-[#07070A]/65 text-[#8A93A6] hover:border-white/35 hover:text-[#E8E6E1]'
                 }`}
               >
                 {watch.name} · {watch.price}
@@ -160,11 +160,11 @@ export function CollectionOverlay({
           })}
         </div>
 
-        {/* Instant-Preview Configurator Drawer */}
+        {/* Instant-Preview Full Configurator Drawer (Dial + Metal + Strap) */}
         {configOpen && (
-          <div className="pointer-events-auto grid max-h-36 grid-cols-1 gap-3 overflow-y-auto border border-[#D4A27F]/35 bg-[#07070A]/94 p-3.5 backdrop-blur-md md:max-h-none md:grid-cols-3">
+          <div className="pointer-events-auto grid max-h-40 grid-cols-1 gap-3 overflow-y-auto border border-[#D4A27F]/35 bg-[#07070A]/94 p-3.5 backdrop-blur-md md:max-h-none md:grid-cols-3">
             <div>
-              <p className="font-mono-tech text-[9px] text-[#D4A27F]">Dial</p>
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">Dial</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {DIAL_OPTIONS.map((d) => (
                   <button
@@ -176,7 +176,7 @@ export function CollectionOverlay({
                         dialColor: d.color,
                       })
                     }
-                    className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono-tech text-[9px] ${
+                    className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 font-mono-tech text-[10px] ${
                       activeVariant.dialColor === d.color
                         ? 'border-[#D4A27F] text-[#E8E6E1]'
                         : 'border-white/15 text-[#8A93A6] hover:border-white/35'
@@ -193,7 +193,7 @@ export function CollectionOverlay({
             </div>
 
             <div>
-              <p className="font-mono-tech text-[9px] text-[#D4A27F]">Case Metal</p>
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">Case Metal</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {METAL_OPTIONS.map((m) => (
                   <button
@@ -207,7 +207,7 @@ export function CollectionOverlay({
                         caseRoughness: m.roughness,
                       })
                     }
-                    className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono-tech text-[9px] ${
+                    className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 font-mono-tech text-[10px] ${
                       activeVariant.caseColor === m.color
                         ? 'border-[#D4A27F] text-[#E8E6E1]'
                         : 'border-white/15 text-[#8A93A6] hover:border-white/35'
@@ -224,7 +224,7 @@ export function CollectionOverlay({
             </div>
 
             <div>
-              <p className="font-mono-tech text-[9px] text-[#D4A27F]">Strap</p>
+              <p className="font-mono-tech text-[10px] text-[#D4A27F]">Strap</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {STRAP_OPTIONS.map((s) => (
                   <button
@@ -237,7 +237,7 @@ export function CollectionOverlay({
                         strapType: s.strapType,
                       })
                     }
-                    className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 font-mono-tech text-[9px] ${
+                    className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 font-mono-tech text-[10px] ${
                       activeVariant.strapColor === s.color
                         ? 'border-[#D4A27F] text-[#E8E6E1]'
                         : 'border-white/15 text-[#8A93A6] hover:border-white/35'
@@ -255,8 +255,12 @@ export function CollectionOverlay({
           </div>
         )}
 
-        {/* Active Watch Details, Swatches & Magnetic Pill Actions */}
-        <div className={`flex flex-col justify-between gap-3.5 overflow-hidden border border-[#D4A27F]/30 bg-[#07070A]/94 px-4 py-3.5 md:flex-row md:items-center md:px-5 md:py-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+        {/* Active Watch Details, Direct Live Materials Swatches & Actions */}
+        <div
+          className={`flex flex-col justify-between gap-3 border border-[#D4A27F]/30 bg-[#07070A]/94 px-4 py-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:px-5 lg:py-4 ${
+            visible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h3 className="font-editorial text-xl text-[#E8E6E1] md:text-2xl">
@@ -266,13 +270,14 @@ export function CollectionOverlay({
                 {activeModel.price}
               </span>
             </div>
-            <p className="mt-1 font-mono-tech text-[10px] leading-relaxed text-[#8A93A6]">
+            <p className="mt-0.5 font-mono-tech text-[10px] leading-relaxed text-[#8A93A6] md:text-[11px]">
               {activeModel.reference} · {activeModel.caliber} · {activeModel.diameter}
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:gap-5">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:gap-4">
+            {/* Editions + Direct Case Metal Live Materials Swatches */}
+            <div className="flex flex-wrap items-center gap-1.5">
               {activeModel.variants.map((v, vIdx) => {
                 const isSelected = !customVariantOverride && vIdx === activeVariantIdx;
                 return (
@@ -284,10 +289,10 @@ export function CollectionOverlay({
                       onChangeCustomVariant(null);
                       onSelectVariant(vIdx);
                     }}
-                    className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all ${
+                    className={`flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-all md:min-h-[38px] md:min-w-[38px] ${
                       isSelected
                         ? 'ring-2 ring-[#D4A27F] ring-offset-2 ring-offset-[#07070A]'
-                        : 'opacity-75 hover:opacity-100'
+                        : 'opacity-80 hover:opacity-100'
                     }`}
                   >
                     <span
@@ -300,30 +305,64 @@ export function CollectionOverlay({
                 );
               })}
 
+              <span aria-hidden="true" className="mx-1 hidden h-5 w-[1px] bg-white/15 sm:inline-block" />
+
+              {/* Instant Live Case Metal Swatches */}
+              {METAL_OPTIONS.map((m) => {
+                const isMetalActive =
+                  Boolean(customVariantOverride) && activeVariant.caseColor === m.color;
+                return (
+                  <button
+                    key={m.shortLabel}
+                    type="button"
+                    aria-label={`Apply ${m.label} case`}
+                    onClick={() =>
+                      onChangeCustomVariant({
+                        ...customVariantOverride,
+                        caseColor: m.color,
+                        caseMetalness: m.metalness,
+                        caseRoughness: m.roughness,
+                      })
+                    }
+                    className={`hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-tech text-[9px] transition-colors xl:flex ${
+                      isMetalActive
+                        ? 'border-[#D4A27F] bg-[#D4A27F]/15 text-[#D4A27F]'
+                        : 'border-white/15 text-[#8A93A6] hover:border-[#D4A27F]/60 hover:text-[#E8E6E1]'
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border border-white/25"
+                      style={{ backgroundColor: m.color }}
+                    />
+                    <span>{m.shortLabel}</span>
+                  </button>
+                );
+              })}
+
               <button
                 type="button"
                 onClick={() => setConfigOpen((v) => !v)}
-                className={`ml-1 flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 font-mono-tech text-[10px] transition-all ${
+                className={`ml-1 flex min-h-[44px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 font-mono-tech text-[10px] transition-all md:min-h-[38px] md:py-1.5 ${
                   configOpen || customVariantOverride
                     ? 'border-[#D4A27F] bg-[#D4A27F]/15 text-[#D4A27F]'
                     : 'border-white/20 text-[#8A93A6] hover:border-[#D4A27F] hover:text-[#E8E6E1]'
                 }`}
               >
                 <SlidersHorizontal className="h-3 w-3" />
-                <span>Configure</span>
+                <span>{siteConfig.collection.materialsTitle}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <MagneticButton
                 onClick={() => onInspectWatch(activeModelIdx, activeVariantIdx)}
-                className="whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#D4A27F] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_18px_rgba(212,162,127,0.35)]"
+                className="min-h-[44px] whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 font-mono-tech text-[10px] text-[#D4A27F] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_18px_rgba(212,162,127,0.35)] md:min-h-[38px]"
               >
                 Inspect 360°
               </MagneticButton>
               <MagneticButton
                 onClick={() => onOpenInquire(activeModelIdx)}
-                className="whitespace-nowrap rounded-full border border-[#D4A27F] bg-transparent px-5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_22px_rgba(212,162,127,0.45)]"
+                className="min-h-[44px] whitespace-nowrap rounded-full border border-[#D4A27F] bg-transparent px-5 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_22px_rgba(212,162,127,0.45)] md:min-h-[38px]"
               >
                 {siteConfig.collection.ctaLabel}
               </MagneticButton>

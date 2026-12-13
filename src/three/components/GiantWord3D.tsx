@@ -54,21 +54,21 @@ export const GiantWord3D = memo(function GiantWord3D({
         <Text3D
           font="/fonts/display.typeface.json"
           size={size}
-          height={0.26}
-          curveSegments={4}
+          height={0.22}
+          curveSegments={14}
           bevelEnabled
-          bevelThickness={0.032}
-          bevelSize={0.02}
-          bevelSegments={2}
-          letterSpacing={0.06}
+          bevelThickness={0.026}
+          bevelSize={0.015}
+          bevelSegments={4}
+          letterSpacing={0.055}
         >
           {word}
           <meshStandardMaterial
             color={color}
-            metalness={0.78}
-            roughness={0.24}
+            metalness={0.84}
+            roughness={0.2}
             emissive={color}
-            emissiveIntensity={0.14}
+            emissiveIntensity={0.12}
             clippingPlanes={[clipPlane]}
           />
         </Text3D>

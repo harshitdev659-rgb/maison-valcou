@@ -20,10 +20,10 @@ export function Fog({ scrollProgressRef, activeModelIdx, inspecting }: FogProps)
     const p = scrollProgressRef.current;
     const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
 
-    if (!inspecting && p < 0.25) {
+    if (!inspecting && p < 0.16) {
       // Subtle Hero background hue shift while scrolling across Hero
-      targetColor.copy(baseColor).lerp(heroTint, p / 0.25);
-    } else if (!inspecting && p >= 0.5 && p < 5 / 6) {
+      targetColor.copy(baseColor).lerp(heroTint, p / 0.16);
+    } else if (!inspecting && p >= 0.625 && p < 0.88) {
       // Collection theme cross-fade (#0A1530 / #0B2B26 / #171920)
       targetColor.set(activeModel.theme.bgColor);
     } else {
