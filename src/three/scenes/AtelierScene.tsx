@@ -60,8 +60,8 @@ function SceneTelemetryAndSync({
 
     const p = scrollProgressRef.current;
     // Fast layer parallax variable for Hero supporting text (zero React state re-render)
-    if (p <= 0.28) {
-      document.documentElement.style.setProperty('--hero-fast', (p / 0.25).toFixed(3));
+    if (p <= 0.2) {
+      document.documentElement.style.setProperty('--hero-fast', Math.min(1, p / 0.16).toFixed(3));
     }
     const next = p < 1 / 6 ? 0 : p < 0.5 ? 1 : p < 5 / 6 ? 2 : 3;
     if (next !== lastSection.current) {

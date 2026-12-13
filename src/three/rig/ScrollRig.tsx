@@ -46,7 +46,7 @@ export function ScrollRig({
             closest = SET_SNAP_POINTS[i];
           }
         }
-        if (minDist > 0.008 && minDist < 0.18) {
+        if (minDist > 0.008 && minDist < 0.14) {
           lenis.scrollTo(closest * maxScroll, { duration: 0.75 });
         }
       }, 240);

@@ -18,12 +18,13 @@ interface CameraKeyframe {
   look: [number, number, number];
 }
 
-// 4 equally spaced stops ending at Contact (t = 1.0)
+// Smooth camera stops: dwell on Hero during parallax/120° watch turn (0..0.15), then glide to Anatomy/Collection/Contact
 const KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.2, 6.6], look: [0, 1.05, 0] },               // Home
-  { t: 1 / 3, pos: [14.0, 1.32, -3.5], look: [14.0, 1.15, -10] },   // Anatomy
-  { t: 2 / 3, pos: [28.0, 1.75, -12.6], look: [28.0, 0.72, -22] },  // Collection
-  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },    // Contact
+  { t: 0.0, pos: [0, 1.2, 6.6], look: [0, 1.05, 0] },                // Home Start
+  { t: 0.15, pos: [0, 1.22, 6.35], look: [0, 1.08, 0] },             // Home Parallax End (centered while watch rotates 120°)
+  { t: 1 / 3, pos: [14.0, 1.32, -3.5], look: [14.0, 1.15, -10] },    // Anatomy
+  { t: 2 / 3, pos: [28.0, 1.75, -12.6], look: [28.0, 0.72, -22] },   // Collection
+  { t: 1.0, pos: [14.0, 1.55, -27.2], look: [14.0, 1.25, -34] },     // Contact
 ];
 
 function smoothstep(t: number): number {

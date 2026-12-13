@@ -39,7 +39,7 @@ export function HeroSet({
 
   useFrame((state, delta) => {
     const p = scrollProgressRef.current;
-    const isVisible = p < 0.25 && !inspecting;
+    const isVisible = p < 0.28 && !inspecting;
     if (rootRef.current) {
       rootRef.current.visible = isVisible;
     }
@@ -47,11 +47,11 @@ export function HeroSet({
 
     const introT = reducedMotion ? 1 : Math.min(1, state.clock.elapsedTime / 1.35);
     const introEase = 1 - Math.pow(1 - introT, 3);
-    const heroProgress = THREE.MathUtils.clamp(p / 0.25, 0, 1);
+    const heroProgress = THREE.MathUtils.clamp(p / 0.16, 0, 1);
 
     // Stacked-deck perspective tilt-back & slide up when leaving Hero
     if (deckRef.current && !reducedMotion) {
-      const leaveT = THREE.MathUtils.clamp((p - 0.08) / 0.17, 0, 1);
+      const leaveT = THREE.MathUtils.clamp((p - 0.16) / 0.12, 0, 1);
       easing.damp(deckRef.current.rotation, 'x', leaveT * 0.42, 0.18, delta);
       easing.damp(deckRef.current.position, 'y', leaveT * 1.1, 0.18, delta);
       deckRef.current.scale.setScalar(1 - leaveT * 0.14);
