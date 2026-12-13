@@ -118,9 +118,9 @@ export const WatchBezel = memo(function WatchBezel({
       {/* Sport / GMT: 24-hour rotating bezel with canvas numerals + instanced outer grip notches */}
       {archetype === 'gmt' && gmtMap && (
         <>
-          <mesh position={[0, 0, bezelH * 0.99]}>
+          <mesh position={[0, 0, bezelH + 0.005]}>
             <ringGeometry args={[innerR * 1.01, outerR * 0.96, 64]} />
-            <meshStandardMaterial map={gmtMap} metalness={0.55} roughness={0.22} />
+            <meshStandardMaterial map={gmtMap} metalness={0.28} roughness={0.28} />
           </mesh>
           <instancedMesh ref={notchesRef} args={[undefined, undefined, GMT_NOTCHES]}>
             <boxGeometry args={[mm(0.45), mm(0.55), bezelH * 0.68]} />
