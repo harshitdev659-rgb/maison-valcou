@@ -33,18 +33,28 @@ export const WatchBezel = memo(function WatchBezel({
   const bezelH = mm(spec.bezelHeightMm);
 
   const bezelGeo = useMemo(() => {
-    const pts = [
-      new THREE.Vector2(innerR * 0.99, -0.01),
-      new THREE.Vector2(outerR, -0.01),
-      new THREE.Vector2(outerR * 0.99, bezelH * 0.48),
-      new THREE.Vector2(innerR + (outerR - innerR) * 0.42, bezelH),
-      new THREE.Vector2(innerR, bezelH * 0.96),
-      new THREE.Vector2(innerR * 0.99, 0.01),
-    ];
+    const pts =
+      archetype === 'gmt'
+        ? [
+            new THREE.Vector2(innerR * 0.99, -0.01),
+            new THREE.Vector2(outerR, -0.01),
+            new THREE.Vector2(outerR * 0.99, bezelH * 0.85),
+            new THREE.Vector2(outerR * 0.97, bezelH),
+            new THREE.Vector2(innerR, bezelH),
+            new THREE.Vector2(innerR * 0.99, 0.01),
+          ]
+        : [
+            new THREE.Vector2(innerR * 0.99, -0.01),
+            new THREE.Vector2(outerR, -0.01),
+            new THREE.Vector2(outerR * 0.99, bezelH * 0.48),
+            new THREE.Vector2(innerR + (outerR - innerR) * 0.42, bezelH),
+            new THREE.Vector2(innerR, bezelH * 0.96),
+            new THREE.Vector2(innerR * 0.99, 0.01),
+          ];
     const geo = new THREE.LatheGeometry(pts, 72);
     geo.rotateX(Math.PI / 2);
     return geo;
-  }, [bezelH, innerR, outerR]);
+  }, [archetype, bezelH, innerR, outerR]);
 
   const gmtMap = useMemo(
     () => (archetype === 'gmt' ? createGmtBezelTexture(accentColor) : null),

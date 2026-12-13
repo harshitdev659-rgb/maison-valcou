@@ -13,7 +13,7 @@ interface WatchStrapProps {
 }
 
 const STITCHES_PER_BORDER = 28;
-const LINK_COUNT_PER_HALF = 11;
+const LINK_COUNT_PER_HALF = 10;
 
 function createRoundedLinkGeometry(w: number, h: number, d: number) {
   const shape = new THREE.Shape();
@@ -60,6 +60,7 @@ export const WatchStrap = memo(function WatchStrap({
   const cornerR = mm(spec.strapCornerRadiusMm);
   const springY = mm(spec.springBarOffsetYmm);
   const springZ = mm(spec.springBarZmm);
+  const springR = mm(spec.springBarRadiusMm);
   const loopDepth = mm(spec.strapLoopDepthMm);
   const punchCount = spec.punchHoleCount;
   const isBracelet = strapType === 'bracelet';
@@ -67,19 +68,22 @@ export const WatchStrap = memo(function WatchStrap({
   const leatherBump = useMemo(() => createLeatherBumpTexture(), []);
   const leatherColor = useMemo(() => createLeatherColorTexture(strapColor), [strapColor]);
 
-  // Top & Bottom continuous wrist-loop splines starting strictly at the exact spring bars
+  // Top & Bottom wrist-loop splines starting tucked inside the case flank & wrapping cleanly around the spring bars
   const { topCurve, botCurve } = useMemo(() => {
+    const startY = springY - mm(1.6);
+    const startZ = springZ + mm(0.3);
+
     const tc = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, springY, springZ),
-      new THREE.Vector3(0, springY + mm(3.2), springZ - mm(3.2)),
+      new THREE.Vector3(0, startY, startZ),
+      new THREE.Vector3(0, springY + mm(2.6), springZ - mm(2.6)),
       new THREE.Vector3(0, springY * 0.94, -loopDepth * 0.48),
       new THREE.Vector3(0, mm(6.5), -loopDepth * 0.94),
       new THREE.Vector3(0, 0, -loopDepth),
     ]);
 
     const bc = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -springY, springZ),
-      new THREE.Vector3(0, -springY - mm(3.2), springZ - mm(3.2)),
+      new THREE.Vector3(0, -startY, startZ),
+      new THREE.Vector3(0, -springY - mm(2.6), springZ - mm(2.6)),
       new THREE.Vector3(0, -springY * 0.94, -loopDepth * 0.48),
       new THREE.Vector3(0, -mm(6.5), -loopDepth * 0.94),
       new THREE.Vector3(0, 0, -loopDepth),
@@ -98,8 +102,8 @@ export const WatchStrap = memo(function WatchStrap({
   );
 
   const linkGeos = useMemo(() => {
-    const linkH = mm(3.4);
-    const linkD = mm(2.6);
+    const linkH = mm(3.3);
+    const linkD = mm(2.5);
     return {
       outer: createRoundedLinkGeometry(lugW * 0.28, linkH, linkD),
       center: createRoundedLinkGeometry(lugW * 0.34, linkH, linkD * 1.04),
@@ -120,7 +124,7 @@ export const WatchStrap = memo(function WatchStrap({
         let sIdx = 0;
         const addCurveStitches = (curve: THREE.CatmullRomCurve3, endW: number, tMax: number) => {
           for (let i = 0; i < STITCHES_PER_BORDER; i++) {
-            const t = 0.04 + (i / (STITCHES_PER_BORDER - 1)) * (tMax - 0.06);
+            const t = 0.06 + (i / (STITCHES_PER_BORDER - 1)) * (tMax - 0.08);
             curve.getPointAt(t, pt);
             curve.getTangentAt(t, tan).normalize();
             normal.crossVectors(right, tan).normalize();
@@ -169,15 +173,16 @@ export const WatchStrap = memo(function WatchStrap({
     ) {
       let idx = 0;
       for (const curve of [topCurve, botCurve]) {
-        const tLimit = curve === botCurve ? 0.82 : 0.96;
+        const tStart = 0.08;
+        const tEnd = curve === botCurve ? 0.72 : 0.88;
         for (let i = 0; i < LINK_COUNT_PER_HALF; i++) {
-          const t = 0.03 + (i / (LINK_COUNT_PER_HALF - 1)) * (tLimit - 0.05);
+          const t = tStart + (i / (LINK_COUNT_PER_HALF - 1)) * (tEnd - tStart);
           curve.getPointAt(t, pt);
           curve.getTangentAt(t, tan).normalize();
           normal.crossVectors(right, tan).normalize();
           rotMat.makeBasis(right, tan, normal);
 
-          const wScale = THREE.MathUtils.lerp(1, buckleW / lugW, t);
+          const wScale = THREE.MathUtils.lerp(0.96, buckleW / lugW, t);
           const halfTrack = lugW * 0.34 * wScale;
 
           dummy.quaternion.setFromRotationMatrix(rotMat);
@@ -210,6 +215,20 @@ export const WatchStrap = memo(function WatchStrap({
     const totalLinks = LINK_COUNT_PER_HALF * 2;
     return (
       <group>
+        {/* Solid Fitted Curved End-Links seated seamlessly between lugs around both spring bars */}
+        {[1, -1].map((sy) => (
+          <group key={sy} position={[0, sy * (springY - mm(0.8)), springZ]} rotation={[sy * 0.35, 0, 0]}>
+            <mesh>
+              <boxGeometry args={[lugW * 0.99, mm(4.2), mm(2.8)]} />
+              <meshStandardMaterial color={strapColor} metalness={1} roughness={0.26} />
+            </mesh>
+            <mesh position={[0, sy * mm(0.2), mm(0.15)]}>
+              <boxGeometry args={[lugW * 0.34, mm(4.3), mm(2.85)]} />
+              <meshStandardMaterial color="#E8E6E1" metalness={1} roughness={0.16} />
+            </mesh>
+          </group>
+        ))}
+
         {/* Tapered 3-Link Sport Bracelet with visible pin gaps */}
         <instancedMesh
           ref={outerLeftLinksRef}
@@ -233,11 +252,11 @@ export const WatchStrap = memo(function WatchStrap({
         {/* Polished Deployant Clasp at rear loop junction */}
         <group position={claspPos}>
           <mesh>
-            <boxGeometry args={[buckleW + mm(1.2), mm(11.5), mm(3.8)]} />
+            <boxGeometry args={[buckleW + mm(1.4), mm(9.5), mm(3.4)]} />
             <meshStandardMaterial color={buckleColor} metalness={1} roughness={0.18} />
           </mesh>
-          <mesh position={[0, 0, -mm(2.05)]}>
-            <boxGeometry args={[buckleW * 0.6, mm(2.6), mm(0.4)]} />
+          <mesh position={[0, 0, -mm(1.85)]}>
+            <boxGeometry args={[buckleW * 0.6, mm(2.4), mm(0.4)]} />
             <meshStandardMaterial color="#D4A27F" metalness={1} roughness={0.16} />
           </mesh>
         </group>
@@ -247,6 +266,24 @@ export const WatchStrap = memo(function WatchStrap({
 
   return (
     <group>
+      {/* Spring-Bar Fitted Leather Collars wrapping seamlessly around both spring bars */}
+      {[1, -1].map((sy) => (
+        <mesh
+          key={sy}
+          position={[0, sy * springY, springZ]}
+          rotation={[0, 0, Math.PI / 2]}
+        >
+          <cylinderGeometry args={[springR * 2.1, springR * 2.1, lugW, 14]} />
+          <meshStandardMaterial
+            map={leatherColor}
+            bumpMap={leatherBump}
+            bumpScale={0.016}
+            metalness={0.06}
+            roughness={0.48}
+          />
+        </mesh>
+      ))}
+
       {/* Continuous Tapered Rounded-Rectangle Leather Straps along wrist-loop splines */}
       <mesh geometry={topStrapGeo}>
         <meshStandardMaterial
@@ -285,7 +322,7 @@ export const WatchStrap = memo(function WatchStrap({
       {/* Two Keeper Loops on top rear of loop */}
       {[mm(4.0), mm(8.2)].map((ky, idx) => (
         <mesh key={idx} position={[0, ky, -loopDepth * 0.93]} rotation={[0.2, 0, 0]}>
-          <boxGeometry args={[buckleW + mm(1.4), mm(2.6), thick * 1.65]} />
+          <boxGeometry args={[buckleW + mm(1.4), mm(2.4), thick * 1.55]} />
           <meshStandardMaterial
             map={leatherColor}
             bumpMap={leatherBump}
@@ -296,26 +333,27 @@ export const WatchStrap = memo(function WatchStrap({
         </mesh>
       ))}
 
-      {/* Polished Pin Buckle Frame + Tang Pin at rear buckle junction */}
-      <group position={claspPos}>
-        <mesh position={[-buckleW * 0.5 - mm(0.6), 0, 0]}>
-          <boxGeometry args={[mm(1.2), mm(5.6), thick * 1.55]} />
+      {/* Slim Open-Frame Polished Pin Buckle + Crossbar + Tang Pin at rear buckle junction */}
+      <group position={[claspPos[0], claspPos[1], claspPos[2] - thick * 0.55]}>
+        <mesh position={[-buckleW * 0.5 - mm(0.5), 0, 0]}>
+          <boxGeometry args={[mm(1.0), mm(6.2), mm(1.1)]} />
           <meshStandardMaterial color={buckleColor} metalness={1} roughness={0.18} />
         </mesh>
-        <mesh position={[buckleW * 0.5 + mm(0.6), 0, 0]}>
-          <boxGeometry args={[mm(1.2), mm(5.6), thick * 1.55]} />
+        <mesh position={[buckleW * 0.5 + mm(0.5), 0, 0]}>
+          <boxGeometry args={[mm(1.0), mm(6.2), mm(1.1)]} />
           <meshStandardMaterial color={buckleColor} metalness={1} roughness={0.18} />
         </mesh>
-        <mesh position={[0, -mm(2.4), -thick * 0.65]}>
-          <boxGeometry args={[buckleW + mm(2.4), mm(1.2), mm(0.9)]} />
+        <mesh position={[0, -mm(2.7), 0]}>
+          <boxGeometry args={[buckleW + mm(2.0), mm(1.0), mm(1.1)]} />
           <meshStandardMaterial color={buckleColor} metalness={1} roughness={0.18} />
         </mesh>
-        <mesh position={[0, mm(2.4), -thick * 0.65]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[mm(0.5), mm(0.5), buckleW + mm(1.2), 12]} />
+        <mesh position={[0, mm(2.7), 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[mm(0.45), mm(0.45), buckleW + mm(1.0), 12]} />
           <meshStandardMaterial color={buckleColor} metalness={1} roughness={0.18} />
         </mesh>
-        <mesh position={[0, 0, -thick * 0.72]}>
-          <boxGeometry args={[mm(0.9), mm(5.2), mm(0.75)]} />
+        {/* Center Buckle Tang Pin resting cleanly across open frame */}
+        <mesh position={[0, 0, -mm(0.35)]}>
+          <boxGeometry args={[mm(0.75), mm(5.8), mm(0.65)]} />
           <meshStandardMaterial color="#D4A27F" metalness={1} roughness={0.16} />
         </mesh>
       </group>

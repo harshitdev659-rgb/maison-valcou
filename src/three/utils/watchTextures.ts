@@ -57,10 +57,10 @@ export function createGmtBezelTexture(accentColor: string): THREE.CanvasTexture 
   ctx.closePath();
   ctx.fill();
 
-  const rText = size * 0.435;
+  const rText = size * 0.466;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '600 24px "Instrument Sans", sans-serif';
+  ctx.font = '700 17px "Instrument Sans", sans-serif';
 
   for (let h = 0; h < 24; h++) {
     const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
