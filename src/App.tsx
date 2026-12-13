@@ -224,9 +224,17 @@ export function App() {
       {!isCinematic && <div id="atelier-scroll-track" className="h-[400vh] w-full" aria-hidden="true" />}
 
       {/* Flat HTML/CSS Contact Overlay (Final Stop) */}
-      {formReady && !isCinematic && !inspecting && (
-        <div className="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16">
-          <div className="pointer-events-auto w-full max-w-[390px] border border-[#D4A27F]/35 bg-[#07070A]/92 p-6 text-[#E8E6E1] backdrop-blur-md">
+      <div
+        aria-hidden={!(formReady && !isCinematic && !inspecting)}
+        className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center px-6 pt-16 transition-opacity duration-300 ${
+          formReady && !isCinematic && !inspecting ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div
+          className={`w-full max-w-[390px] border border-[#D4A27F]/35 bg-[#07070A]/94 p-6 text-[#E8E6E1] ${
+            formReady && !isCinematic && !inspecting ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
             <p className="font-mono-tech text-[10px] text-[#D4A27F]">
               {siteConfig.contact.eyebrow}
             </p>
@@ -324,7 +332,6 @@ export function App() {
             {siteConfig.footer.note}
           </footer>
         </div>
-      )}
 
       {isCinematic && (
         <div className="pointer-events-none fixed inset-x-0 bottom-10 z-30 flex flex-col items-center px-6 text-center">

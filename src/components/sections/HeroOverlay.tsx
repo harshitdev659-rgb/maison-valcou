@@ -15,20 +15,25 @@ export function HeroOverlay({ visible }: HeroOverlayProps) {
     return () => window.clearTimeout(t);
   }, []);
 
-  if (!visible) return null;
-
   return (
     <section
       aria-label="Hero"
-      className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-6 pb-8 pt-24 md:px-14 md:pb-12"
+      aria-hidden={!visible}
+      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-end px-6 pb-8 pt-24 transition-opacity duration-300 md:px-14 md:pb-12 ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       <div
         className={`mx-auto flex w-full max-w-7xl flex-col gap-5 transition-all duration-700 ease-out md:flex-row md:items-end md:justify-between ${
-          revealed ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+          revealed && visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >
         {/* Left Supporting Headline */}
-        <div className="pointer-events-auto max-w-xs rounded-sm bg-[#07070A]/45 p-3.5 backdrop-blur-[2px] md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <div
+          className={`max-w-xs rounded-sm bg-[#07070A]/45 p-3.5 md:bg-transparent md:p-0 ${
+            visible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
           <p className="font-mono-tech text-[10px] tracking-[0.2em] text-[#D4A27F]">
             {siteConfig.hero.eyebrow}
           </p>
@@ -38,7 +43,11 @@ export function HeroOverlay({ visible }: HeroOverlayProps) {
         </div>
 
         {/* Right Description + Magnetic Pill CTA */}
-        <div className="pointer-events-auto flex max-w-xs flex-col items-start gap-4 rounded-sm bg-[#07070A]/45 p-3.5 backdrop-blur-[2px] md:items-end md:bg-transparent md:p-0 md:text-right md:backdrop-blur-none">
+        <div
+          className={`flex max-w-xs flex-col items-start gap-4 rounded-sm bg-[#07070A]/45 p-3.5 md:items-end md:bg-transparent md:p-0 md:text-right ${
+            visible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
           <p className="text-xs leading-relaxed text-[#E8E6E1]/85">
             {siteConfig.hero.subtitle}
           </p>

@@ -21,7 +21,7 @@ export function AnatomyOverlay({
   onSelectHotspot,
 }: AnatomyOverlayProps) {
   const inspecting = inspectTarget !== null;
-  if (!visible && !inspecting) return null;
+  const active = visible || inspecting;
 
   const model =
     siteConfig.watches[inspectTarget?.modelIdx ?? 0] ?? siteConfig.watches[0];
@@ -33,12 +33,15 @@ export function AnatomyOverlay({
   return (
     <section
       aria-label="Movement Anatomy"
-      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 md:px-14"
+      aria-hidden={!active}
+      className={`pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-8 pt-24 transition-opacity duration-300 md:px-14 ${
+        active ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       {/* Top Bar */}
       <div className="mx-auto flex w-full max-w-7xl items-start justify-between gap-4">
         {!inspecting ? (
-          <div className="pointer-events-auto max-w-sm">
+          <div className={`max-w-sm ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}>
             <p className="font-mono-tech text-[10px] text-[#D4A27F]">
               {siteConfig.anatomy.eyebrow}
             </p>
@@ -59,7 +62,7 @@ export function AnatomyOverlay({
             </div>
           </div>
         ) : (
-          <div className="pointer-events-auto flex w-full items-start justify-between gap-4">
+          <div className={`flex w-full items-start justify-between gap-4 ${active ? 'pointer-events-auto' : 'pointer-events-none'}`}>
             <div>
               <p className="font-mono-tech text-[10px] text-[#D4A27F]">
                 {model.reference} · {model.diameter} · {model.price}

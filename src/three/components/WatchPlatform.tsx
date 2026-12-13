@@ -37,15 +37,13 @@ export const WatchPlatform = memo(function WatchPlatform({
 
   return (
     <group position={position}>
-      {/* Glossy dark glass / polished metal disc */}
+      {/* Glossy dark glass / polished metal disc (meshStandardMaterial for 60fps fragment speed) */}
       <mesh>
         <cylinderGeometry args={[radius, radius * 1.04, 0.14, 48]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#0A0E1A"
-          metalness={0.62}
-          roughness={0.16}
-          clearcoat={0.9}
-          clearcoatRoughness={0.12}
+          metalness={0.78}
+          roughness={0.14}
         />
       </mesh>
 

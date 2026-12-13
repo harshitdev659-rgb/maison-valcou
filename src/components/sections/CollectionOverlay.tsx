@@ -51,8 +51,6 @@ export function CollectionOverlay({
   const touchStartX = useRef<number | null>(null);
   const [configOpen, setConfigOpen] = useState(false);
 
-  if (!visible) return null;
-
   const activeModel = siteConfig.watches[activeModelIdx] ?? siteConfig.watches[0];
   const baseVariant = activeModel.variants[activeVariantIdx] ?? activeModel.variants[0];
   const activeVariant = customVariantOverride
@@ -85,16 +83,19 @@ export function CollectionOverlay({
   return (
     <section
       aria-label="The Collection"
+      aria-hidden={!visible}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 md:px-10 md:pb-5 md:pt-22"
+      className={`pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-20 transition-opacity duration-300 md:px-10 md:pb-5 md:pt-22 ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       {/* Top Heading + Arrows + Compare */}
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
         <p className="font-mono-tech text-[10px]" style={{ color: accent }}>
           {siteConfig.collection.eyebrow}
         </p>
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className={`flex items-center gap-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           <button
             type="button"
             onClick={onOpenCompare}
@@ -125,7 +126,7 @@ export function CollectionOverlay({
 
       {/* Bottom: Theme Model Pills + Configurator + Details Panel */}
       <div className="mx-auto w-full max-w-5xl space-y-2.5">
-        <div className="pointer-events-auto flex flex-wrap justify-center gap-2 md:gap-4">
+        <div className={`flex flex-wrap justify-center gap-2 md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           {siteConfig.watches.map((watch, idx) => {
             const selected = idx === activeModelIdx;
             return (
@@ -241,7 +242,7 @@ export function CollectionOverlay({
         )}
 
         {/* Active Watch Details, Swatches & Magnetic Pill Actions */}
-        <div className="pointer-events-auto flex flex-col justify-between gap-3.5 overflow-hidden border border-[#D4A27F]/30 bg-[#07070A]/90 px-4 py-3.5 backdrop-blur-md md:flex-row md:items-center md:px-5 md:py-4">
+        <div className={`flex flex-col justify-between gap-3.5 overflow-hidden border border-[#D4A27F]/30 bg-[#07070A]/94 px-4 py-3.5 md:flex-row md:items-center md:px-5 md:py-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h3 className="font-editorial text-xl text-[#E8E6E1] md:text-2xl">
