@@ -2,6 +2,7 @@ import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
+import { WATCH_SPECS, mm } from '../../../data/watchSpecs';
 
 interface WatchHandsProps {
   archetype: WatchArchetype;
@@ -9,19 +10,66 @@ interface WatchHandsProps {
   nightMode?: boolean;
 }
 
+// Dress: Tapered faceted Dauphine blade
 function createDauphineHandGeometry(length: number, width: number) {
   const shape = new THREE.Shape();
-  shape.moveTo(0, -length * 0.14);
-  shape.lineTo(width / 2, 0);
+  shape.moveTo(0, -length * 0.16);
+  shape.lineTo(width * 0.5, 0);
   shape.lineTo(0, length);
-  shape.lineTo(-width / 2, 0);
+  shape.lineTo(-width * 0.5, 0);
   shape.closePath();
 
   return new THREE.ExtrudeGeometry(shape, {
-    depth: 0.012,
+    depth: mm(0.24),
     bevelEnabled: true,
-    bevelThickness: 0.005,
-    bevelSize: 0.006,
+    bevelThickness: mm(0.1),
+    bevelSize: mm(0.08),
+    bevelSegments: 2,
+  });
+}
+
+// Skeleton: Open-worked baton frame with hollowed center window
+function createSkeletonHandGeometry(length: number, width: number) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width * 0.42, -length * 0.14);
+  shape.lineTo(width * 0.42, -length * 0.14);
+  shape.lineTo(width * 0.28, length * 0.92);
+  shape.lineTo(0, length);
+  shape.lineTo(-width * 0.28, length * 0.92);
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  hole.moveTo(-width * 0.18, length * 0.14);
+  hole.lineTo(width * 0.18, length * 0.14);
+  hole.lineTo(width * 0.12, length * 0.72);
+  hole.lineTo(-width * 0.12, length * 0.72);
+  hole.closePath();
+  shape.holes.push(hole);
+
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: mm(0.24),
+    bevelEnabled: true,
+    bevelThickness: mm(0.08),
+    bevelSize: mm(0.06),
+    bevelSegments: 2,
+  });
+}
+
+// Sport / GMT: Broad Sword hand with parallel flanks + pointed tip
+function createSwordHandGeometry(length: number, width: number) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width * 0.36, -length * 0.14);
+  shape.lineTo(width * 0.36, -length * 0.14);
+  shape.lineTo(width * 0.48, length * 0.74);
+  shape.lineTo(0, length);
+  shape.lineTo(-width * 0.48, length * 0.74);
+  shape.closePath();
+
+  return new THREE.ExtrudeGeometry(shape, {
+    depth: mm(0.28),
+    bevelEnabled: true,
+    bevelThickness: mm(0.1),
+    bevelSize: mm(0.08),
     bevelSegments: 2,
   });
 }
@@ -42,8 +90,31 @@ export const WatchHands = memo(function WatchHands({
   const minuteRef = useRef<THREE.Group>(null);
   const gmtRef = useRef<THREE.Group>(null);
   const secondRef = useRef<THREE.Group>(null);
-  const hourGeo = useMemo(() => createDauphineHandGeometry(0.54, 0.084), []);
-  const minuteGeo = useMemo(() => createDauphineHandGeometry(0.78, 0.064), []);
+
+  const spec = WATCH_SPECS[archetype];
+  const dialR = mm(spec.dialRadiusMm);
+  const baseZ = mm(spec.caseThicknessMm * 0.5) - mm(0.5);
+
+  const { hourGeo, minuteGeo } = useMemo(() => {
+    const hLen = dialR * 0.58;
+    const mLen = dialR * 0.84;
+    if (archetype === 'skeleton') {
+      return {
+        hourGeo: createSkeletonHandGeometry(hLen, mm(1.65)),
+        minuteGeo: createSkeletonHandGeometry(mLen, mm(1.3)),
+      };
+    }
+    if (archetype === 'gmt') {
+      return {
+        hourGeo: createSwordHandGeometry(hLen, mm(1.75)),
+        minuteGeo: createSwordHandGeometry(mLen, mm(1.4)),
+      };
+    }
+    return {
+      hourGeo: createDauphineHandGeometry(hLen, mm(1.5)),
+      minuteGeo: createDauphineHandGeometry(mLen, mm(1.15)),
+    };
+  }, [archetype, dialR]);
 
   // Zero-allocation real-time visitor clock math inside useFrame
   useFrame(() => {
@@ -60,85 +131,105 @@ export const WatchHands = memo(function WatchHands({
     if (gmtRef.current) gmtRef.current.rotation.z = -(h24 / 24) * TWO_PI;
   });
 
-  const lumeColor = nightMode ? '#7CE8C8' : '#F8FAFC';
+  const lumeColor = nightMode ? '#7CE8C8' : '#E8E6E1';
+  const secLen = dialR * 0.88;
+  const counterLen = dialR * 0.24;
 
   return (
-    <group position={[0, 0, 0.1]}>
+    <group position={[0, 0, baseZ]}>
+      {/* Hour Hand (Bright Platinum) */}
       <group ref={hourRef} rotation={[0, 0, TEN_TEN_HOUR]}>
         <mesh geometry={hourGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
-            metalness={0.85}
+            metalness={0.92}
             roughness={0.14}
             emissive="#E8E6E1"
-            emissiveIntensity={0.12}
+            emissiveIntensity={0.15}
           />
         </mesh>
-        <mesh position={[0, 0.24, 0.019]}>
-          <boxGeometry args={[0.018, 0.34, 0.004]} />
-          <meshStandardMaterial
-            color={lumeColor}
-            emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
-            emissiveIntensity={nightMode ? 1.8 : 0.25}
-          />
-        </mesh>
+        {archetype !== 'skeleton' && (
+          <mesh position={[0, dialR * 0.27, mm(0.32)]}>
+            <boxGeometry args={[mm(0.42), dialR * 0.34, mm(0.08)]} />
+            <meshStandardMaterial
+              color={lumeColor}
+              emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
+              emissiveIntensity={nightMode ? 1.85 : 0.25}
+            />
+          </mesh>
+        )}
       </group>
 
-      <group ref={minuteRef} position={[0, 0, 0.02]} rotation={[0, 0, TEN_TEN_MINUTE]}>
+      {/* Minute Hand (Bright Platinum) */}
+      <group ref={minuteRef} position={[0, 0, mm(0.45)]} rotation={[0, 0, TEN_TEN_MINUTE]}>
         <mesh geometry={minuteGeo}>
           <meshStandardMaterial
             color="#E8E6E1"
-            metalness={0.85}
+            metalness={0.92}
             roughness={0.14}
             emissive="#E8E6E1"
-            emissiveIntensity={0.12}
+            emissiveIntensity={0.15}
           />
         </mesh>
-        <mesh position={[0, 0.36, 0.019]}>
-          <boxGeometry args={[0.014, 0.52, 0.004]} />
-          <meshStandardMaterial
-            color={lumeColor}
-            emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
-            emissiveIntensity={nightMode ? 1.8 : 0.25}
-          />
-        </mesh>
+        {archetype !== 'skeleton' && (
+          <mesh position={[0, dialR * 0.4, mm(0.32)]}>
+            <boxGeometry args={[mm(0.34), dialR * 0.52, mm(0.08)]} />
+            <meshStandardMaterial
+              color={lumeColor}
+              emissive={nightMode ? '#7CE8C8' : '#E8E6E1'}
+              emissiveIntensity={nightMode ? 1.85 : 0.25}
+            />
+          </mesh>
+        )}
       </group>
 
+      {/* Sport / GMT 24-Hour Hand with Ember / Rose-Gold Triangle Pointer */}
       {archetype === 'gmt' && (
-        <group ref={gmtRef} position={[0, 0, 0.032]} rotation={[0, 0, GMT_EIGHTEEN]}>
-          <mesh position={[0, 0.34, 0]}>
-            <boxGeometry args={[0.016, 0.7, 0.01]} />
-            <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />
+        <group ref={gmtRef} position={[0, 0, mm(0.75)]} rotation={[0, 0, GMT_EIGHTEEN]}>
+          <mesh position={[0, dialR * 0.34, 0]}>
+            <boxGeometry args={[mm(0.32), dialR * 0.72, mm(0.18)]} />
+            <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.18} />
           </mesh>
-          <mesh position={[0, 0.72, 0]} rotation={[0, 0, Math.PI / 4]}>
-            <boxGeometry args={[0.072, 0.072, 0.012]} />
+          <mesh position={[0, dialR * 0.74, 0]} rotation={[0, 0, Math.PI / 4]}>
+            <boxGeometry args={[mm(1.35), mm(1.35), mm(0.22)]} />
             <meshStandardMaterial
-              color="#D4A27F"
-              metalness={0.92}
-              roughness={0.18}
-              emissive={nightMode ? '#7CE8C8' : '#D4A27F'}
-              emissiveIntensity={nightMode ? 1.4 : 0.15}
+              color="#D9552B"
+              metalness={0.5}
+              roughness={0.22}
+              emissive={nightMode ? '#7CE8C8' : '#D9552B'}
+              emissiveIntensity={nightMode ? 1.4 : 0.25}
             />
           </mesh>
         </group>
       )}
 
-      <group ref={secondRef} position={[0, 0, 0.042]}>
-        <mesh position={[0, 0.24, 0]}>
-          <boxGeometry args={[0.011, 0.88, 0.008]} />
+      {/* Tapered Seconds Hand + Tear/Lollipop Counterweight */}
+      <group ref={secondRef} position={[0, 0, mm(1.0)]}>
+        <mesh position={[0, (secLen - counterLen) * 0.5, 0]}>
+          <boxGeometry args={[mm(0.2), secLen + counterLen, mm(0.14)]} />
           <meshStandardMaterial
             color="#D4A27F"
-            metalness={0.92}
-            roughness={0.15}
+            metalness={0.95}
+            roughness={0.14}
             emissive="#D4A27F"
-            emissiveIntensity={nightMode ? 0.8 : 0.15}
+            emissiveIntensity={nightMode ? 0.9 : 0.18}
           />
+        </mesh>
+        {/* Counterweight Eye at Tail */}
+        <mesh position={[0, -counterLen * 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[mm(0.55), mm(0.55), mm(0.18), 16]} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
         </mesh>
       </group>
 
-      <mesh position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.044, 0.044, 0.03, 18]} />
-        <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.16} />
+      {/* Stepped Pivot Cap Stack */}
+      <mesh position={[0, 0, mm(1.12)]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[mm(0.82), mm(0.95), mm(0.42), 20]} />
+        <meshStandardMaterial color="#E8E6E1" metalness={1} roughness={0.14} />
+      </mesh>
+      <mesh position={[0, 0, mm(1.32)]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[mm(0.45), mm(0.45), mm(0.2), 16]} />
+        <meshStandardMaterial color="#D4A27F" metalness={1} roughness={0.14} />
       </mesh>
     </group>
   );

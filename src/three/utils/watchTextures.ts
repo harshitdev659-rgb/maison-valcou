@@ -2,12 +2,101 @@ import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 
 const dialCache = new Map<string, THREE.CanvasTexture>();
+const bezelCache = new Map<string, THREE.CanvasTexture>();
 const leatherColorCache = new Map<string, THREE.CanvasTexture>();
 let cachedSunrayBump: THREE.CanvasTexture | null = null;
 let cachedBrushedMetal: THREE.CanvasTexture | null = null;
 let cachedLeatherBump: THREE.CanvasTexture | null = null;
 let cachedCaseback: THREE.CanvasTexture | null = null;
+let cachedDateDisc: THREE.CanvasTexture | null = null;
 let preloaded = false;
+
+export function createDateDiscTexture(): THREE.CanvasTexture {
+  if (cachedDateDisc) return cachedDateDisc;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#E8E6E1';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#07070A';
+  ctx.font = '700 62px "Instrument Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('28', size / 2, size / 2 + 2);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  cachedDateDisc = tex;
+  return tex;
+}
+
+export function createGmtBezelTexture(accentColor: string): THREE.CanvasTexture {
+  const existing = bezelCache.get(accentColor);
+  if (existing) return existing;
+
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.fillStyle = '#0E1B3D';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle top/bottom day-night split on 24-hour insert
+  ctx.fillStyle = '#07070A';
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  ctx.lineTo(size, cy);
+  ctx.lineTo(size, 0);
+  ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  const rText = size * 0.435;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 24px "Instrument Sans", sans-serif';
+
+  for (let h = 0; h < 24; h++) {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
+    const tx = cx + Math.cos(a) * rText;
+    const ty = cy + Math.sin(a) * rText;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(a + Math.PI / 2);
+
+    if (h === 0) {
+      // 24h Inverted Triangle
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.moveTo(-10, -10);
+      ctx.lineTo(10, -10);
+      ctx.lineTo(0, 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if (h % 2 === 0) {
+      ctx.fillStyle = '#E8E6E1';
+      ctx.fillText(String(h), 0, 0);
+    } else {
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  bezelCache.set(accentColor, tex);
+  return tex;
+}
 
 export function createCasebackTexture(): THREE.CanvasTexture {
   if (cachedCaseback) return cachedCaseback;
@@ -72,7 +161,7 @@ export function createDialTexture(
   ctx.translate(cx, cy);
   for (let i = 0; i < 90; i++) {
     ctx.rotate((Math.PI * 2) / 90);
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.055)';
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.06)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(16, 0);
@@ -82,7 +171,7 @@ export function createDialTexture(
   ctx.restore();
 
   ctx.strokeStyle = accentColor;
-  ctx.globalAlpha = 0.78;
+  ctx.globalAlpha = 0.82;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
@@ -105,17 +194,19 @@ export function createDialTexture(
   }
 
   if (!isSkeleton) {
-    ctx.globalAlpha = 0.96;
-    ctx.fillStyle = accentColor;
+    ctx.globalAlpha = 0.98;
+    ctx.fillStyle = '#E8E6E1';
     ctx.textAlign = 'center';
-    ctx.font = '600 17px "Bodoni Moda", Georgia, serif';
+    ctx.font = '600 18px "Bodoni Moda", Georgia, serif';
     ctx.fillText('MAISON VALCOU', cx, cy - size * 0.16);
 
-    ctx.globalAlpha = 0.78;
-    ctx.font = '500 10px "Instrument Sans", sans-serif';
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = accentColor;
+    ctx.font = '500 11px "Instrument Sans", sans-serif';
     ctx.fillText('GENEVA', cx, cy + size * 0.2);
 
-    ctx.globalAlpha = 0.54;
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#E8E6E1';
     ctx.font = '400 8px "Instrument Sans", sans-serif';
     ctx.fillText('SWISS MADE', cx, cy + size * 0.36);
   }
@@ -205,18 +296,8 @@ export function createLeatherBumpTexture(): THREE.CanvasTexture {
     }
   }
 
-  ctx.strokeStyle = '#efefef';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([7, 5]);
-  ctx.beginPath();
-  ctx.moveTo(16, 0);
-  ctx.lineTo(16, size);
-  ctx.moveTo(size - 16, 0);
-  ctx.lineTo(size - 16, size);
-  ctx.stroke();
-
   const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 2);
   tex.anisotropy = 4;
@@ -247,19 +328,9 @@ export function createLeatherColorTexture(baseColor: string): THREE.CanvasTextur
     }
   }
 
-  ctx.strokeStyle = 'rgba(212, 162, 127, 0.85)';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([7, 5]);
-  ctx.beginPath();
-  ctx.moveTo(16, 0);
-  ctx.lineTo(16, size);
-  ctx.moveTo(size - 16, 0);
-  ctx.lineTo(size - 16, size);
-  ctx.stroke();
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 2);
   tex.anisotropy = 4;
@@ -276,6 +347,7 @@ export function scheduleBackgroundTextureWarmup(): () => void {
       createBrushedMetalTexture();
       createLeatherBumpTexture();
       createCasebackTexture();
+      createDateDiscTexture();
     },
   ];
 
@@ -285,6 +357,9 @@ export function scheduleBackgroundTextureWarmup(): () => void {
       tasks.push(() => {
         createDialTexture(v.dialColor, v.accentColor, isSkel);
         createLeatherColorTexture(v.strapColor);
+        if (w.archetype === 'gmt') {
+          createGmtBezelTexture(v.accentColor);
+        }
       });
     }
   }

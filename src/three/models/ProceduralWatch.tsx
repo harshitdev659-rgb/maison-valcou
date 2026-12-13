@@ -43,12 +43,14 @@ export const ProceduralWatch = memo(function ProceduralWatch({
   return (
     <group ref={rootRef}>
       <WatchCase
+        archetype={model.archetype}
         caseColor={variant.caseColor}
         metalness={variant.caseMetalness}
         roughness={variant.caseRoughness}
       />
 
       <WatchStrap
+        archetype={model.archetype}
         strapColor={variant.strapColor}
         buckleColor={variant.caseColor}
         strapType={variant.strapType}
@@ -78,13 +80,14 @@ export const ProceduralWatch = memo(function ProceduralWatch({
       />
 
       <WatchCrown
+        archetype={model.archetype}
         caseColor={variant.caseColor}
         accentColor={variant.accentColor}
         metalness={variant.caseMetalness}
         roughness={variant.caseRoughness}
       />
 
-      <WatchCrystal lowPowerMode={lowPowerMode} />
+      <WatchCrystal archetype={model.archetype} lowPowerMode={lowPowerMode} />
     </group>
   );
 });

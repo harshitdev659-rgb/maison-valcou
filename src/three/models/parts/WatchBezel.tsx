@@ -1,6 +1,8 @@
 import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { WatchArchetype } from '../../../types/watch';
+import { WATCH_SPECS, mm } from '../../../data/watchSpecs';
+import { createGmtBezelTexture } from '../../utils/watchTextures';
 
 interface WatchBezelProps {
   archetype: WatchArchetype;
@@ -11,70 +13,110 @@ interface WatchBezelProps {
   explodeZ?: number;
 }
 
-const GMT_TICKS = 24;
+const SKELETON_FLUTES = 48;
+const GMT_NOTCHES = 60;
 
 export const WatchBezel = memo(function WatchBezel({
   archetype,
   caseColor,
   accentColor,
-  metalness,
   roughness,
   explodeZ = 0,
 }: WatchBezelProps) {
-  const ticksRef = useRef<THREE.InstancedMesh>(null);
+  const flutesRef = useRef<THREE.InstancedMesh>(null);
+  const notchesRef = useRef<THREE.InstancedMesh>(null);
+  const spec = WATCH_SPECS[archetype];
+
+  const baseZ = mm(spec.caseThicknessMm * 0.5) + explodeZ;
+  const innerR = mm(spec.dialRadiusMm);
+  const outerR = mm(spec.bezelOuterRadiusMm);
+  const bezelH = mm(spec.bezelHeightMm);
 
   const bezelGeo = useMemo(() => {
     const pts = [
-      new THREE.Vector2(1.01, -0.02),
-      new THREE.Vector2(1.17, -0.02),
-      new THREE.Vector2(1.16, 0.05),
-      new THREE.Vector2(1.09, 0.095),
-      new THREE.Vector2(1.02, 0.095),
-      new THREE.Vector2(1.01, 0.02),
+      new THREE.Vector2(innerR * 0.99, -0.01),
+      new THREE.Vector2(outerR, -0.01),
+      new THREE.Vector2(outerR * 0.99, bezelH * 0.48),
+      new THREE.Vector2(innerR + (outerR - innerR) * 0.42, bezelH),
+      new THREE.Vector2(innerR, bezelH * 0.96),
+      new THREE.Vector2(innerR * 0.99, 0.01),
     ];
-    const geo = new THREE.LatheGeometry(pts, 48);
+    const geo = new THREE.LatheGeometry(pts, 72);
     geo.rotateX(Math.PI / 2);
     return geo;
-  }, []);
+  }, [bezelH, innerR, outerR]);
+
+  const gmtMap = useMemo(
+    () => (archetype === 'gmt' ? createGmtBezelTexture(accentColor) : null),
+    [accentColor, archetype]
+  );
 
   useLayoutEffect(() => {
-    if (archetype !== 'gmt' || !ticksRef.current) return;
     const dummy = new THREE.Object3D();
-    for (let tick = 0; tick < GMT_TICKS; tick++) {
-      const angle = (tick / GMT_TICKS) * Math.PI * 2;
-      const r = 1.09;
-      const isMajor = tick % 2 === 0;
-      dummy.position.set(Math.sin(angle) * r, Math.cos(angle) * r, 0.098);
-      dummy.rotation.set(0, 0, -angle);
-      dummy.scale.set(isMajor ? 2.1 : 1, isMajor ? 2 : 1, 1);
-      dummy.updateMatrix();
-      ticksRef.current.setMatrixAt(tick, dummy.matrix);
+
+    if (archetype === 'skeleton' && flutesRef.current) {
+      const fluteR = outerR * 0.985;
+      for (let i = 0; i < SKELETON_FLUTES; i++) {
+        const a = (i / SKELETON_FLUTES) * Math.PI * 2;
+        dummy.position.set(Math.sin(a) * fluteR, Math.cos(a) * fluteR, bezelH * 0.6);
+        dummy.rotation.set(0.32, 0, -a);
+        dummy.updateMatrix();
+        flutesRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      flutesRef.current.instanceMatrix.needsUpdate = true;
     }
-    ticksRef.current.instanceMatrix.needsUpdate = true;
-  }, [archetype]);
+
+    if (archetype === 'gmt' && notchesRef.current) {
+      const notchR = outerR * 1.002;
+      for (let i = 0; i < GMT_NOTCHES; i++) {
+        const a = (i / GMT_NOTCHES) * Math.PI * 2;
+        dummy.position.set(Math.sin(a) * notchR, Math.cos(a) * notchR, bezelH * 0.35);
+        dummy.rotation.set(0, 0, -a);
+        dummy.updateMatrix();
+        notchesRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      notchesRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [archetype, bezelH, outerR]);
 
   return (
-    <group position={[0, 0, 0.17 + explodeZ]}>
+    <group position={[0, 0, baseZ]}>
       <mesh geometry={bezelGeo}>
         <meshStandardMaterial
-          color={archetype === 'gmt' ? '#0E1B3D' : caseColor}
-          metalness={archetype === 'gmt' ? 0.75 : metalness}
-          roughness={archetype === 'gmt' ? 0.22 : roughness * 0.7}
+          color={caseColor}
+          metalness={1}
+          roughness={Math.max(0.18, roughness * 0.85)}
         />
       </mesh>
 
-      {archetype !== 'gmt' && (
-        <mesh position={[0, 0, 0.02]}>
-          <torusGeometry args={[1.01, 0.022, 12, 48]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.96} roughness={0.14} />
+      {/* Dress: smooth stepped bezel with polished rose-gold inner rehaut */}
+      {archetype === 'dress' && (
+        <mesh position={[0, 0, bezelH * 0.5]}>
+          <torusGeometry args={[innerR, mm(0.36), 12, 64]} />
+          <meshStandardMaterial color="#D4A27F" metalness={1} roughness={0.18} />
         </mesh>
       )}
 
-      {archetype === 'gmt' && (
-        <instancedMesh ref={ticksRef} args={[undefined, undefined, GMT_TICKS]}>
-          <boxGeometry args={[0.012, 0.035, 0.01]} />
-          <meshStandardMaterial color={accentColor} metalness={0.92} roughness={0.2} />
+      {/* Skeleton: instanced fluted bezel ring */}
+      {archetype === 'skeleton' && (
+        <instancedMesh ref={flutesRef} args={[undefined, undefined, SKELETON_FLUTES]}>
+          <boxGeometry args={[mm(0.5), mm(1.6), mm(0.65)]} />
+          <meshStandardMaterial color="#D4A27F" metalness={1} roughness={0.2} />
         </instancedMesh>
+      )}
+
+      {/* Sport / GMT: 24-hour rotating bezel with canvas numerals + instanced outer grip notches */}
+      {archetype === 'gmt' && gmtMap && (
+        <>
+          <mesh position={[0, 0, bezelH * 0.99]}>
+            <ringGeometry args={[innerR * 1.01, outerR * 0.96, 64]} />
+            <meshStandardMaterial map={gmtMap} metalness={0.55} roughness={0.22} />
+          </mesh>
+          <instancedMesh ref={notchesRef} args={[undefined, undefined, GMT_NOTCHES]}>
+            <boxGeometry args={[mm(0.45), mm(0.55), bezelH * 0.68]} />
+            <meshStandardMaterial color={caseColor} metalness={1} roughness={0.22} />
+          </instancedMesh>
+        </>
       )}
     </group>
   );
