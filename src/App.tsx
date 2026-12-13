@@ -5,7 +5,6 @@ import { WatchVariant } from './types/watch';
 import { useCinematicMode } from './hooks/useCinematicMode';
 import { useViewportFlags } from './hooks/useMediaQuery';
 import { useMouse } from './hooks/useMouse';
-import { useTickSound } from './hooks/useTickSound';
 import { isWebGLAvailable } from './utils/webgl';
 import { ScrollRig } from './three/rig/ScrollRig';
 import { AtelierScene } from './three/scenes/AtelierScene';
@@ -63,13 +62,10 @@ export function App() {
   const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
   const [exploded, setExploded] = useState(false);
   const [nightMode, setNightMode] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [inquireModalIdx, setInquireModalIdx] = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState(0);
   const [formReady, setFormReady] = useState(false);
-
-  useTickSound(soundEnabled);
 
   const inspecting = inspectTarget !== null;
 
@@ -133,8 +129,6 @@ export function App() {
         activeSection={activeSection}
         nightMode={nightMode}
         onToggleNightMode={() => setNightMode((v) => !v)}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((v) => !v)}
         hidden={isCinematic || inspecting}
       />
 

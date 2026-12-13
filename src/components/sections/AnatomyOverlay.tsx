@@ -98,18 +98,6 @@ export function AnatomyOverlay({
 
             <div className="flex items-center gap-2.5">
               <MagneticButton
-                onClick={onToggleExplode}
-                className={`flex items-center gap-1.5 rounded-full border px-4 py-2 font-mono-tech text-[10px] ${
-                  exploded
-                    ? 'border-[#D4A27F] bg-[#D4A27F] text-[#07070A] shadow-[0_0_20px_rgba(212,162,127,0.45)]'
-                    : 'border-[#D4A27F]/70 bg-[#07070A]/90 text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_18px_rgba(212,162,127,0.3)]'
-                }`}
-              >
-                <Layers className="h-3.5 w-3.5" />
-                <span>{exploded ? 'Assemble' : 'Explode'}</span>
-              </MagneticButton>
-
-              <MagneticButton
                 onClick={onExitInspect}
                 ariaLabel="Close 360 view"
                 className="flex items-center gap-2 rounded-full border border-[#D4A27F] bg-[#07070A]/90 px-4 py-2 font-mono-tech text-[10px] text-[#E8E6E1] hover:bg-[#D4A27F] hover:text-[#07070A] hover:shadow-[0_0_20px_rgba(212,162,127,0.4)]"
@@ -137,37 +125,51 @@ export function AnatomyOverlay({
       {/* Left-Side Text Menu & Hover-Only / Selected Part Description in 360° View */}
       {inspecting && (
         <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-end gap-4 md:flex-row md:items-end md:justify-between">
-          <nav
-            aria-label="Watch parts"
-            className="pointer-events-auto flex flex-col items-start gap-1.5 border-l border-[#D4A27F]/40 pl-4"
-          >
-            {siteConfig.anatomy.hotspots.map((spot) => {
-              const isSelected = selectedHotspotId === spot.id;
-              return (
+          <div className="pointer-events-auto flex flex-col items-start gap-4">
+            <nav
+              aria-label="Watch parts"
+              className="flex flex-col items-start gap-1.5 border-l border-[#D4A27F]/40 pl-4"
+            >
+              {siteConfig.anatomy.hotspots.map((spot) => {
+                const isSelected = selectedHotspotId === spot.id;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={() => onSelectHotspot(isSelected ? null : spot.id)}
+                    className={`cursor-pointer py-0.5 text-left font-mono-tech text-[11px] tracking-[0.12em] transition-colors ${
+                      isSelected
+                        ? 'text-[#D4A27F]'
+                        : 'text-[#E8E6E1]/75 hover:text-[#E8E6E1]'
+                    }`}
+                  >
+                    {spot.label}
+                  </button>
+                );
+              })}
+              {selectedHotspotId && (
                 <button
-                  key={spot.id}
                   type="button"
-                  onClick={() => onSelectHotspot(isSelected ? null : spot.id)}
-                  className={`cursor-pointer py-0.5 text-left font-mono-tech text-[11px] tracking-[0.12em] transition-colors ${
-                    isSelected
-                      ? 'text-[#D4A27F]'
-                      : 'text-[#E8E6E1]/75 hover:text-[#E8E6E1]'
-                  }`}
+                  onClick={() => onSelectHotspot(null)}
+                  className="mt-1 cursor-pointer font-mono-tech text-[9px] text-[#8A93A6] underline hover:text-[#D4A27F]"
                 >
-                  {spot.label}
+                  Full Watch
                 </button>
-              );
-            })}
-            {selectedHotspotId && (
-              <button
-                type="button"
-                onClick={() => onSelectHotspot(null)}
-                className="mt-1 cursor-pointer font-mono-tech text-[9px] text-[#8A93A6] underline hover:text-[#D4A27F]"
-              >
-                Full Watch
-              </button>
-            )}
-          </nav>
+              )}
+            </nav>
+
+            <MagneticButton
+              onClick={onToggleExplode}
+              className={`flex items-center gap-1.5 rounded-full border px-4 py-2 font-mono-tech text-[10px] ${
+                exploded
+                  ? 'border-[#D4A27F] bg-[#D4A27F] text-[#07070A] shadow-[0_0_20px_rgba(212,162,127,0.45)]'
+                  : 'border-[#D4A27F]/70 bg-[#07070A]/90 text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_18px_rgba(212,162,127,0.3)]'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>{exploded ? 'Assemble' : 'Explode'}</span>
+            </MagneticButton>
+          </div>
 
           {(hoveredHotspot || activeHotspot) && (
             <div className="pointer-events-auto w-full max-w-sm border border-[#D4A27F]/40 bg-[#07070A]/92 px-5 py-4 backdrop-blur-md">

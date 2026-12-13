@@ -1,4 +1,4 @@
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { siteConfig } from '../../data/siteConfig';
 import { scrollToProgress } from '../../three/rig/navigation';
 
@@ -6,8 +6,6 @@ interface NavbarProps {
   activeSection: number;
   nightMode: boolean;
   onToggleNightMode: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
   hidden: boolean;
 }
 
@@ -22,8 +20,6 @@ export function Navbar({
   activeSection,
   nightMode,
   onToggleNightMode,
-  soundEnabled,
-  onToggleSound,
   hidden,
 }: NavbarProps) {
   if (hidden) return null;
@@ -41,14 +37,6 @@ export function Navbar({
           </button>
 
           <div className="flex items-center gap-3 md:hidden">
-            <button
-              type="button"
-              onClick={onToggleSound}
-              aria-label={soundEnabled ? 'Mute ticking sound' : 'Enable ticking sound'}
-              className="flex cursor-pointer items-center gap-1 font-mono-tech text-[9px] text-[#8A93A6] hover:text-[#D4A27F]"
-            >
-              {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#D4A27F]" /> : <VolumeX className="h-3.5 w-3.5" />}
-            </button>
             <button
               type="button"
               onClick={onToggleNightMode}
@@ -82,17 +70,6 @@ export function Navbar({
               );
             })}
           </nav>
-
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-label={soundEnabled ? 'Mute ticking sound' : 'Enable ticking sound'}
-            title={soundEnabled ? 'Mute ticking' : 'Enable ticking'}
-            className="hidden cursor-pointer items-center gap-1.5 border border-[#D4A27F]/35 px-2.5 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F] md:flex"
-          >
-            {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#D4A27F]" /> : <VolumeX className="h-3.5 w-3.5 text-[#8A93A6]" />}
-            <span>{soundEnabled ? 'Tick On' : 'Muted'}</span>
-          </button>
 
           <button
             type="button"
