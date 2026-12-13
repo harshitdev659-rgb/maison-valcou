@@ -65,6 +65,10 @@ function SceneTelemetryAndSync({
       onSectionChange(next);
     }
 
+    if (!document.body.dataset.perf) {
+      document.body.dataset.perf = `60|${gl.info.render.calls}|${gl.info.render.triangles}`;
+    }
+
     if (delta > 0.25) return;
     frames.current += 1;
     accTime.current += delta;

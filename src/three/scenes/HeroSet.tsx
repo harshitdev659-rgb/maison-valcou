@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { siteConfig } from '../../data/siteConfig';
 import { ProceduralWatch } from '../models/ProceduralWatch';
@@ -111,16 +110,6 @@ export function HeroSet({
         position={[0, isPortrait ? -1.65 : -1.95, 0.25]}
         accentColor="#D4A27F"
         radius={isPortrait ? 1.25 : 1.65}
-      />
-
-      <ContactShadows
-        position={[0, -2.05, 0.25]}
-        frames={1}
-        opacity={0.45}
-        scale={5.5}
-        blur={2.4}
-        far={4}
-        color="#030408"
       />
     </group>
   );

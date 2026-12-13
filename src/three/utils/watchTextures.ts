@@ -54,7 +54,7 @@ export function createDialTexture(
   const existing = dialCache.get(key);
   if (existing) return existing;
 
-  const size = 1024;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -62,7 +62,7 @@ export function createDialTexture(
   const cx = size / 2;
   const cy = size / 2;
 
-  const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.5);
+  const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, size * 0.5);
   grad.addColorStop(0, dialColor);
   grad.addColorStop(1, '#070A14');
   ctx.fillStyle = grad;
@@ -70,12 +70,12 @@ export function createDialTexture(
 
   ctx.save();
   ctx.translate(cx, cy);
-  for (let i = 0; i < 180; i++) {
-    ctx.rotate((Math.PI * 2) / 180);
+  for (let i = 0; i < 90; i++) {
+    ctx.rotate((Math.PI * 2) / 90);
     ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.055)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(32, 0);
+    ctx.moveTo(16, 0);
     ctx.lineTo(size * 0.49, 0);
     ctx.stroke();
   }
@@ -83,7 +83,7 @@ export function createDialTexture(
 
   ctx.strokeStyle = accentColor;
   ctx.globalAlpha = 0.78;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
   ctx.stroke();
@@ -97,7 +97,7 @@ export function createDialTexture(
     const isHour = i % 5 === 0;
     const r1 = size * 0.425;
     const r2 = size * 0.455;
-    ctx.lineWidth = isHour ? 3.5 : 1.5;
+    ctx.lineWidth = isHour ? 2.2 : 1;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
     ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
@@ -108,15 +108,15 @@ export function createDialTexture(
     ctx.globalAlpha = 0.96;
     ctx.fillStyle = accentColor;
     ctx.textAlign = 'center';
-    ctx.font = '600 32px "Bodoni Moda", Georgia, serif';
+    ctx.font = '600 17px "Bodoni Moda", Georgia, serif';
     ctx.fillText('MAISON VALCOU', cx, cy - size * 0.16);
 
     ctx.globalAlpha = 0.78;
-    ctx.font = '500 18px "Instrument Sans", sans-serif';
+    ctx.font = '500 10px "Instrument Sans", sans-serif';
     ctx.fillText('GENEVA', cx, cy + size * 0.2);
 
     ctx.globalAlpha = 0.54;
-    ctx.font = '400 14px "Instrument Sans", sans-serif';
+    ctx.font = '400 8px "Instrument Sans", sans-serif';
     ctx.fillText('SWISS MADE', cx, cy + size * 0.36);
   }
 
@@ -267,19 +267,36 @@ export function createLeatherColorTexture(baseColor: string): THREE.CanvasTextur
   return tex;
 }
 
-export function preloadAllWatchTextures(): void {
-  if (preloaded) return;
+export function scheduleBackgroundTextureWarmup(): () => void {
+  if (preloaded) return () => {};
   preloaded = true;
-  createSunrayBumpTexture();
-  createBrushedMetalTexture();
-  createLeatherBumpTexture();
-  createCasebackTexture();
+  const tasks: Array<() => void> = [
+    () => {
+      createSunrayBumpTexture();
+      createBrushedMetalTexture();
+      createLeatherBumpTexture();
+      createCasebackTexture();
+    },
+  ];
 
   for (const w of siteConfig.watches) {
     const isSkel = w.archetype === 'skeleton';
     for (const v of w.variants) {
-      createDialTexture(v.dialColor, v.accentColor, isSkel);
-      createLeatherColorTexture(v.strapColor);
+      tasks.push(() => {
+        createDialTexture(v.dialColor, v.accentColor, isSkel);
+        createLeatherColorTexture(v.strapColor);
+      });
     }
   }
+
+  let idx = 0;
+  let timer = 0;
+  const runNext = () => {
+    if (idx >= tasks.length) return;
+    tasks[idx++]();
+    timer = window.setTimeout(runNext, 45);
+  };
+  timer = window.setTimeout(runNext, 180);
+
+  return () => window.clearTimeout(timer);
 }
