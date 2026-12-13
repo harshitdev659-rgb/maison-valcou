@@ -62,7 +62,7 @@ export function HeroSet({
       const idleFloat = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.35) * 0.045;
       watchGroupRef.current.scale.setScalar(baseScale * (0.9 + 0.1 * introEase));
       watchGroupRef.current.position.y = 0.22 - (1 - introEase) * 0.2 + idleFloat;
-      watchGroupRef.current.rotation.y = -0.15 + heroProgress * ((120 * Math.PI) / 180);
+      watchGroupRef.current.rotation.y = 0.15 - heroProgress * ((120 * Math.PI) / 180);
     }
 
     if (wordWrapRef.current) {
