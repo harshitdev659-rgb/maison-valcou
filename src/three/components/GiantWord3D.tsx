@@ -50,7 +50,7 @@ export const GiantWord3D = memo(function GiantWord3D({
 
   return (
     <group ref={groupRef} position={position}>
-      <Center>
+      <Center key={`${word}-${size}`}>
         <Text3D
           font="/fonts/display.typeface.json"
           size={size}

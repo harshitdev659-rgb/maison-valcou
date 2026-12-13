@@ -85,7 +85,7 @@ export function CollectionSet({
 
     // Turntable spin + subtle scale pop when switching models
     if (turntableRef.current) {
-      const baseScale = isPortrait ? 0.5 : 0.66;
+      const baseScale = isPortrait ? 0.42 : 0.66;
       if (spinAnim.current > 0 && !reducedMotion) {
         spinAnim.current = Math.max(0, spinAnim.current - delta * 1.7);
         const ease = 1 - Math.pow(1 - spinAnim.current, 2);
@@ -120,12 +120,12 @@ export function CollectionSet({
         <GiantWord3D
           word={activeModel.theme.giantWord}
           color={nightMode ? '#8A93A6' : activeModel.theme.accentColor}
-          position={[0, isPortrait ? 1.34 : 0.56, -1.85]}
+          position={[0, isPortrait ? 1.54 : 0.56, -1.85]}
           size={
             isPortrait
               ? activeModel.theme.giantWord.length > 5
-                ? 0.3
-                : 0.44
+                ? 0.23
+                : 0.34
               : activeModel.theme.giantWord.length > 5
                 ? 0.94
                 : 1.08
@@ -136,8 +136,8 @@ export function CollectionSet({
         {/* Turntable Watch */}
         <group
           ref={turntableRef}
-          position={[0, isPortrait ? 1.02 : 0.4, 0.25]}
-          scale={isPortrait ? 0.5 : 0.66}
+          position={[0, isPortrait ? 1.08 : 0.4, 0.25]}
+          scale={isPortrait ? 0.42 : 0.66}
           onClick={(e) => {
             if (isCinematic || inspecting) return;
             e.stopPropagation();
@@ -167,10 +167,10 @@ export function CollectionSet({
 
         {/* Glossy Turntable Platform clearly above lower selector controls */}
         <WatchPlatform
-          position={[0, isPortrait ? -0.45 : -1.32, 0.25]}
+          position={[0, isPortrait ? -0.05 : -1.32, 0.25]}
           accentColor={activeModel.theme.accentColor}
           pulseKey={activeModelIdx}
-          radius={isPortrait ? 1.02 : 1.42}
+          radius={isPortrait ? 0.9 : 1.42}
         />
       </group>
     </group>

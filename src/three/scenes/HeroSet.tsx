@@ -63,8 +63,8 @@ export function HeroSet({
     }
 
     if (watchGroupRef.current) {
-      const baseScale = isPortrait ? 0.54 : 0.72;
-      const baseY = isPortrait ? 0.88 : 0.34;
+      const baseScale = isPortrait ? 0.44 : 0.72;
+      const baseY = isPortrait ? 0.96 : 0.34;
       const idleFloat = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.35) * 0.04;
       watchGroupRef.current.scale.setScalar(baseScale * (0.9 + 0.1 * introEase));
       watchGroupRef.current.position.y = baseY - (1 - introEase) * 0.2 + idleFloat;
@@ -81,9 +81,9 @@ export function HeroSet({
       <group ref={deckRef}>
         {!nightMode && !lowPowerMode && (
           <LightCone
-            position={[0, isPortrait ? 2.1 : 1.75, 0.25]}
+            position={[0, isPortrait ? 2.15 : 1.75, 0.25]}
             height={5.6}
-            bottomRadius={isPortrait ? 1.55 : 2.15}
+            bottomRadius={isPortrait ? 1.35 : 2.15}
             color="#D4A27F"
             opacity={0.075}
           />
@@ -94,17 +94,17 @@ export function HeroSet({
           <GiantWord3D
             word="VALCOU"
             color={nightMode ? '#8A93A6' : '#E8E6E1'}
-            position={[0, isPortrait ? 1.15 : 0.48, -1.85]}
-            size={isPortrait ? 0.44 : 1.38}
+            position={[0, isPortrait ? 1.44 : 0.48, -1.85]}
+            size={isPortrait ? 0.33 : 1.38}
           />
         </group>
 
         {/* Centered large watch in FRONT of "VALCOU" so lower case/strap overlaps letters */}
         <group
           ref={watchGroupRef}
-          position={[0, isPortrait ? 0.88 : 0.34, 0.25]}
+          position={[0, isPortrait ? 0.96 : 0.34, 0.25]}
           rotation={[0.04, -0.15, 0]}
-          scale={isPortrait ? 0.54 : 0.72}
+          scale={isPortrait ? 0.44 : 0.72}
           onClick={(e) => {
             if (isCinematic || inspecting) return;
             e.stopPropagation();
@@ -135,9 +135,9 @@ export function HeroSet({
 
         {/* Glossy dark circular platform cleanly framed above lower HUD copy */}
         <WatchPlatform
-          position={[0, isPortrait ? -0.58 : -1.58, 0.25]}
+          position={[0, isPortrait ? -0.18 : -1.58, 0.25]}
           accentColor="#D4A27F"
-          radius={isPortrait ? 1.06 : 1.42}
+          radius={isPortrait ? 0.92 : 1.42}
         />
       </group>
     </group>

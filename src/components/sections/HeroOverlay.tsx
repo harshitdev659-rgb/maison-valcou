@@ -43,21 +43,21 @@ export function HeroOverlay({ activeSection, inspecting }: HeroOverlayProps) {
       >
         {/* Left Supporting Headline */}
         <div
-          className={`max-w-sm rounded-sm bg-[#07070A]/65 p-4 backdrop-blur-sm md:bg-transparent md:p-0 md:backdrop-blur-none ${
+          className={`max-w-xs rounded-sm bg-[#07070A]/78 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none ${
             visible ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
           <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#D4A27F] xl:text-xs">
             {siteConfig.hero.eyebrow}
           </p>
-          <h1 className="mt-2 font-editorial text-[clamp(2.2rem,4.2vw,3.9rem)] leading-[0.94] text-[#E8E6E1]">
+          <h1 className="mt-2 font-editorial text-[clamp(2.2rem,4.2vw,3.8rem)] leading-[0.94] text-[#E8E6E1]">
             {siteConfig.hero.headline}
           </h1>
         </div>
 
         {/* Right Description + Magnetic Pill CTA */}
         <div
-          className={`flex max-w-sm flex-col items-start gap-4 rounded-sm bg-[#07070A]/65 p-4 backdrop-blur-sm md:items-end md:bg-transparent md:p-0 md:text-right md:backdrop-blur-none ${
+          className={`flex max-w-xs flex-col items-start gap-4 rounded-sm bg-[#07070A]/78 p-4 backdrop-blur-md md:items-end md:bg-transparent md:p-0 md:text-right md:backdrop-blur-none ${
             visible ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >

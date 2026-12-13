@@ -36,16 +36,16 @@ export function CraftsmanshipOverlay({
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Top-Left Craftsmanship Header */}
+      {/* Top-Left Craftsmanship Header framed with subtle dark scrim for macro contrast */}
       <div className="mx-auto flex w-full max-w-7xl justify-between">
-        <div className="max-w-md rounded-sm bg-[#07070A]/65 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <div className="max-w-sm border-l-2 border-[#D4A27F]/70 bg-[#07070A]/82 px-5 py-4 backdrop-blur-md">
           <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#D4A27F] xl:text-xs">
             {siteConfig.craftsmanship.eyebrow}
           </p>
-          <h2 className="mt-2 font-editorial text-3xl leading-[1.02] text-[#E8E6E1] md:text-5xl">
+          <h2 className="mt-2 font-editorial text-3xl leading-[1.02] text-[#E8E6E1] md:text-4xl xl:text-5xl">
             {siteConfig.craftsmanship.title}
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#E8E6E1]/80 xl:text-[15px]">
+          <p className="mt-2 text-sm leading-relaxed text-[#E8E6E1]/90">
             {siteConfig.craftsmanship.subtitle}
           </p>
         </div>
