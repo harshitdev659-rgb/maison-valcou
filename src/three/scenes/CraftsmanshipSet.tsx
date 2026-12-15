@@ -69,7 +69,7 @@ export function CraftsmanshipSet({
       easing.damp(watchRef.current.scale, 'y', targetScale, 0.22, delta);
       easing.damp(watchRef.current.scale, 'z', targetScale, 0.22, delta);
 
-      if (isSettled || Math.abs(p - 0.25) < 0.08) {
+      if (isSettled || isCinematic || Math.abs(p - 0.25) < 0.08) {
         publishObjectCenter(watchRef.current, state.camera, 1);
       }
     }
@@ -103,7 +103,7 @@ export function CraftsmanshipSet({
           token="label"
           debugId="craft-3d-label"
           distanceOverride={isPortrait ? 6.6 : 3.95}
-          position={[0, isPortrait ? -0.95 : -0.82, 0.28]}
+          position={[0, isPortrait ? -0.76 : -0.74, 0.28]}
           color="#D4A27F"
           fillOpacity={isSettled || reducedMotion ? 0.95 : 0.35}
         >

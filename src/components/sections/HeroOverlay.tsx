@@ -68,9 +68,9 @@ export function HeroOverlay({ activeSection, settledSection, inspecting }: HeroO
         </div>
 
         {/* Bottom Left-Aligned Body Copy + Magnetic Pill CTA */}
-        <div className="flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+        <div className="flex flex-col items-start gap-3 md:flex-row md:items-end md:justify-between md:gap-8">
           <div
-            className={`max-w-[54ch] rounded-sm bg-[#07070A]/78 p-3.5 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none ${
+            className={`max-w-[34ch] rounded-sm bg-[#07070A]/82 p-3.5 backdrop-blur-md md:bg-[#07070A]/65 xl:max-w-[40ch] ${
               visible ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >

@@ -117,7 +117,7 @@ export function CollectionOverlay({
           <div className="mv-mask min-w-0">
             <p
               data-revealed={String(settled)}
-              className="mv-mask-inner truncate type-label transition-colors duration-500"
+              className="mv-mask-inner type-label tracking-[0.06em] sm:tracking-[0.18em] transition-colors duration-500"
               style={{ color: accent }}
             >
               {siteConfig.collection.eyebrow}
@@ -126,7 +126,7 @@ export function CollectionOverlay({
           <div className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
             <MagneticButton
               onClick={onOpenCompare}
-              className="min-h-[44px] whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3 py-2 type-label text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_16px_rgba(212,162,127,0.3)] sm:px-4 md:min-h-[40px] md:py-1.5"
+              className="min-h-[40px] whitespace-nowrap rounded-full border border-[#D4A27F]/45 bg-[#07070A]/80 px-3 py-1.5 type-label tracking-[0.06em] sm:tracking-[0.18em] text-[#E8E6E1] hover:border-[#D4A27F] hover:text-[#D4A27F] hover:shadow-[0_0_16px_rgba(212,162,127,0.3)] sm:px-4"
             >
               Compare<span className="hidden sm:inline"> All 3</span>
             </MagneticButton>
@@ -136,7 +136,7 @@ export function CollectionOverlay({
               onClick={() =>
                 switchModel((activeModelIdx - 1 + siteConfig.watches.length) % siteConfig.watches.length)
               }
-              className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F] md:min-h-[40px] md:min-w-[40px]"
+              className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -144,7 +144,7 @@ export function CollectionOverlay({
               type="button"
               aria-label="Next watch"
               onClick={() => switchModel((activeModelIdx + 1) % siteConfig.watches.length)}
-              className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F] md:min-h-[40px] md:min-w-[40px]"
+              className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#07070A]/80 text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -152,9 +152,9 @@ export function CollectionOverlay({
         </div>
 
         {/* Bottom: Theme Model Pills & Active Watch Panel */}
-        <div className="w-full space-y-2.5">
+        <div className="w-full space-y-2">
           {!configOpen && (
-            <div className={`flex flex-wrap justify-center gap-2 md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+            <div className={`no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
               {siteConfig.watches.map((watch, idx) => {
                 const selected = idx === activeModelIdx;
                 return (
@@ -162,7 +162,7 @@ export function CollectionOverlay({
                     key={watch.id}
                     type="button"
                     onClick={() => switchModel(idx)}
-                    className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 type-label transition-all ${
+                    className={`min-h-[40px] shrink-0 whitespace-nowrap cursor-pointer rounded-full border px-3.5 py-1.5 type-label tracking-[0.06em] sm:tracking-[0.18em] transition-all ${
                       selected
                         ? 'border-[#D4A27F] bg-[#07070A]/92 text-[#E8E6E1] shadow-[0_0_16px_rgba(212,162,127,0.22)]'
                         : 'border-white/15 bg-[#07070A]/65 text-[#9CA5B8] hover:border-white/35 hover:text-[#E8E6E1]'
@@ -286,7 +286,7 @@ export function CollectionOverlay({
 
           {/* Active Watch Details, Direct Live Materials Swatches & Actions */}
           <div
-            className={`flex flex-col justify-between gap-3 border border-[#D4A27F]/30 bg-[#07070A]/94 px-4 py-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:px-5 lg:py-4 ${
+            className={`flex flex-col justify-between gap-2.5 border border-[#D4A27F]/30 bg-[#07070A]/94 px-3.5 py-2.5 backdrop-blur-md lg:flex-row lg:items-center lg:px-5 lg:py-4 ${
               visible ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -321,14 +321,14 @@ export function CollectionOverlay({
                         onChangeCustomVariant(null);
                         onSelectVariant(vIdx);
                       }}
-                      className={`flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-all md:min-h-[38px] md:min-w-[38px] ${
+                      className={`flex min-h-[38px] min-w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-all ${
                         isSelected
                           ? 'ring-2 ring-[#D4A27F] ring-offset-2 ring-offset-[#07070A]'
                           : 'opacity-80 hover:opacity-100'
                       }`}
                     >
                       <span
-                        className="h-6 w-6 rounded-full border border-white/25"
+                        className="h-5 w-5 rounded-full border border-white/25 md:h-6 md:w-6"
                         style={{
                           background: `linear-gradient(135deg, ${v.dialColor} 55%, ${v.caseColor} 55%)`,
                         }}
@@ -374,7 +374,7 @@ export function CollectionOverlay({
                 <button
                   type="button"
                   onClick={() => setConfigOpen((v) => !v)}
-                  className={`ml-1 flex min-h-[44px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 type-label transition-all md:min-h-[38px] md:py-1.5 ${
+                  className={`ml-auto flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 type-label tracking-[0.06em] sm:ml-1 sm:tracking-[0.18em] transition-all ${
                     configOpen || customVariantOverride
                       ? 'border-[#D4A27F] bg-[#D4A27F]/15 text-[#D4A27F]'
                       : 'border-white/20 text-[#9CA5B8] hover:border-[#D4A27F] hover:text-[#E8E6E1]'
@@ -388,7 +388,7 @@ export function CollectionOverlay({
               <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                 <MagneticButton
                   onClick={() => onInspectWatch(activeModelIdx, activeVariantIdx)}
-                  className="min-h-[44px] whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-4 py-2 type-label text-[#D4A27F] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_18px_rgba(212,162,127,0.35)] md:min-h-[38px]"
+                  className="min-h-[40px] whitespace-nowrap rounded-full border border-[#D4A27F]/60 bg-transparent px-3.5 py-1.5 type-label tracking-[0.06em] sm:tracking-[0.18em] text-[#D4A27F] hover:border-[#D4A27F] hover:bg-[#D4A27F]/15 hover:shadow-[0_0_18px_rgba(212,162,127,0.35)]"
                 >
                   Inspect 360°
                 </MagneticButton>

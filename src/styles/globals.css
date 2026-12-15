@@ -125,6 +125,17 @@
 /* Masked line-by-line reveal using single motion language */
 .mv-mask {
   overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .mv-mask-inner {
@@ -138,6 +149,17 @@
 }
 
 /* Cinematic mode hides cursor and scrollbars cleanly */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 html.cinematic-active,
 html.cinematic-active body {
   cursor: none !important;

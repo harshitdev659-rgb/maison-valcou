@@ -108,7 +108,7 @@ export function CollectionSet({
           THREE.MathUtils.lerp(turntableRef.current.scale.x, targetScale, Math.min(1, delta * 8))
         );
       }
-      if (isSettled || Math.abs(p - 0.75) < 0.08) {
+      if (isSettled || isCinematic || Math.abs(p - 0.75) < 0.08) {
         publishObjectCenter(turntableRef.current, state.camera, 3);
       }
     }
@@ -180,7 +180,7 @@ export function CollectionSet({
           token="h3"
           debugId="collection-3d-price"
           distanceOverride={isPortrait ? 9.1 : 6.45}
-          position={[0, isPortrait ? -0.96 : -1.28, 0.75]}
+          position={[0, isPortrait ? -0.92 : -1.22, 0.75]}
           color="#E8E6E1"
           fillOpacity={isSettled || reducedMotion ? 0.94 : 0.35}
         >
@@ -189,10 +189,10 @@ export function CollectionSet({
 
         {/* Glossy Turntable Platform clearly below turntable watch */}
         <WatchPlatform
-          position={[0, isPortrait ? -1.18 : -1.56, 0.25]}
+          position={[0, isPortrait ? -1.32 : -1.62, 0.25]}
           accentColor={activeModel.theme.accentColor}
           pulseKey={activeModelIdx}
-          radius={isPortrait ? 0.92 : 1.42}
+          radius={isPortrait ? 0.78 : 1.08}
         />
       </group>
     </group>

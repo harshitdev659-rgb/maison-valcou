@@ -78,7 +78,7 @@ export function HeroSet({
       watchGroupRef.current.position.y = -(1 - introEase) * 0.18 + idleFloat;
       watchGroupRef.current.rotation.y = 0.14 - heroProgress * ((120 * Math.PI) / 180);
 
-      if (isSettled || p < 0.08) {
+      if (isSettled || isCinematic || p < 0.08) {
         publishObjectCenter(watchGroupRef.current, state.camera, 0);
       }
     }
@@ -149,18 +149,18 @@ export function HeroSet({
           token="caption"
           debugId="hero-3d-caption"
           distanceOverride={isPortrait ? 9.1 : 6.45}
-          position={[0, isPortrait ? -0.96 : -1.28, 0.72]}
+          position={[0, isPortrait ? -0.92 : -1.22, 0.72]}
           color="#9CA5B8"
-          fillOpacity={isSettled || reducedMotion ? 0.9 : 0.35}
+          fillOpacity={isSettled || reducedMotion ? 0.92 : 0.35}
         >
           {`${heroModel.caliber} · ${heroModel.diameter}`}
         </TypographyText3D>
 
         {/* Glossy dark circular platform cleanly framed below watch */}
         <WatchPlatform
-          position={[0, isPortrait ? -1.18 : -1.56, 0.25]}
+          position={[0, isPortrait ? -1.32 : -1.62, 0.25]}
           accentColor="#D4A27F"
-          radius={isPortrait ? 0.92 : 1.42}
+          radius={isPortrait ? 0.78 : 1.08}
         />
       </group>
     </group>

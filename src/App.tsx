@@ -407,7 +407,7 @@ export function App() {
               <span>{siteConfig.contact.atelierHours}</span>
             </div>
           </div>
-          <footer className="mt-3 type-caption text-[#E8E6E1]/80">
+          <footer className="mt-3 rounded-full bg-[#07070A]/85 px-4 py-1 type-caption text-[#E8E6E1] backdrop-blur-sm">
             {siteConfig.footer.note}
           </footer>
         </div>

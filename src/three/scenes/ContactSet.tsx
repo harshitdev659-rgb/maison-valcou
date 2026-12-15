@@ -43,21 +43,21 @@ export function ContactSet({
 
   return (
     <group ref={rootRef} position={[16, 1.25, -34]}>
-      <group ref={focalRef}>
-        <LightCone position={[0, 1.3, -1.2]} height={5.2} bottomRadius={2.3} opacity={0.065} />
-        <mesh rotation={[0, 0, 0]} position={[0, 0, -1.2]}>
+      <LightCone position={[0, 1.3, -1.2]} height={5.2} bottomRadius={2.3} opacity={0.05} />
+      <group ref={focalRef} position={[0, 0, -1.2]}>
+        <mesh>
           <torusGeometry args={[isPortrait ? 1.05 : 1.55, 0.012, 16, 72]} />
-          <meshStandardMaterial color="#D4A27F" metalness={0.9} roughness={0.25} transparent opacity={0.45} />
+          <meshStandardMaterial color="#D4A27F" metalness={0.9} roughness={0.25} transparent opacity={0.42} />
         </mesh>
-        <WatchPlatform position={[0, -1.55, -1.2]} radius={1.65} accentColor="#D4A27F" />
       </group>
+      <WatchPlatform position={[0, -1.85, -1.2]} radius={1.2} accentColor="#D4A27F" />
       <TypographyText3D
         token="h2"
         debugId="contact-3d-heading"
         distanceOverride={isPortrait ? 9.75 : 7.0}
-        position={[0, isPortrait ? 1.45 : 1.68, -0.5]}
+        position={[0, isPortrait ? 1.92 : 1.96, -0.5]}
         color="#E8E6E1"
-        fillOpacity={isSettled ? 0.28 : 0.12}
+        fillOpacity={isSettled ? 0.55 : 0.15}
       >
         Geneva Salon
       </TypographyText3D>

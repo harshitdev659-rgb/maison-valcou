@@ -47,7 +47,7 @@ export function Navbar({
         <div className="flex items-center gap-6">
           <nav
             aria-label="Primary navigation"
-            className="grid w-full grid-cols-5 items-center gap-1 md:w-auto md:gap-8"
+            className="flex w-full items-center justify-between gap-2 md:w-auto md:gap-8"
           >
             {siteConfig.nav.links.map((item, idx) => {
               const isActive = activeSection === idx;
@@ -57,7 +57,7 @@ export function Navbar({
                   key={item.label}
                   type="button"
                   onClick={() => scrollToProgress(progress)}
-                  className={`flex min-h-[36px] cursor-pointer items-center justify-center whitespace-nowrap type-label transition-colors md:min-h-0 md:py-1 ${
+                  className={`flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap type-label tracking-[0.05em] transition-colors sm:tracking-[0.14em] md:min-h-0 md:py-1 md:tracking-[0.2em] ${
                     isActive
                       ? 'text-[#D4A27F]'
                       : 'text-[#E8E6E1]/85 hover:text-[#D4A27F]'

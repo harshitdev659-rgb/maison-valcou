@@ -49,8 +49,8 @@ export function ScrollRig({
     let introDone = false;
     let isProgrammatic = false;
     let lastInputTime = 0;
-    let gestureStartTime = 0;
     let gestureStartStop = 0;
+    let gestureActive = false;
     let lastSettledStop: number | null = 0;
 
     // Skip settling during the initial ~1.1s opening intro reveal
@@ -73,6 +73,7 @@ export function ScrollRig({
 
       if (Math.abs(window.scrollY - targetY) <= 4) {
         isProgrammatic = false;
+        gestureActive = false;
         gestureStartStop = idx;
         if (lastSettledStop !== idx) {
           lastSettledStop = idx;
@@ -82,14 +83,17 @@ export function ScrollRig({
       }
 
       isProgrammatic = true;
+      gestureActive = false;
       lastSettledStop = null;
       onSettledChange(null);
 
       lenis.scrollTo(targetY, {
-        duration: reducedMotion ? 0.05 : 0.72,
+        duration: reducedMotion ? 0.05 : 0.64,
         easing: easeOutExpo,
+        lock: true,
         onComplete: () => {
           isProgrammatic = false;
+          gestureActive = false;
           gestureStartStop = idx;
           lastSettledStop = idx;
           rawScrollRef.current = SET_SNAP_POINTS[idx];
@@ -109,8 +113,8 @@ export function ScrollRig({
 
       const now = performance.now();
       const velocity = Math.abs(lenis.velocity ?? 0);
-      // Let trackpad & phone inertia finish naturally (~120ms idle + near-zero velocity)
-      if (now - lastInputTime < 120 || velocity > 0.14) {
+      // Wait for ~120ms input idle & natural deceleration before easing to nearest stop
+      if (now - lastInputTime < 120 || velocity > 0.32) {
         idleTimer = window.setTimeout(trySettle, 40);
         return;
       }
@@ -118,8 +122,8 @@ export function ScrollRig({
       const progress = getProgress();
       let targetIdx = findNearestStopIndex(progress);
 
-      // Fast flicks advance or retreat at most 1 stop so no section is ever skipped
-      if (now - gestureStartTime < 750) {
+      // Single-gesture clamp: move at most 1 stop per flick so no stop is skipped
+      if (gestureActive) {
         targetIdx = Math.max(gestureStartStop - 1, Math.min(gestureStartStop + 1, targetIdx));
       }
 
@@ -131,6 +135,16 @@ export function ScrollRig({
       rawScrollRef.current = progress;
 
       if (!introDone || inspectingRef.current || isFormFieldFocused() || isProgrammatic) {
+        return;
+      }
+
+      // If a fast wheel flick tries to overshoot > 1.08 stop spacing (0.27), clamp smoothly to adjacent stop
+      const startP = SET_SNAP_POINTS[gestureStartStop] ?? 0;
+      if (gestureActive && Math.abs(progress - startP) > 0.27) {
+        const dir = progress > startP ? 1 : -1;
+        lenis.stop();
+        lenis.start();
+        runProgrammaticToStop(gestureStartStop + dir);
         return;
       }
 
@@ -147,7 +161,7 @@ export function ScrollRig({
       }
 
       window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(trySettle, 125);
+      idleTimer = window.setTimeout(trySettle, 120);
     });
 
     const onUserInput = (e: Event) => {
@@ -155,8 +169,8 @@ export function ScrollRig({
         return;
       }
       const now = performance.now();
-      if (now - lastInputTime > 220) {
-        gestureStartTime = now;
+      if (!gestureActive || now - lastInputTime > 260) {
+        gestureActive = true;
         gestureStartStop = findNearestStopIndex(getProgress());
       }
       lastInputTime = now;
@@ -169,7 +183,7 @@ export function ScrollRig({
       }
       window.clearTimeout(idleTimer);
       if (introDone && !inspectingRef.current && !isFormFieldFocused()) {
-        idleTimer = window.setTimeout(trySettle, 125);
+        idleTimer = window.setTimeout(trySettle, 120);
       }
     };
 
