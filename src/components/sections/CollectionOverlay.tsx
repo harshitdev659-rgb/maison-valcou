@@ -154,7 +154,7 @@ export function CollectionOverlay({
         {/* Bottom: Theme Model Pills & Active Watch Panel */}
         <div className="w-full space-y-2">
           {!configOpen && (
-            <div className={`no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+            <div className={`flex flex-wrap items-center justify-center gap-2 md:gap-4 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
               {siteConfig.watches.map((watch, idx) => {
                 const selected = idx === activeModelIdx;
                 return (
@@ -162,13 +162,14 @@ export function CollectionOverlay({
                     key={watch.id}
                     type="button"
                     onClick={() => switchModel(idx)}
-                    className={`min-h-[40px] shrink-0 whitespace-nowrap cursor-pointer rounded-full border px-3.5 py-1.5 type-label tracking-[0.06em] sm:tracking-[0.18em] transition-all ${
+                    className={`min-h-[40px] shrink-0 whitespace-nowrap cursor-pointer rounded-full border px-3 py-1.5 type-label tracking-[0.06em] sm:px-4 sm:tracking-[0.18em] transition-all ${
                       selected
                         ? 'border-[#D4A27F] bg-[#07070A]/92 text-[#E8E6E1] shadow-[0_0_16px_rgba(212,162,127,0.22)]'
                         : 'border-white/15 bg-[#07070A]/65 text-[#9CA5B8] hover:border-white/35 hover:text-[#E8E6E1]'
                     }`}
                   >
-                    {watch.name}
+                    <span className="sm:hidden">{watch.name.replace(/^The\s+/i, '')}</span>
+                    <span className="hidden sm:inline">{watch.name}</span>
                   </button>
                 );
               })}

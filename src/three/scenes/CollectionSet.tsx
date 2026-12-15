@@ -180,7 +180,7 @@ export function CollectionSet({
           token="h3"
           debugId="collection-3d-price"
           distanceOverride={isPortrait ? 9.1 : 6.45}
-          position={[0, isPortrait ? -0.92 : -1.22, 0.75]}
+          position={[0, isPortrait ? 1.12 : 1.18, 0.25]}
           color="#E8E6E1"
           fillOpacity={isSettled || reducedMotion ? 0.94 : 0.35}
         >

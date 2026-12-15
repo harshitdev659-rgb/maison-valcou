@@ -142,8 +142,6 @@ export function ScrollRig({
       const startP = SET_SNAP_POINTS[gestureStartStop] ?? 0;
       if (gestureActive && Math.abs(progress - startP) > 0.27) {
         const dir = progress > startP ? 1 : -1;
-        lenis.stop();
-        lenis.start();
         runProgrammaticToStop(gestureStartStop + dir);
         return;
       }
@@ -175,9 +173,11 @@ export function ScrollRig({
       }
       lastInputTime = now;
 
-      // Instantly cancel any in-flight settle if user scrolls again
+      // Instantly cancel any in-flight settle if user scrolls again (guard re-entry cleanly)
       if (isProgrammatic) {
         isProgrammatic = false;
+        gestureActive = true;
+        gestureStartStop = findNearestStopIndex(getProgress());
         lenis.stop();
         lenis.start();
       }
