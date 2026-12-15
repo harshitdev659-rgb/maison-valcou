@@ -7,10 +7,13 @@ import { ProceduralWatch } from '../models/ProceduralWatch';
 import { GiantWord3D } from '../components/GiantWord3D';
 import { WatchPlatform } from '../components/WatchPlatform';
 import { LightCone } from '../components/LightCone';
+import { TypographyText3D } from '../components/TypographyText3D';
+import { publishObjectCenter } from '../utils/centerProjection';
 
 interface HeroSetProps {
   scrollProgressRef: React.MutableRefObject<number>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
+  settledSection: number | null;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   inspecting: boolean;
   lowPowerMode: boolean;
@@ -23,6 +26,7 @@ interface HeroSetProps {
 export function HeroSet({
   scrollProgressRef,
   mouseRef,
+  settledSection,
   onInspectWatch,
   inspecting,
   lowPowerMode,
@@ -37,6 +41,7 @@ export function HeroSet({
   const wordWrapRef = useRef<THREE.Group>(null);
   const heroModel = siteConfig.watches[0];
   const heroVariant = heroModel.variants[0];
+  const isSettled = settledSection === 0;
 
   useFrame((state, delta) => {
     const p = scrollProgressRef.current;
@@ -63,27 +68,34 @@ export function HeroSet({
     }
 
     if (watchGroupRef.current) {
-      const baseScale = isPortrait ? 0.44 : 0.72;
-      const baseY = isPortrait ? 0.96 : 0.34;
-      const idleFloat = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.35) * 0.04;
-      watchGroupRef.current.scale.setScalar(baseScale * (0.9 + 0.1 * introEase));
-      watchGroupRef.current.position.y = baseY - (1 - introEase) * 0.2 + idleFloat;
-      watchGroupRef.current.rotation.y = 0.15 - heroProgress * ((120 * Math.PI) / 180);
+      const baseScale = isPortrait ? 0.44 : 0.64;
+      const targetScale = baseScale * (0.94 + 0.06 * introEase);
+      const idleFloat =
+        !reducedMotion && isSettled ? Math.sin(state.clock.elapsedTime * 1.15) * 0.025 : 0;
+      easing.damp(watchGroupRef.current.scale, 'x', targetScale, 0.22, delta);
+      easing.damp(watchGroupRef.current.scale, 'y', targetScale, 0.22, delta);
+      easing.damp(watchGroupRef.current.scale, 'z', targetScale, 0.22, delta);
+      watchGroupRef.current.position.y = -(1 - introEase) * 0.18 + idleFloat;
+      watchGroupRef.current.rotation.y = 0.14 - heroProgress * ((120 * Math.PI) / 180);
+
+      if (isSettled || p < 0.08) {
+        publishObjectCenter(watchGroupRef.current, state.camera, 0);
+      }
     }
 
     if (wordWrapRef.current) {
-      wordWrapRef.current.position.y = heroProgress * 0.45;
+      wordWrapRef.current.position.y = heroProgress * 0.42;
     }
   });
 
   return (
-    <group ref={rootRef} position={[0, 1.15, 0]}>
+    <group ref={rootRef} position={[0, 1.25, 0]}>
       <group ref={deckRef}>
         {!nightMode && !lowPowerMode && (
           <LightCone
-            position={[0, isPortrait ? 2.15 : 1.75, 0.25]}
-            height={5.6}
-            bottomRadius={isPortrait ? 1.35 : 2.15}
+            position={[0, isPortrait ? 1.4 : 1.55, 0.25]}
+            height={5.4}
+            bottomRadius={isPortrait ? 1.35 : 2.1}
             color="#D4A27F"
             opacity={0.075}
           />
@@ -93,18 +105,18 @@ export function HeroSet({
         <group ref={wordWrapRef}>
           <GiantWord3D
             word="VALCOU"
-            color={nightMode ? '#8A93A6' : '#E8E6E1'}
-            position={[0, isPortrait ? 1.44 : 0.48, -1.85]}
-            size={isPortrait ? 0.33 : 1.38}
+            color={nightMode ? '#9CA5B8' : '#E8E6E1'}
+            position={[0, 0.14, -1.85]}
+            size={isPortrait ? 0.34 : 1.38}
           />
         </group>
 
-        {/* Centered large watch in FRONT of "VALCOU" so lower case/strap overlaps letters */}
+        {/* Centered large watch in FRONT of "VALCOU" */}
         <group
           ref={watchGroupRef}
-          position={[0, isPortrait ? 0.96 : 0.34, 0.25]}
-          rotation={[0.04, -0.15, 0]}
-          scale={isPortrait ? 0.44 : 0.72}
+          position={[0, 0, 0.25]}
+          rotation={[0.04, 0.14, 0]}
+          scale={isPortrait ? 0.44 : 0.64}
           onClick={(e) => {
             if (isCinematic || inspecting) return;
             e.stopPropagation();
@@ -133,9 +145,20 @@ export function HeroSet({
           />
         </group>
 
-        {/* Glossy dark circular platform cleanly framed above lower HUD copy */}
+        <TypographyText3D
+          token="caption"
+          debugId="hero-3d-caption"
+          distanceOverride={isPortrait ? 9.1 : 6.45}
+          position={[0, isPortrait ? -0.96 : -1.28, 0.72]}
+          color="#9CA5B8"
+          fillOpacity={isSettled || reducedMotion ? 0.9 : 0.35}
+        >
+          {`${heroModel.caliber} · ${heroModel.diameter}`}
+        </TypographyText3D>
+
+        {/* Glossy dark circular platform cleanly framed below watch */}
         <WatchPlatform
-          position={[0, isPortrait ? -0.18 : -1.58, 0.25]}
+          position={[0, isPortrait ? -1.18 : -1.56, 0.25]}
           accentColor="#D4A27F"
           radius={isPortrait ? 0.92 : 1.42}
         />

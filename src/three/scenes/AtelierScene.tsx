@@ -107,6 +107,7 @@ interface AtelierSceneProps {
   lenisRef: React.MutableRefObject<Lenis | null>;
   cinematicRef: React.MutableRefObject<CinematicTimelineState>;
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
+  settledSection: number | null;
   activeModelIdx: number;
   activeVariantIdx: number;
   customVariantOverride: Partial<import('../../types/watch').WatchVariant> | null;
@@ -135,6 +136,7 @@ export function AtelierScene({
   lenisRef,
   cinematicRef,
   mouseRef,
+  settledSection,
   activeModelIdx,
   activeVariantIdx,
   customVariantOverride,
@@ -170,7 +172,7 @@ export function AtelierScene({
       <Canvas
         frameloop={tabHidden ? 'never' : 'always'}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 1.22, 6.6], fov: 38, near: 0.1, far: 70 }}
+        camera={{ position: [0, 1.25, 7.1], fov: 38, near: 0.1, far: 70 }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
@@ -220,6 +222,7 @@ export function AtelierScene({
           <HeroSet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            settledSection={settledSection}
             onInspectWatch={onInspectWatch}
             inspecting={inspecting}
             lowPowerMode={lowPowerMode}
@@ -232,17 +235,20 @@ export function AtelierScene({
           <CraftsmanshipSet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            settledSection={settledSection}
             craftIndex={craftIndex}
             inspecting={inspecting}
             lowPowerMode={lowPowerMode}
             reducedMotion={reducedMotion}
             isCinematic={isCinematic}
+            isPortrait={isPortrait}
             nightMode={nightMode}
           />
 
           <AnatomySet
             scrollProgressRef={scrollProgressRef}
             mouseRef={mouseRef}
+            settledSection={settledSection}
             inspectTarget={inspectTarget}
             customVariantOverride={customVariantOverride}
             selectedHotspotId={selectedHotspotId}
@@ -260,6 +266,7 @@ export function AtelierScene({
             activeModelIdx={activeModelIdx}
             activeVariantIdx={activeVariantIdx}
             customVariantOverride={customVariantOverride}
+            settledSection={settledSection}
             onInspectWatch={onInspectWatch}
             inspecting={inspecting}
             scrollProgressRef={scrollProgressRef}
@@ -273,6 +280,8 @@ export function AtelierScene({
 
           <ContactSet
             scrollProgressRef={scrollProgressRef}
+            settledSection={settledSection}
+            isPortrait={isPortrait}
             onFormReadyChange={onFormReadyChange}
           />
 

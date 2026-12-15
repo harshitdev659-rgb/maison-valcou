@@ -23,17 +23,17 @@ export function CompareModal({
       aria-label="Compare Timepieces"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#07070A]/88 px-4 py-8 backdrop-blur-md"
     >
-      <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto border border-[#D4A27F]/35 bg-[#07070A] p-6 text-[#E8E6E1] md:p-8">
+      <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto border border-[#D4A27F]/35 bg-[#07070A] p-6 text-left text-[#E8E6E1] md:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[#D4A27F]/20 pb-4">
           <div>
-            <p className="font-mono-tech text-[10px] text-[#D4A27F]">Side-by-Side Comparison</p>
-            <h2 className="mt-1 font-editorial text-2xl md:text-3xl">Maison Valcou Collection</h2>
+            <p className="type-label text-[#D4A27F]">Side-by-Side Comparison</p>
+            <h2 className="mt-1 type-h2 text-[#E8E6E1]">Maison Valcou Collection</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close comparison"
-            className="flex cursor-pointer items-center gap-1.5 border border-[#D4A27F]/40 px-3 py-1.5 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
+            className="flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-[#D4A27F]/40 px-3 py-1.5 type-label text-[#E8E6E1] transition-colors hover:border-[#D4A27F] hover:text-[#D4A27F]"
           >
             <X className="h-3.5 w-3.5" />
             <span>Close</span>
@@ -47,26 +47,26 @@ export function CompareModal({
               className="flex flex-col justify-between border border-[#D4A27F]/25 bg-[#0E1B3D]/25 p-5"
             >
               <div>
-                <p className="font-mono-tech text-[10px] text-[#D4A27F]">{watch.reference}</p>
-                <h3 className="mt-1 font-editorial text-2xl text-[#E8E6E1]">{watch.name}</h3>
-                <p className="mt-1 font-mono-tech text-sm text-[#D4A27F]">{watch.price}</p>
-                <p className="mt-3 text-xs leading-relaxed text-[#8A93A6]">{watch.description}</p>
+                <p className="type-label text-[#D4A27F]">{watch.reference}</p>
+                <h3 className="mt-1 type-h3 text-[#E8E6E1]">{watch.name}</h3>
+                <p className="mt-1 type-caption text-[#D4A27F]">{watch.price}</p>
+                <p className="mt-3 type-body text-[#9CA5B8]">{watch.description}</p>
 
-                <dl className="mt-5 space-y-2.5 border-t border-[#D4A27F]/15 pt-4 font-mono-tech text-[10px]">
+                <dl className="mt-5 space-y-2.5 border-t border-[#D4A27F]/15 pt-4 type-caption">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#8A93A6]">Caliber</dt>
+                    <dt className="text-[#9CA5B8]">Caliber</dt>
                     <dd className="text-right text-[#E8E6E1]">{watch.caliber}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#8A93A6]">Diameter</dt>
+                    <dt className="text-[#9CA5B8]">Diameter</dt>
                     <dd className="text-right text-[#E8E6E1]">{watch.diameter}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#8A93A6]">Power Reserve</dt>
+                    <dt className="text-[#9CA5B8]">Power Reserve</dt>
                     <dd className="text-right text-[#E8E6E1]">{watch.powerReserve}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#8A93A6]">Finishes</dt>
+                    <dt className="text-[#9CA5B8]">Finishes</dt>
                     <dd className="text-right text-[#E8E6E1]">{watch.variants.length} Editions</dd>
                   </div>
                 </dl>
@@ -79,7 +79,7 @@ export function CompareModal({
                     onClose();
                     onInspectWatch(idx);
                   }}
-                  className="cursor-pointer border border-[#D4A27F]/50 py-2 font-mono-tech text-[10px] text-[#D4A27F] transition-colors hover:border-[#D4A27F] hover:bg-[#D4A27F]/15"
+                  className="min-h-[44px] cursor-pointer border border-[#D4A27F]/50 py-2 type-label text-[#D4A27F] transition-colors hover:border-[#D4A27F] hover:bg-[#D4A27F]/15"
                 >
                   Inspect 360°
                 </button>
@@ -89,7 +89,7 @@ export function CompareModal({
                     onClose();
                     onInquireWatch(idx);
                   }}
-                  className="cursor-pointer border border-[#D4A27F] py-2 font-mono-tech text-[10px] text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
+                  className="min-h-[44px] cursor-pointer border border-[#D4A27F] py-2 type-label text-[#E8E6E1] transition-colors hover:bg-[#D4A27F] hover:text-[#07070A]"
                 >
                   Inquire
                 </button>

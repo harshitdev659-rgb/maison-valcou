@@ -19,6 +19,7 @@
     margin: 0;
     background-color: var(--color-obsidian);
     color: var(--color-platinum);
+    font-family: var(--font-sans);
     overflow-x: clip;
     overscroll-behavior: none;
   }
@@ -52,13 +53,88 @@
 
 .font-editorial {
   font-family: var(--font-serif);
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 .font-mono-tech {
-  font-family: var(--font-mono);
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-tracking);
   text-transform: uppercase;
+}
+
+/* Unified Fluid Typography System reading directly from tokens.css */
+.type-display {
+  font-family: var(--font-serif);
+  font-size: var(--type-display-size);
+  font-weight: 400;
+  line-height: var(--type-display-leading);
+  letter-spacing: var(--type-display-tracking);
+}
+
+.type-h1 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h1-size);
+  font-weight: 400;
+  line-height: var(--type-h1-leading);
+  letter-spacing: var(--type-h1-tracking);
+}
+
+.type-h2 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h2-size);
+  font-weight: 400;
+  line-height: var(--type-h2-leading);
+  letter-spacing: var(--type-h2-tracking);
+}
+
+.type-h3 {
+  font-family: var(--font-serif);
+  font-size: var(--type-h3-size);
+  font-weight: 500;
+  line-height: var(--type-h3-leading);
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  font-weight: 400;
+  line-height: var(--type-body-leading);
+  max-width: 58ch;
+  text-align: left;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  font-weight: 400;
+  line-height: var(--type-caption-leading);
+}
+
+.type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+}
+
+/* Masked line-by-line reveal using single motion language */
+.mv-mask {
+  overflow: hidden;
+}
+
+.mv-mask-inner {
+  transition-property: transform, opacity;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease);
+}
+
+.mv-mask-inner[data-exiting='true'] {
+  transition-duration: var(--motion-exit);
 }
 
 /* Cinematic mode hides cursor and scrollbars cleanly */
@@ -79,6 +155,12 @@ html.cinematic-active body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mv-mask-inner {
+    transition-property: opacity !important;
+    transition-duration: 200ms !important;
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {

@@ -23,13 +23,13 @@ export function Loader({ ready }: LoaderProps) {
         ready ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <p className="font-editorial text-2xl tracking-wider text-[#E8E6E1]">
+      <p className="type-h2 text-[#E8E6E1]">
         {siteConfig.brand.name}
       </p>
       <div className="mt-4 h-[1px] w-36 overflow-hidden bg-[#D4A27F]/25">
         <div className="h-full w-full origin-left animate-pulse bg-[#D4A27F]" />
       </div>
-      <p className="mt-3 font-mono-tech text-[9px] tracking-[0.25em] text-[#D4A27F]">
+      <p className="mt-3 type-label text-[#D4A27F]">
         {siteConfig.brand.city}
       </p>
     </div>

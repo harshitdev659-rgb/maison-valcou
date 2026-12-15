@@ -7,11 +7,14 @@ import { GiantWord3D } from '../components/GiantWord3D';
 import { WatchPlatform } from '../components/WatchPlatform';
 import { LightCone } from '../components/LightCone';
 import { WatchVariant } from '../../types/watch';
+import { TypographyText3D } from '../components/TypographyText3D';
+import { publishObjectCenter } from '../utils/centerProjection';
 
 interface CollectionSetProps {
   activeModelIdx: number;
   activeVariantIdx: number;
   customVariantOverride?: Partial<WatchVariant> | null;
+  settledSection: number | null;
   onInspectWatch: (modelIdx: number, variantIdx: number) => void;
   inspecting: boolean;
   scrollProgressRef: React.MutableRefObject<number>;
@@ -27,6 +30,7 @@ export function CollectionSet({
   activeModelIdx,
   activeVariantIdx,
   customVariantOverride,
+  settledSection,
   onInspectWatch,
   inspecting,
   scrollProgressRef,
@@ -53,8 +57,9 @@ export function CollectionSet({
   const activeVariant = customVariantOverride
     ? { ...baseVariant, ...customVariantOverride }
     : baseVariant;
+  const isSettled = settledSection === 3;
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const p = scrollProgressRef.current;
     const isVisible = p >= 0.56 && p <= 0.94 && !inspecting;
     if (rootRef.current) {
@@ -85,7 +90,7 @@ export function CollectionSet({
 
     // Turntable spin + subtle scale pop when switching models
     if (turntableRef.current) {
-      const baseScale = isPortrait ? 0.42 : 0.66;
+      const baseScale = isPortrait ? 0.44 : 0.64;
       if (spinAnim.current > 0 && !reducedMotion) {
         spinAnim.current = Math.max(0, spinAnim.current - delta * 1.7);
         const ease = 1 - Math.pow(1 - spinAnim.current, 2);
@@ -98,17 +103,23 @@ export function CollectionSet({
           0,
           Math.min(1, delta * 8)
         );
-        turntableRef.current.scale.setScalar(baseScale);
+        const targetScale = baseScale * (isSettled || reducedMotion ? 1 : 0.96);
+        turntableRef.current.scale.setScalar(
+          THREE.MathUtils.lerp(turntableRef.current.scale.x, targetScale, Math.min(1, delta * 8))
+        );
+      }
+      if (isSettled || Math.abs(p - 0.75) < 0.08) {
+        publishObjectCenter(turntableRef.current, state.camera, 3);
       }
     }
   });
 
   return (
-    <group ref={rootRef} position={[30, 1.15, -24]}>
+    <group ref={rootRef} position={[30, 1.25, -24]}>
       <group ref={deckRef}>
         {!nightMode && !lowPowerMode && (
           <LightCone
-            position={[0, isPortrait ? 2.15 : 1.85, 0.25]}
+            position={[0, isPortrait ? 1.4 : 1.55, 0.25]}
             height={5.4}
             bottomRadius={isPortrait ? 1.5 : 2.1}
             color={activeModel.theme.accentColor}
@@ -119,12 +130,12 @@ export function CollectionSet({
         {/* Theme Giant 3D Word behind the turntable watch */}
         <GiantWord3D
           word={activeModel.theme.giantWord}
-          color={nightMode ? '#8A93A6' : activeModel.theme.accentColor}
-          position={[0, isPortrait ? 1.54 : 0.56, -1.85]}
+          color={nightMode ? '#9CA5B8' : activeModel.theme.accentColor}
+          position={[0, 0.14, -1.85]}
           size={
             isPortrait
               ? activeModel.theme.giantWord.length > 5
-                ? 0.23
+                ? 0.24
                 : 0.34
               : activeModel.theme.giantWord.length > 5
                 ? 0.94
@@ -136,8 +147,8 @@ export function CollectionSet({
         {/* Turntable Watch */}
         <group
           ref={turntableRef}
-          position={[0, isPortrait ? 1.08 : 0.4, 0.25]}
-          scale={isPortrait ? 0.42 : 0.66}
+          position={[0, 0, 0.25]}
+          scale={isPortrait ? 0.44 : 0.64}
           onClick={(e) => {
             if (isCinematic || inspecting) return;
             e.stopPropagation();
@@ -165,12 +176,23 @@ export function CollectionSet({
           />
         </group>
 
-        {/* Glossy Turntable Platform clearly above lower selector controls */}
+        <TypographyText3D
+          token="h3"
+          debugId="collection-3d-price"
+          distanceOverride={isPortrait ? 9.1 : 6.45}
+          position={[0, isPortrait ? -0.96 : -1.28, 0.75]}
+          color="#E8E6E1"
+          fillOpacity={isSettled || reducedMotion ? 0.94 : 0.35}
+        >
+          {activeModel.price}
+        </TypographyText3D>
+
+        {/* Glossy Turntable Platform clearly below turntable watch */}
         <WatchPlatform
-          position={[0, isPortrait ? -0.05 : -1.32, 0.25]}
+          position={[0, isPortrait ? -1.18 : -1.56, 0.25]}
           accentColor={activeModel.theme.accentColor}
           pulseKey={activeModelIdx}
-          radius={isPortrait ? 0.9 : 1.42}
+          radius={isPortrait ? 0.92 : 1.42}
         />
       </group>
     </group>

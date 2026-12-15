@@ -30,13 +30,13 @@ export function Wayfinding({ activeSection, hidden }: WayfindingProps) {
       {/* Desktop Wayfinding Chapter Counter (01 / 05) */}
       <div
         aria-label={`Section ${currentNum} of ${totalNum}: ${currentLabel}`}
-        className="pointer-events-none fixed bottom-6 right-8 z-30 hidden items-center gap-3 font-mono-tech text-[11px] tracking-[0.2em] text-[#E8E6E1]/75 lg:flex"
+        className="pointer-events-none fixed bottom-6 right-8 z-30 hidden items-center gap-3 type-label text-[#E8E6E1]/80 lg:flex"
       >
         <span className="text-[#D4A27F]">
           {currentNum} / {totalNum}
         </span>
         <span className="h-[1px] w-6 bg-[#D4A27F]/45" />
-        <span className="text-[#8A93A6]">{currentLabel}</span>
+        <span className="text-[#9CA5B8]">{currentLabel}</span>
       </div>
     </>
   );

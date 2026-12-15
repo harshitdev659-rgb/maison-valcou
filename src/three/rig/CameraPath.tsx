@@ -23,12 +23,12 @@ interface CameraKeyframe {
 const CRAFT_ORIGIN: [number, number, number] = [10, 1.25, -8];
 
 const BASE_KEYFRAMES: CameraKeyframe[] = [
-  { t: 0.0, pos: [0, 1.22, 6.6], look: [0, 1.05, 0] },                // 01 Home Start
-  { t: 0.11, pos: [0, 1.24, 6.3], look: [0, 1.08, 0] },                // 01 Home Crown Sweep End
-  { t: 0.25, pos: [9.55, 1.57, -5.65], look: [10, 1.39, -7.92] },      // 02 Craftsmanship Macro
-  { t: 0.5, pos: [20.0, 1.32, -9.7], look: [20.0, 1.2, -16] },         // 03 Anatomy
-  { t: 0.75, pos: [30.0, 1.72, -14.8], look: [30.0, 0.88, -24] },      // 04 Collection & Materials
-  { t: 1.0, pos: [16.0, 1.5, -27.2], look: [16.0, 1.22, -34] },        // 05 Contact
+  { t: 0.0, pos: [0, 1.25, 7.1], look: [0, 1.25, 0.25] },             // 01 Home Settled Center
+  { t: 0.11, pos: [0.16, 1.25, 6.8], look: [0, 1.25, 0.25] },          // 01 Home Mid-scroll
+  { t: 0.25, pos: [9.35, 1.32, -4.1], look: [10, 1.25, -8] },          // 02 Craftsmanship Settled Center
+  { t: 0.5, pos: [20.0, 1.25, -9.15], look: [20.0, 1.25, -16] },       // 03 Anatomy Settled Center
+  { t: 0.75, pos: [30.0, 1.25, -16.85], look: [30.0, 1.25, -23.75] },  // 04 Collection & Materials Settled Center
+  { t: 1.0, pos: [16.0, 1.25, -27.0], look: [16.0, 1.25, -34] },       // 05 Contact Settled Center
 ];
 
 function smoothstep(t: number): number {
@@ -105,10 +105,10 @@ export function CameraPath({
 
     if (!reducedMotion) {
       const time = state.clock.elapsedTime;
-      const swayX = Math.sin(time * 0.42) * 0.03;
-      const swayY = Math.cos(time * 0.35) * 0.022;
-      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.12;
-      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.07;
+      const swayX = Math.sin(time * 0.42) * 0.015;
+      const swayY = Math.cos(time * 0.35) * 0.012;
+      const mouseOffsetX = isCinematic ? 0 : mouseRef.current.x * 0.09;
+      const mouseOffsetY = isCinematic ? 0 : mouseRef.current.y * 0.05;
 
       targetPos.current.x += swayX + mouseOffsetX;
       targetPos.current.y += swayY + mouseOffsetY;

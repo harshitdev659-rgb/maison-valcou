@@ -1,17 +1,89 @@
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/serif.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/serif-500.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sans.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/sans-500.woff') format('woff');
+}
+
 :root {
-  /* Obsidian, Midnight Sapphire, Platinum & Rose Gold Palette */
+  /* Obsidian, Midnight Sapphire, Platinum, Slate & Rose Gold Palette */
   --color-obsidian: #07070a;
   --color-sapphire: #0e1b3d;
   --color-platinum: #e8e6e1;
   --color-rose-gold: #d4a27f;
-  --color-slate: #8a93a6;
+  --color-slate: #9ca5b8;
 
   /* Derived Hairlines */
   --color-hairline-light: rgba(212, 162, 127, 0.24);
   --color-hairline-dark: rgba(7, 7, 10, 0.2);
 
-  /* Typography */
-  --font-serif: 'Bodoni Moda', Georgia, serif;
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Font Families (Single source for UI & Display — zero system defaults) */
+  --font-serif: 'Bodoni Moda', serif;
+  --font-sans: 'Manrope', sans-serif;
+  --font-mono: 'Manrope', sans-serif;
+
+  /* Fluid Type Scale */
+  --type-display-size: clamp(4rem, 10vw, 11rem);
+  --type-display-leading: 0.9;
+  --type-display-tracking: -0.02em;
+
+  --type-h1-size: clamp(2.75rem, 5vw, 5rem);
+  --type-h1-leading: 1.02;
+  --type-h1-tracking: -0.015em;
+
+  --type-h2-size: clamp(2rem, 3.4vw, 3.25rem);
+  --type-h2-leading: 1.1;
+  --type-h2-tracking: -0.01em;
+
+  --type-h3-size: clamp(1.25rem, 1.8vw, 1.75rem);
+  --type-h3-leading: 1.25;
+
+  --type-body-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --type-body-leading: 1.6;
+
+  --type-caption-size: 0.875rem;
+  --type-caption-leading: 1.5;
+
+  --type-label-size: clamp(0.75rem, 0.72rem + 0.08vw, 0.8125rem);
+  --type-label-tracking: 0.2em;
+
+  /* 8px Spacing Scale */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+
+  /* Single Motion Language */
+  --motion-enter: 800ms;
+  --motion-exit: 500ms;
+  --motion-stagger: 60ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
